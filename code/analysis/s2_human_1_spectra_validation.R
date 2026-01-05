@@ -67,9 +67,12 @@ for (idx in idx : nrow(metadata)) {
 }
 close(pb)
 
+write.csv(band_power_df, paste0("data/figure/", script_prefix, "_band_power.csv"))
+
 
 infraslow_df <- data.frame()
 idx <- 1
+set.seed(42)
 
 pb <- txtProgressBar(min = 0, max = nrow(metadata), style = 3)
 for (idx in idx : nrow(metadata)) {
@@ -98,8 +101,13 @@ for (idx in idx : nrow(metadata)) {
                                 x <- matrix(t(x), ncol = ncol(x) / 10, byrow = T)
                                 f <- apply(x, 1, FFT)
                                 band_power <- do.call(rbind, lapply(band_list, function(band) {
-                                  s <- FFT(scale(apply(f[unique(floor(band / 10))[-1], ], 2, sum))) / nrow(x) # normalize by length
-                                  d <- data.frame(Power = s, Hz = seq(0.5, length(s), 1) / ncol(f))
+                                  spectrum_signal <- scale(apply(f[unique(floor(band / 10))[-1], ], 2, sum))[,1]
+                                  s <- FFT(spectrum_signal) / length(spectrum_signal) # normalize by length
+                                  
+                                  null_spectrum_signal <- matrix(spectrum_signal, ncol = 10, byrow = T)[sample(1 : (length(spectrum_signal) / 10)), ]
+                                  null_spectrum_signal <- as.numeric(matrix(t(null_spectrum_signal), ncol = 1))
+                                  null_s <- FFT(null_spectrum_signal) / length(null_spectrum_signal)
+                                  d <- data.frame(Power = s, Hz = seq(0.5, length(s), 1) / ncol(f), Null_power = null_s)
                                   subset(d, Hz <= 0.1)
                                 }))
                                 band_power$Band <- unlist(lapply(strsplit(rownames(band_power), "\\."), function(str) str[1]))
@@ -113,42 +121,44 @@ for (idx in idx : nrow(metadata)) {
     strsplit(unlist(lapply(strsplit(rownames(infraslow), "\\."), function(str) str[1])), "_"), function(str) str[2]
   ))
   rownames(infraslow) <- 1 : nrow(infraslow)
+  
+  infraslow_obs <- infraslow[,which(colnames(infraslow) != "Null_power")] %>% pivot_wider(names_from = Band, values_from = Power)
+  infraslow_null <- infraslow[,which(colnames(infraslow) != "Power")] %>% pivot_wider(names_from = Band, values_from = Null_power)
+  colnames(infraslow_null)[colnames(infraslow_null) %in% names(band_list)] <- paste0(names(band_list), "_null")
+  infraslow <- cbind(infraslow_obs, infraslow_null[, paste0(names(band_list), "_null")])
+  
   infraslow$data.ID = metadata$Data_ID[idx]
   infraslow$Study = metadata$Author[idx]
   infraslow$Age = metadata$Age[idx]
   infraslow$Sex = metadata$Sex[idx]
-  infraslow <- infraslow %>% pivot_wider(names_from = Band, values_from = Power)
   infraslow_df <- rbind(infraslow_df, infraslow)
 }
 close(pb)
 
-
-write.csv(band_power_df, paste0("data/figure/", script_prefix, "_band_power.csv"))
 write.csv(infraslow_df, paste0("data/processed/", script_prefix, "_infraslow_band_power.csv"))
-
 
 
 infraslow_df$Hz_bin <- (seq(0.005, 0.1, 0.005) - 0.0025)[cut(infraslow_df$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = T, labels = F)]
 
+
 infraslow_summary <- infraslow_df %>% group_by(Stage, data.ID, Study, Age, Sex, Hz_bin) %>% 
-  summarise(Delta = mean(Delta), Theta = mean(Theta), Sigma = mean(Sigma), Beta = mean(Beta)) %>%
-  pivot_longer(c(Delta, Theta, Sigma, Beta), names_to = "Band", values_to = "Power")
-
-write.csv(infraslow_summary, paste0("data/processed/", script_prefix, "_individuals_infraslow_band_power.csv"))
-
-
-infraslow_summary <- read.csv(paste0("data/processed/", script_prefix, "_individuals_infraslow_band_power.csv"))
+  summarise(Delta = mean(Delta), Theta = mean(Theta), Sigma = mean(Sigma), Beta = mean(Beta), n_bout = length(unique(Episode)),
+            Delta_null = mean(Delta_null), Theta_null = mean(Theta_null), Sigma_null = mean(Sigma_null), Beta_null = mean(Beta_null)) %>%
+  pivot_longer(c(Delta, Theta, Sigma, Beta, Delta_null, Theta_null, Sigma_null, Beta_null), names_to = "Band", values_to = "Power") %>%
+  mutate(Type = ifelse(grepl("_null", Band), "Permuted", "Observed"),
+         Band = gsub("_null", "", Band))
 
 
+infraslow_summary_sub <- subset(infraslow_summary, n_bout >= 5)
+infraslow_summary_sub <- infraslow_summary_sub %>% pivot_wider(names_from = Type, values_from = Power) %>%
+  mutate(Delta_obs_perm = Observed - Permuted) %>% 
+  pivot_longer(c(Observed, Permuted, Delta_obs_perm), names_to = "Type", values_to = "Power")
 
 
+write.csv(subset(infraslow_summary_sub, Type == "Delta_obs_perm"), paste0("data/stat/", script_prefix, "_individuals_infraslow_band_power.csv"))
 
 
+infraslow_summary_sub <- infraslow_summary_sub %>% group_by(Type, Hz_bin, Stage, Band) %>%
+  summarise(n = length(unique(data.ID)), sem = sd(Power) / sqrt(n), Power = mean(Power))
 
-
-
-
-
-
-
-
+write.csv(infraslow_summary_sub, paste0("data/figure/", script_prefix, "_individuals_infraslow_band_power.csv"))

@@ -10,3 +10,6 @@ data/processed
 .DS_Store
 
 *.pdf
+
+.claude
+CLAUDE.md

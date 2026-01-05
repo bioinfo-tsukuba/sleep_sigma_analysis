@@ -112,6 +112,22 @@ ggsave(paste0("figure/", script_prefix, "_1_sigma_fluctuation.png"), width = 9, 
 
 
 
+out_long <- out_df %>%
+  pivot_longer(
+    cols = matches("^Power(_null)?_(mean|sem)$"),
+    names_to = c("Type", "Stat"),
+    names_pattern = "^Power(_null)?_(mean|sem)$",
+    values_to = "Value"
+  ) %>%
+  mutate(
+    Type = ifelse(Type == "", "Observed", "Permuted"),
+    Type = factor(Type, levels = c("Observed", "Permuted"))
+  ) %>%
+  pivot_wider(
+    names_from = Stat,
+    values_from = Value  )
+
+
 ggplot(out_long, aes(Hz, mean, fill = Type)) +
   geom_hline(yintercept = 0, color = "gray30") +
   geom_ribbon(aes(ymin = mean - sem, ymax = mean + sem), alpha = 0.25) +
