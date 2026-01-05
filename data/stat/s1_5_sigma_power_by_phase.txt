@@ -1,0 +1,53 @@
+ Family: gaussian  ( identity )
+Formula:          Sigma ~ Phase * Type + (1 | data.ID)
+Dispersion:             ~Phase
+Data: sigma_power_by_phase
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   -431.1    -400.8     228.6    -457.1        63 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 3.093e-13 5.562e-07
+ Residual                    NA        NA
+Number of obs: 76, groups:  data.ID, 19
+
+Conditional model:
+                           Estimate Std. Error z value Pr(>|z|)    
+(Intercept)               -0.041517   0.001761  -23.58  < 2e-16 ***
+PhasePeak                  0.794922   0.010769   73.81  < 2e-16 ***
+PhaseFall                 -0.016871   0.003012   -5.60 2.13e-08 ***
+PhaseTrough               -0.370843   0.005793  -64.02  < 2e-16 ***
+TypeSimulated             -0.023195   0.002427   -9.56  < 2e-16 ***
+PhasePeak:TypeSimulated    0.078147   0.014844    5.26 1.41e-07 ***
+PhaseFall:TypeSimulated    0.012544   0.004152    3.02  0.00252 ** 
+PhaseTrough:TypeSimulated  0.074572   0.007985    9.34  < 2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Dispersion model:
+            Estimate Std. Error z value Pr(>|z|)    
+(Intercept)  -5.2433     0.1622  -32.32  < 2e-16 ***
+PhasePeak     1.7973     0.2294    7.83 4.71e-15 ***
+PhaseFall     0.3278     0.2294    1.43    0.153    
+PhaseTrough   1.1423     0.2294    4.98 6.38e-07 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Phase = Rise:
+ contrast                estimate          SE  df z.ratio p.value p.value.adjusted sig.lvl
+ Observed - Simulated  0.02319550 0.002427164 Inf   9.557 <0.0001      0.000000000 ***    
+
+Phase = Peak:
+ contrast                estimate          SE  df z.ratio p.value p.value.adjusted sig.lvl
+ Observed - Simulated -0.05495154 0.014644600 Inf  -3.752  0.0002      0.000700762 ***    
+
+Phase = Fall:
+ contrast                estimate          SE  df z.ratio p.value p.value.adjusted sig.lvl
+ Observed - Simulated  0.01065145 0.003368743 Inf   3.162  0.0016      0.006270914 **     
+
+Phase = Trough:
+ contrast                estimate          SE  df z.ratio p.value p.value.adjusted sig.lvl
+ Observed - Simulated -0.05137660 0.007607026 Inf  -6.754 <0.0001      0.000000000 ***    
+

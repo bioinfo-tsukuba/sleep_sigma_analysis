@@ -1,0 +1,12 @@
+# as it's typically too heavy
+data/original
+
+# as it's too many
+figure/s2_0_human_individuals_QC
+
+# as it's too heavy
+data/processed
+
+.DS_Store
+
+*.pdf

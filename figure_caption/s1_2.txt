@@ -1,0 +1,6 @@
+Example NREM EEG, second-wise spectra, and infraslow fluctuation of band power
+(a) Example 200-second NREM-sleep EEG trace.
+(b) Second-wise spectrogram with 1-Hz bins showing absolute spectral power. Color scale: Spectral power (µV²/1 Hz).
+(c) Second-wise spectrogram with 1-Hz bins showing z-scored (scaled) spectral power. Color scale: Scaled spectral power (z score).
+(d) Example frequency structure of sigma-band power fluctuations across NREM, REM, and Wake. Thin gray lines: individual episodes; red line: mean power in 5-mHz bins.
+(e) Group mean (± SEM) power spectra of band-limited fluctuations (Delta 1–4 Hz, Theta 6–10 Hz, Sigma 10–15 Hz, Beta 15–30 Hz) across vigilance states, computed in 5-mHz bins (n = 9; a.u.).

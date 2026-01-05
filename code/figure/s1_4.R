@@ -1,0 +1,131 @@
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(patchwork)
+
+setwd("~/Projects/Sigma_state_space/")
+script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
+
+cm_df <- read.csv(paste0("data/figure/", script_prefix, "_simulated_sigma_confusion_matrix.csv"))
+d_summary <- read.csv(paste0("data/figure/", script_prefix, "_simulated_sigma_metrics_summary.csv"))
+
+levels <- d_summary %>% dplyr::filter(Metric == "F1")
+levels <- levels$Method[order(-levels$Value)]
+
+g1 <- ggplot(d_summary, aes(factor(Method, levels), Value)) + 
+  geom_bar(stat = "identity") + facet_grid(~Metric) +
+  scale_y_continuous(breaks = seq(0, 0.75, 0.25), name = "Value",
+                     expand = expansion(mult = c(0, 0.1))) +
+  theme_minimal(base_size = 12) +
+  xlab("Method") + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")), 
+                  factor(Event_true, levels = c("Rise", "Peak", "Fall", "Trough")[4:1]), 
+                  fill = p)) + 
+  geom_tile() + 
+  scale_fill_viridis_c(option = "E", label = scales::label_percent(accuracy = 1), name = "Density") +
+  geom_text(aes(label = round(100 * p, 2), color = p), size = 3,
+            color = ifelse(cm_df$Event_true == "Trough" & 
+                             cm_df$Event_pred == "Trough",
+                           "gray10", "gray95")) + 
+  theme_minimal(base_size = 12) +
+  facet_wrap(~factor(Method, levels[-9]), nrow = 2) +
+  labs(x = "Hilbert transformation using smoothened curve", y = "Hilbert transformation using from true curve") + guides(color = "none")
+g2
+
+d <- readRDS(paste0("data/processed/", script_prefix, "_simulated_sigma_metrics.rds"))
+
+
+g3 <- ggplot(subset(d[[levels[1]]], Metric == "F1"), aes(Span, Value, fill = Value ==max(Value))) + 
+  geom_bar(stat = "identity") + scale_fill_manual(values = c("gray10", "red")) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle(levels[1]) + theme_minimal(base_size = 12)
+g4 <- ggplot(subset(d[[levels[2]]], Metric == "F1"), aes(mw, sd_scale, fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[2]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red"))
+g5 <- ggplot(subset(d[[levels[3]]], Metric == "F1"), aes(p, n, fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[3]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red"))
+g6 <- ggplot(subset(d[[levels[5]]], Metric == "F1"), aes(obs_sd, process_sd, fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[5]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red"))
+g7 <- ggplot(subset(d[[levels[4]]], Metric == "F1"), aes(MW, Value, fill = Value ==max(Value))) + 
+  geom_bar(stat = "identity") + scale_fill_manual(values = c("gray10", "red")) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle(levels[4]) + theme_minimal(base_size = 12)
+g8 <- ggplot(subset(d[[levels[6]]], Metric == "F1"), aes(round(Low, 3), round(High, 3), fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[6]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red")) + labs(x = "Low", y = "High")
+g9 <- ggplot(subset(d[[levels[7]]], Metric == "F1"), aes(round(Low, 3), round(High, 3), fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[7]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red")) + labs(x = "Low", y = "High")
+
+(g1 / g2 / (g4 | g5 | g6) / (g3 | g7 | g8 | g9)) +
+  plot_layout(heights = c(1, 3, 1, 1)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+
+
+ggsave(paste0("figure/", script_prefix, "_1_NR_metric_score_and_confusion.png"),
+       width = 11, height = 10)
+
+
+
+
+
+cm_df <- read.csv(paste0("data/figure/", script_prefix, "_Wake_simulated_sigma_confusion_matrix.csv"))
+cm_df <- cm_df[!is.na(cm_df$Event_pred), ]
+d_summary <- read.csv(paste0("data/figure/", script_prefix, "_Wake_simulated_sigma_metrics_summary.csv"))
+
+g1 <- ggplot(d_summary, aes(factor(Method, levels), Value)) + 
+  geom_bar(stat = "identity") + facet_grid(~Metric) +
+  scale_y_continuous(breaks = seq(0, 0.75, 0.25), name = "Value",
+                     expand = expansion(mult = c(0, 0.1))) +
+  theme_minimal(base_size = 12) +
+  xlab("Method") + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")), 
+                        factor(Event_true, levels = c("Rise", "Peak", "Fall", "Trough")[4:1]), 
+                        fill = p)) + 
+  geom_tile() + 
+  scale_fill_viridis_c(label = scales::label_percent(accuracy = 1), name = "Density") +
+  geom_text(aes(label = round(100 * p, 2), color = p), size = 3,
+            color = ifelse(cm_df$Event_true == "Trough" & 
+                             cm_df$Event_pred == "Trough",
+                           "gray10", "gray95")) + 
+  theme_minimal(base_size = 12) +
+  facet_wrap(~factor(Method, levels[-9]), nrow = 2) +
+  labs(x = "Hilbert transform (HT) from estimated curve", y = "HT from true curve") + guides(color = "none")
+
+
+d <- readRDS(paste0("data/processed/", script_prefix, "_Wake_simulated_sigma_metrics.rds"))
+
+
+g3 <- ggplot(subset(d[[levels[1]]], Metric == "F1"), aes(Span, Value, fill = Value ==max(Value))) + 
+  geom_bar(stat = "identity") + scale_fill_manual(values = c("gray10", "red")) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle(levels[1]) + theme_minimal(base_size = 12)
+g4 <- ggplot(subset(d[[levels[2]]], Metric == "F1"), aes(mw, sd_scale, fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[2]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red"))
+g5 <- ggplot(subset(d[[levels[3]]], Metric == "F1"), aes(p, n, fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[3]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red"))
+g6 <- ggplot(subset(d[[levels[5]]], Metric == "F1"), aes(obs_sd, process_sd, fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[5]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red"))
+g7 <- ggplot(subset(d[[levels[4]]], Metric == "F1"), aes(MW, Value, fill = Value ==max(Value))) + 
+  geom_bar(stat = "identity") + scale_fill_manual(values = c("gray10", "red")) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle(levels[4]) + theme_minimal(base_size = 12)
+g8 <- ggplot(subset(d[[levels[6]]], Metric == "F1"), aes(round(Low, 3), round(High, 3), fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[6]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red")) + labs(x = "Low", y = "High")
+g9 <- ggplot(subset(d[[levels[7]]], Metric == "F1"), aes(round(Low, 3), round(High, 3), fill = Value, color = Value == max(Value))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[7]) + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red")) + labs(x = "Low", y = "High")
+
+(g1 / g2 / (g4 | g5 | g6) / (g3 | g7 | g8 | g9)) +
+  plot_layout(heights = c(1, 3, 1, 1)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+
+
+ggsave(paste0("figure/", script_prefix, "_2_Wake_metric_score_and_confusion.png"),
+       width = 11, height = 10)

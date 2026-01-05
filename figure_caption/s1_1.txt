@@ -1,0 +1,11 @@
+Validation of sleep–wake states by EEG and behavioral metrics
+(a) Representative EEG traces for Wake, NREM, and REM states. A 2-s scale bar is shown in each panel.
+(b) Corresponding power spectra of the EEGs in a (0–30 Hz).
+(c) Mean spectral power density across nine mice. Each line and shaded ribbon indicate the mean and SEM for Wake, NREM, and REM, normalized to unit area (%).
+(d) Number of bouts for each vigilance state (mean ± SEM).
+(e) Mean and median bout durations for each state (mean ± SEM; in seconds).
+(f) Number of long bouts (≥ 100 s) for each state (mean ± SEM).
+(g) Mean and median durations of long bouts (≥ 100 s; mean ± SEM; in seconds).
+(h) Individual NREM + REM episode durations plotted across the 24-h cycle (ZT 0–24). The y-axis is log-scaled (in seconds); each row represents one mouse.
+(i) Percentage of time spent in each state per 1-h bin (mean ± SEM; n = 9).
+(j) Percentage of time spent in each state per 12-h phase (ZT 0–12 and 12–24; mean ± SEM; n = 9).
