@@ -77,7 +77,7 @@ out_df$Band[out_df$Band == "Beta"] <- "Beta (15~30 Hz)"
 out_df$Band <- factor(out_df$Band, levels = c("Delta (1~4 Hz)", "Theta (6~10 Hz)", "Sigma (10~15 Hz)", "Beta (15~30 Hz)"))
 out_df$Hz <- as.numeric(factor(out_df$Hz_bin, levels = unique(out_df$Hz_bin))) / 200 - 0.0025
 
-stat_df <- readRDS("data/stat/s1_2_binned_band_oscillation.rds")
+stat_df <- readRDS("data/stat/s1_2_t_test_binned_band_oscillation.rds")
 stat_df <- subset(stat_df$t_test, p.adj < 0.05)
 stat_df$Hz <- stat_df$bin_numeric / 200 - 0.0025
 stat_df$Stage <- ifelse(stat_df$Stage == "NR", "NREM", "Wake")
@@ -100,7 +100,9 @@ g2 <- ggplot(out_df, aes(Hz, delta_power_null_mean)) +
   facet_grid(~Band) + theme_minimal(base_size = 12) + 
   ylab(expression(atop(Mean~power[Observed~"\u2212"~permuted],
                        "(mean"~"\u00B1"~"SEM; n = 9; a.u.)"))) +
-  coord_cartesian(ylim = c(-0.6, 5))
+  coord_cartesian(ylim = c(-0.6, 5)) +
+  ggtitle("Paired t tests (vs 0; Bonferroni factor: 240)") +
+  theme(plot.title = element_text(size = 10))
 
 
 ((g3 + theme(plot.margin = margin(0,0,0,0, "lines"))) / g4 / g5 / g1 / g2) + 

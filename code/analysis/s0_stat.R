@@ -16,14 +16,76 @@ script_prefix <- "s1_2"
 file_name <- "binned_band_oscillation"
 out_df <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
 
-p <- out_df %>% group_by(Hz_bin, Stage, Band) %>% summarise(p = t.test(Power - Null_power, mu = 0)$p.value)
+out_df$Delta_obs_per <- out_df$Power - out_df$Null_power
+emm_df <- data.frame()
+results <- list()
+ctrl <- glmmTMBControl(
+  optCtrl = list(iter.max = 1e4, eval.max = 1e4)
+)
+for (stage in unique(out_df$Stage)) {
+  for (band in unique(out_df$Band)) {
+    df <- out_df %>% dplyr::filter(Stage == stage, Band == band)
+    df$Hz_bin <- as.factor(df$Hz_bin)
+    
+    model <- glmmTMB(Delta_obs_per ~ 0 + Hz_bin + (1 | data.ID), data = df, dispformula = ~ Hz_bin, control = ctrl)
+    
+    results[[paste0("Stage_", stage, "_Band_", band, "_glmm")]] <- summary(model)
+    res_df <- coefficients(summary(model))$cond |> as.data.frame()
+    res_df$Stage <- stage
+    res_df$Band <- band
+    res_df$Parameter <- rownames(res_df)
+    emm_df <- rbind(emm_df, res_df)
+  }
+}
+rownames(emm_df) <- 1:nrow(emm_df)
+emm_df$p.value.adjusted <- pmin(1, emm_df$`Pr(>|z|)` * 20 * 3 * 4) # manual bonferroni correction; No. of Hz_bin * No. of stage * No. of band
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+emm_df <- emm_df[order(emm_df$p.value.adjusted), ]
+results$GLMM_summary <- emm_df
+
+sink(paste0("data/stat/", script_prefix, "_GLMM_", file_name, ".txt")); print(emm_df, max = 100000); sink()
+saveRDS(list(t_test = p), paste0("data/stat/", script_prefix, "_GLMM_", file_name, ".rds"))
+
+emm_df <- data.frame()
+results <- list()
+ctrl <- glmmTMBControl(
+  optCtrl = list(iter.max = 1e4, eval.max = 1e4)
+)
+for (stage in unique(out_df$Stage)) {
+  for (band in unique(out_df$Band)) {
+    df <- out_df %>% dplyr::filter(Stage == stage, Band == band)
+    df$Hz_bin <- as.factor(df$Hz_bin)
+    
+    model <- glmmTMB(Delta_obs_per ~ 0 + Hz_bin, data = df, dispformula = ~ Hz_bin, control = ctrl)
+    
+    results[[paste0("Stage_", stage, "_Band_", band, "_glm")]] <- summary(model)
+    res_df <- coefficients(summary(model))$cond |> as.data.frame()
+    res_df$Stage <- stage
+    res_df$Band <- band
+    res_df$Parameter <- rownames(res_df)
+    emm_df <- rbind(emm_df, res_df)
+  }
+}
+rownames(emm_df) <- 1:nrow(emm_df)
+emm_df$p.value.adjusted <- pmin(1, emm_df$`Pr(>|z|)` * 20 * 3 * 4) # manual bonferroni correction; No. of Hz_bin * No. of stage * No. of band
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+emm_df <- emm_df[order(emm_df$p.value.adjusted), ]
+results$GLMM_summary <- emm_df
+
+sink(paste0("data/stat/", script_prefix, "_GLM_", file_name, ".txt")); print(emm_df, max = 100000); sink()
+saveRDS(list(t_test = p), paste0("data/stat/", script_prefix, "_GLM_", file_name, ".rds"))
+
+
+p <- out_df %>% group_by(Hz_bin, Stage, Band) %>% summarise(p = t.test(Delta_obs_per, mu = 0)$p.value)
 p$p.adj <- p.adjust(p$p, method = "bonf")
 p$sig.lvl <- ifelse(p$p.adj < 0.05, ifelse(p$p.adj < 0.01, ifelse(p$p.adj < 0.001, "***", "**"), "*"), "")
 p$bin_numeric <- as.numeric(factor(p$Hz_bin, levels = c(unique(p$Hz_bin)[20], unique(p$Hz_bin)[-20])))
 p <- as.data.frame(p[order(p$p.adj), ])
 
-sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(p, max = 100000); sink()
-saveRDS(list(t_test = p), paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+sink(paste0("data/stat/", script_prefix, "_t_test_", file_name, ".txt")); print(p, max = 100000); sink()
+saveRDS(list(t_test = p), paste0("data/stat/", script_prefix, "_t_test_", file_name, ".rds"))
+
+
 
 
 
@@ -205,4 +267,74 @@ emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.a
 results$EMM_post_hoc <- emm_df
 sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
 saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+#######################
+script_prefix <- "s2_1"
+
+file_name <- "individuals_infraslow_band_power"
+out_df <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+out_df$Channel <- ifelse(out_df$Study == "Mourtazaev", "Fpz-Cz", "F4-C4")
+out_df$Age_scaled <- (out_df$Age - 50) / 10
+emm_df <- data.frame()
+results <- list()
+ctrl <- glmmTMBControl(
+  optCtrl = list(iter.max = 1e4, eval.max = 1e4)
+)
+for (stage in unique(out_df$Stage)) {
+  for (band in unique(out_df$Band)) {
+    df <- out_df %>% dplyr::filter(Stage == stage, Band == band)
+    df$Hz_bin <- as.factor(df$Hz_bin)
+    
+    model <- glmmTMB(Power ~ 0 + Hz_bin + Hz_bin:Age_scaled + Hz_bin:Sex + Hz_bin:Channel + (1 | data.ID + Study), 
+                     data = df, dispformula = ~ Hz_bin, control = ctrl)
+    
+    results[[paste0("Stage_", stage, "_Band_", band, "_glmm")]] <- summary(model)
+    res_df <- coefficients(summary(model))$cond |> as.data.frame()
+    res_df$Stage <- stage
+    res_df$Band <- band
+    res_df$Parameter <- rownames(res_df)
+    emm_df <- rbind(emm_df, res_df)
+  }
+}
+rownames(emm_df) <- 1:nrow(emm_df)
+emm_df$p.value.adjusted <- pmin(1, emm_df$`Pr(>|z|)` * 20 * 4 * 4) # manual bonferroni correction; No. of Hz_bin * No. of stage * No. of band
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+emm_df <- emm_df[order(emm_df$p.value.adjusted), ]
+results$GLMM_summary <- emm_df
+
+sink(paste0("data/stat/", script_prefix, "_GLMM_", file_name, ".txt")); print(emm_df, max = 100000); sink()
+saveRDS(list(t_test = p), paste0("data/stat/", script_prefix, "_GLMM_", file_name, ".rds"))
+
+emm_df <- data.frame()
+results <- list()
+ctrl <- glmmTMBControl(
+  optCtrl = list(iter.max = 1e4, eval.max = 1e4)
+)
+for (stage in unique(out_df$Stage)) {
+  for (band in unique(out_df$Band)) {
+    df <- out_df %>% dplyr::filter(Stage == stage, Band == band)
+    df$Hz_bin <- as.factor(df$Hz_bin)
+    
+    model <- glmmTMB(Power ~ 0 + Hz_bin + Hz_bin:Age_scaled + Hz_bin:Sex + Hz_bin:Channel, 
+                     data = df, dispformula = ~ Hz_bin, control = ctrl)
+    
+    results[[paste0("Stage_", stage, "_Band_", band, "_glm")]] <- summary(model)
+    res_df <- coefficients(summary(model))$cond |> as.data.frame()
+    res_df$Stage <- stage
+    res_df$Band <- band
+    res_df$Parameter <- rownames(res_df)
+    emm_df <- rbind(emm_df, res_df)
+  }
+}
+rownames(emm_df) <- 1:nrow(emm_df)
+emm_df$p.value.adjusted <- pmin(1, emm_df$`Pr(>|z|)` * 20 * 4 * 4) # manual bonferroni correction; No. of Hz_bin * No. of stage * No. of band
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+emm_df <- emm_df[order(emm_df$p.value.adjusted), ]
+results$GLMM_summary <- emm_df
+
+sink(paste0("data/stat/", script_prefix, "_GLM_", file_name, ".txt")); print(emm_df, max = 100000); sink()
+saveRDS(list(t_test = p), paste0("data/stat/", script_prefix, "_GLM_", file_name, ".rds"))
+
 
