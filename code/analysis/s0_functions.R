@@ -397,6 +397,10 @@ BO_oscillation_spectra <- function(Stage = "NR", total_n, max_dur = NULL,
     stage_label <- "NREM"
   } else if (Stage == "W") {
     stage_label <- "Wake"
+  } else if (Stage == "R") {
+    stage_label <- "R"
+  } else if (Stage == "N2") {
+    stage_label <- "N2"
   }
   
   target_range_oscillation <- read.csv(paste0("data/processed/", script_prefix, "_", Stage, "_sigma_frequency.csv"))
@@ -408,14 +412,20 @@ BO_oscillation_spectra <- function(Stage = "NR", total_n, max_dur = NULL,
   }
   
   set.seed(42)
-  Time_seq <- c(Time_seq, sample(Time_seq, total_n - length(Time_seq))) * 10
+  if (total_n > length(Time_seq)) {
+    Time_seq <- c(Time_seq, sample(Time_seq, total_n - length(Time_seq))) * 10
+  } else if (total_n == length(Time_seq)) {
+  } else {
+    Time_seq <- sample(Time_seq, total_n) * 10
+  }
   duration_df <- rbind(duration_df, data.frame(Stage = stage_label, Type = "Simulated", Duration = Time_seq))
   write.csv(duration_df, paste0("data/figure/", script_prefix, "_", stage_label, "_duration_distribution.csv"))
   
   reference_frequency <- target_range_oscillation %>% dplyr::select("Hz", "Power", "Hz_bin")
   reference_frequency$Hz_bin <- seq(2.5, 100, 5)[cut(reference_frequency$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)] # mHz unit
-  kl_weight <- reference_frequency %>% group_by(Hz_bin) %>% summarise(Weight = mean(Power))
+  kl_weight <- reference_frequency %>% group_by(Hz_bin) %>% summarise(Weight = median(Power))
   Weight <- kl_weight$Weight / sum(kl_weight$Weight)
+  write.csv(data.frame(mHz = seq(2.5, 100, 5), Weight = Weight), paste0("data/figure/", script_prefix, "_", stage_label, "_KL_weight.csv"))
   
   
   offset <- 0.2 # quantile(rlnorm(10000, meanlog = 0, sdlog = 0.2), probs = 0.975): 1.474471; i.e., trough state (1) can overlap until 1.5 (middle)

@@ -89,12 +89,12 @@ g8 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), Power, fill = Type
   theme(plot.title = element_text(size = 10, hjust = 0.5))
 
 
-grid_df$Score_bin <- cut(-grid_df$Score, breaks = c(0.06, 0.07, 0.08, 0.09, 0.1, 100), include.lowest = T)
+grid_df$Score_bin <- cut(-grid_df$Score, breaks = c(0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 100), include.lowest = T)
 grid_df <- grid_df %>% group_by(Stage) %>% mutate(Rank = rank(Score))
 g10 <- ggplot(grid_df, aes(UMAP1, UMAP2)) +
   geom_point(aes(color = Rank, size = Score_bin)) +
   scale_color_gradient(low = "gray92", high = "orange", breaks = c(1, 2500)) +
-  scale_size_manual(values = seq(0.25, 1, length.out = 5)[5:1], name = "wsKL") + 
+  scale_size_manual(values = seq(0.25, 1, length.out = 6)[6:1], name = "wsKL") + 
   facet_wrap( ~ paste0("\n", Stage), scales = "free") + theme_void(base_size = 12) +
   geom_path(aes(x,y), data.frame(x=c(-8,-8,-6),y=c(-5.5,-7.5,-7.5),Stage="NREM"),color = "black",
             arrow = arrow(length = unit(0.25, "lines"), ends = "both")) +
@@ -123,7 +123,7 @@ param_labeller <- as_labeller(c(
 g12 <- ggplot(best_sub_prob, aes(Stage, val, color = Rank != 1)) +
   facet_wrap(~Parameter, scales = "free", nrow = 1, labeller = param_labeller) +
   scale_color_manual(values = c("red", "gray30"), name = "",
-                     labels = c("Smallest wsKL", "Otherwise")) +
+                     labels = c("wsKL Rank 1 (minimum)", "wsKL Rank 2–5")) +
   theme_minimal(base_size = 12) +
   geom_text_repel(aes(label = round(val, 3)), subset(best_sub_prob, Rank == 1), 
                   color = "black", size = 3, 
@@ -153,14 +153,27 @@ ggsave(paste0("figure/", script_prefix, "_1_BO_process.png"), plot = p,
 
 duration_df <- rbind(read.csv(paste0("data/figure/", script_prefix, "_NREM_duration_distribution.csv")),
                      read.csv(paste0("data/figure/", script_prefix, "_Wake_duration_distribution.csv")))
+weight_df <- rbind(read.csv(paste0("data/figure/", script_prefix, "_NREM_KL_weight.csv")),
+                     read.csv(paste0("data/figure/", script_prefix, "_Wake_KL_weight.csv")))
+weight_df$Stage <- rep(c("NREM", "Wake"), each = 20)
 simu_dist <- read.csv(paste0("data/figure/", script_prefix, "_W_sigma_simulated_at_best_parameter.csv"))
 
-g13 <- ggplot(duration_df, aes(Duration / 60, fill = Type)) +
-  geom_histogram(position = position_dodge()) +
+g13 <- ggplot(duration_df, aes(Duration / 60)) +
+  geom_histogram(aes(fill = Type), position = position_dodge()) +
+  geom_density(aes(y = after_stat(density) * rep(c(750, 3000), each = 1024), color = Type), linewidth = 1) +
   facet_wrap( ~ Stage, scales = "free") +
   scale_fill_manual(values = c("orange", "lightblue"), name = "") +
+  scale_color_manual(values = c("orange", "lightblue"), name = "") +
   theme_minimal(base_size = 12) + labs(x = "Duration (min)", y = "Count") +
   theme(legend.position = c(1,1), legend.justification = c(1,0.7))
+
+scales::hue_pal()(3) # "#F8766D" "#00BA38" "#619CFF"
+
+g14 <- ggplot(weight_df, aes(mHz, Weight, color = Stage)) + geom_line(linewidth = 1.5) +
+  scale_color_manual(values = c("#F8766D", "#619CFF")) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = c(1,1), legend.justification = c(1,1)) +
+  ggtitle("")
 
 g16 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), Power, fill = Type)) + 
   geom_boxplot(outlier.size = 0.1, linewidth = 0.25) +
@@ -173,8 +186,8 @@ g16 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), Power, fill = Typ
   theme(plot.title = element_text(size = 10, hjust = 0.5)) +
   ggtitle("")
 
-(wrap_elements(full = g13) | wrap_elements(full = g16)) + 
-  plot_layout(widths = c(1.5,1)) +
+(wrap_elements(full = g13) | wrap_elements(full = g14) | wrap_elements(full = g16)) + 
+  plot_layout(widths = c(1.5,0.75,1)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 

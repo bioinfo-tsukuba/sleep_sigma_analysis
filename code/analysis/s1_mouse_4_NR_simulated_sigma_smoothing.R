@@ -16,7 +16,7 @@ script_prefix <- paste(strsplit(basename(rstudioapi::getSourceEditorContext()$pa
 BO_NR <- readRDS(paste0("data/processed/s1_3_NR_sigma_simulated_bayesian_optimization.rds"))
 duration_df <- read.csv(paste0("data/figure/s1_3_NREM_duration_distribution.csv"))
 
-param <- BO_NR[["seed_20"]][["Best_Par"]]
+param <- BO_NR[["seed_46"]][["Best_Par"]]
 simu_list <- list()
 comb <- data.frame(
   Tim = duration_df$Duration[duration_df$Type == "Simulated"],
@@ -150,20 +150,20 @@ saveRDS(list(Gauss = out_df_gauss, Loess = out_df_loess, MA = out_df_ma, iFFT = 
 d <- readRDS(paste0("data/processed/", script_prefix, "_simulated_sigma_metrics.rds"))
 
 d_summary <- rbind(
-  d$Loess %>% dplyr::filter(Span == 32) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Loess"),
+  d$Loess %>% dplyr::filter(Span == 30) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Loess"),
   d$Gauss %>% dplyr::filter(mw == 17, sd_scale == 4) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Gauss"),
   d$MA %>% dplyr::filter(MW == 11) %>% dplyr::select(Metric, Value) %>% mutate(Method = "MA"),
-  d$iFFT %>% dplyr::filter(Low == 0.01, High == 0.05) %>% dplyr::select(Metric, Value) %>% mutate(Method = "iFFT"),
+  d$iFFT %>% dplyr::filter(Low == 0.01, High == 0.055) %>% dplyr::select(Metric, Value) %>% mutate(Method = "iFFT"),
   d$Butter %>% dplyr::filter(Low == 0.01, High == 0.055) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Butter"),
   d$SG %>% dplyr::filter(n == 25, p == 3) %>% dplyr::select(Metric, Value) %>% mutate(Method = "SG"),
-  d$Kalman %>% dplyr::filter(round(obs_sd, 2) == 2.9, round(process_sd, 2) == 0.8) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Kalman"),
+  d$Kalman %>% dplyr::filter(round(obs_sd, 2) == 2.5, round(process_sd, 2) == 0.7) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Kalman"),
   d$HMM %>% dplyr::select(Metric, Value) %>% mutate(Method = "HMM"),
   d$Shuffle %>% group_by(Metric) %>% summarise(Value = mean(Value), Method = "Shuffle")
 )
 write.csv(d_summary, paste0("data/figure/", script_prefix, "_simulated_sigma_metrics_summary.csv"))
 
 
-smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_loess(y_obs, span_sec = 32), Event_pred = hilbert_phase_custom(Smooth))
+smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_loess(y_obs, span_sec = 30), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_loess <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "Loess")
 smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_gaussian(y_obs, mw = 17, sd_scale = 4), Event_pred = hilbert_phase_custom(Smooth))
@@ -172,7 +172,7 @@ cm_gauss <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / 
 smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_ma(y_obs, mw = 11), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_ma <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "MA")
-smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_iFFT(y_obs, low = 0.01, high = 0.05), Event_pred = hilbert_phase_custom(Smooth))
+smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_iFFT(y_obs, low = 0.01, high = 0.055), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_ifft <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "iFFT")
 smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_butter(y_obs, low = 0.01, high = 0.055), Event_pred = hilbert_phase_custom(Smooth))
@@ -181,7 +181,7 @@ cm_butter <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n /
 smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_sg(y_obs, n = 25, p = 3), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_sg <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "SG")
-smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_kalman(y_obs, obs_sd = 2.9, process_sd = 0.8), Event_pred = hilbert_phase_custom(Smooth))
+smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_kalman(y_obs, obs_sd = 2.5, process_sd = 0.7), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_kalman <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "Kalman")
 cm_hmm <- hmm_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "HMM")
@@ -196,7 +196,7 @@ write.csv(cm_df, paste0("data/figure/", script_prefix, "_simulated_sigma_confusi
 BO_W <- readRDS(paste0("data/processed/s1_3_W_sigma_simulated_bayesian_optimization.rds"))
 duration_df <- read.csv(paste0("data/figure/s1_3_Wake_duration_distribution.csv"))
 
-param <- BO_W[["seed_46"]][["Best_Par"]]
+param <- BO_W[["seed_50"]][["Best_Par"]]
 simu_list <- list()
 comb <- data.frame(
   Tim = duration_df$Duration[duration_df$Type == "Simulated"],
@@ -330,28 +330,28 @@ d <- readRDS(paste0("data/processed/", script_prefix, "_Wake_simulated_sigma_met
 
 d_summary <- rbind(
   d$Loess %>% dplyr::filter(Span == 21) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Loess"),
-  d$Gauss %>% dplyr::filter(mw == 11, sd_scale == 6) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Gauss"),
-  d$MA %>% dplyr::filter(MW == 5) %>% dplyr::select(Metric, Value) %>% mutate(Method = "MA"),
-  d$iFFT %>% dplyr::filter(Low == 0.01, High == 0.075) %>% dplyr::select(Metric, Value) %>% mutate(Method = "iFFT"),
-  d$Butter %>% dplyr::filter(Low == 0.01, High == 0.085) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Butter"),
-  d$SG %>% dplyr::filter(n == 11, p == 3) %>% dplyr::select(Metric, Value) %>% mutate(Method = "SG"),
-  d$Kalman %>% dplyr::filter(round(obs_sd, 2) == 0.5, round(process_sd, 2) == 0.4) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Kalman"),
+  d$Gauss %>% dplyr::filter(mw == 13, sd_scale == 5) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Gauss"),
+  d$MA %>% dplyr::filter(MW == 7) %>% dplyr::select(Metric, Value) %>% mutate(Method = "MA"),
+  d$iFFT %>% dplyr::filter(Low == 0.01, High == 0.07) %>% dplyr::select(Metric, Value) %>% mutate(Method = "iFFT"),
+  d$Butter %>% dplyr::filter(Low == 0.01, High == 0.075) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Butter"),
+  d$SG %>% dplyr::filter(n == 17, p == 3) %>% dplyr::select(Metric, Value) %>% mutate(Method = "SG"),
+  d$Kalman %>% dplyr::filter(round(obs_sd, 2) == 1.9, round(process_sd, 2) == 0.8) %>% dplyr::select(Metric, Value) %>% mutate(Method = "Kalman"),
   d$HMM %>% dplyr::select(Metric, Value) %>% mutate(Method = "HMM"),
   d$Shuffle %>% group_by(Metric) %>% summarise(Value = mean(Value), Method = "Shuffle")
 )
 write.csv(d_summary, paste0("data/figure/", script_prefix, "_Wake_simulated_sigma_metrics_summary.csv"))
 
 
-smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_loess(y_obs, span_sec = 22), Event_pred = hilbert_phase_custom(Smooth))
+smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_loess(y_obs, span_sec = 21), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_loess <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "Loess")
-smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_gaussian(y_obs, mw = 15, sd_scale = 6), Event_pred = hilbert_phase_custom(Smooth))
+smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_gaussian(y_obs, mw = 13, sd_scale = 5), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_gauss <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "Gauss")
 smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_ma(y_obs, mw = 7), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_ma <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "MA")
-smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_iFFT(y_obs, low = 0.01, high = 0.06), Event_pred = hilbert_phase_custom(Smooth))
+smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_iFFT(y_obs, low = 0.01, high = 0.07), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_ifft <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "iFFT")
 smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_butter(y_obs, low = 0.01, high = 0.075), Event_pred = hilbert_phase_custom(Smooth))
@@ -360,7 +360,7 @@ cm_butter <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n /
 smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_sg(y_obs, n = 17, p = 3), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_sg <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "SG")
-smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_kalman(y_obs, obs_sd = 0.9, process_sd = 0.4), Event_pred = hilbert_phase_custom(Smooth))
+smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_kalman(y_obs, obs_sd = 1.9, process_sd = 0.8), Event_pred = hilbert_phase_custom(Smooth))
 smooth_simu_df$Group <- NULL
 cm_kalman <- smooth_simu_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "Kalman")
 cm_hmm <- hmm_df %>% count(Event_true, Event_pred) %>% mutate(p = n / sum(n), Method = "HMM")

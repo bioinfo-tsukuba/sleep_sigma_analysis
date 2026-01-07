@@ -4,50 +4,50 @@ Dispersion:                ~Phase
 Data: NR_sigma_phase
 
       AIC       BIC    logLik -2*log(L)  df.resid 
-     67.3      97.6     -20.7      41.3        63 
+     68.8      99.1     -21.4      42.8        63 
 
 Random effects:
 
 Conditional model:
  Groups   Name        Variance Std.Dev.
- data.ID  (Intercept) 0.04406  0.2099  
+ data.ID  (Intercept) 0.04003  0.2001  
  Residual                  NA      NA  
 Number of obs: 76, groups:  data.ID, 19
 
 Conditional model:
                           Estimate Std. Error z value Pr(>|z|)    
-(Intercept)                 8.2896     0.1169   70.93  < 2e-16 ***
-PhasePeak                   0.7554     0.1034    7.31 2.70e-13 ***
-PhaseRise                   2.0244     0.1350   14.99  < 2e-16 ***
-PhaseTrough                 3.2847     0.1706   19.25  < 2e-16 ***
-TypeSimulated               1.4978     0.1611    9.30  < 2e-16 ***
-PhasePeak:TypeSimulated    -1.7176     0.1425  -12.06  < 2e-16 ***
-PhaseRise:TypeSimulated    -0.9754     0.1861   -5.24 1.61e-07 ***
-PhaseTrough:TypeSimulated   0.1182     0.2352    0.50    0.615    
+(Intercept)                 8.0373     0.1181   68.07  < 2e-16 ***
+PhasePeak                   0.7094     0.1136    6.25 4.19e-10 ***
+PhaseRise                   1.9654     0.1322   14.86  < 2e-16 ***
+PhaseTrough                 3.2462     0.1673   19.40  < 2e-16 ***
+TypeSimulated               1.3069     0.1628    8.03 9.75e-16 ***
+PhasePeak:TypeSimulated    -1.3898     0.1565   -8.88  < 2e-16 ***
+PhaseRise:TypeSimulated    -0.9836     0.1823   -5.40 6.81e-08 ***
+PhaseTrough:TypeSimulated  -0.3573     0.2307   -1.55    0.121    
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
 Dispersion model:
             Estimate Std. Error z value Pr(>|z|)    
-(Intercept) -1.27004    0.19548  -6.497  8.2e-11 ***
-PhasePeak   -0.75885    0.47746  -1.589   0.1120    
-PhaseRise    0.03905    0.25317   0.154   0.8774    
-PhaseTrough  0.42139    0.24581   1.714   0.0865 .  
+(Intercept) -1.22996    0.19326  -6.364 1.96e-10 ***
+PhasePeak   -0.51317    0.36045  -1.424    0.155    
+PhaseRise   -0.08596    0.26806  -0.321    0.748    
+PhaseTrough  0.33381    0.24759   1.348    0.178    
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 Phase = Fall:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -1.4978464 0.1610869 Inf  -9.298 <0.0001       0.00000000 ***    
+ Observed - Simulated -1.3069377 0.1627564 Inf  -8.030 <0.0001        0.0000000 ***    
 
 Phase = Peak:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  0.2197891 0.1138000 Inf   1.931  0.0534       0.21375297        
+ Observed - Simulated  0.0828944 0.1221270 Inf   0.679  0.4973        1.0000000        
 
 Phase = Rise:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -0.5224746 0.1652311 Inf  -3.162  0.0016       0.00626577 **     
+ Observed - Simulated -0.3233360 0.1537544 Inf  -2.103  0.0355        0.1418849        
 
 Phase = Trough:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -1.6160573 0.2190237 Inf  -7.378 <0.0001       0.00000000 ***    
+ Observed - Simulated -0.9496700 0.2088492 Inf  -4.547 <0.0001        0.0000218 ***    
 

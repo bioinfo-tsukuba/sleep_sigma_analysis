@@ -4,134 +4,134 @@ Dispersion:             ~Direction
 Data: NR_sigma_transition
 
       AIC       BIC    logLik -2*log(L)  df.resid 
-  -3085.1   -2903.0    1591.6   -3183.1       255 
+  -3033.4   -2851.2    1565.7   -3131.4       255 
 
 Random effects:
 
 Conditional model:
  Groups  Name        Variance  Std.Dev. 
- data.ID (Intercept) 2.487e-12 1.577e-06
+ data.ID (Intercept) 4.695e-12 2.167e-06
 Number of obs: 304, groups:  data.ID, 19
 
 Conditional model:
                                        Estimate Std. Error z value Pr(>|z|)    
-(Intercept)                             2.20135    0.01375  160.07  < 2e-16 ***
-DirectionPeak->Peak                    -0.13029    0.01676   -7.77 7.61e-15 ***
-DirectionFall->Fall                    -0.14207    0.01915   -7.42 1.18e-13 ***
-DirectionTrough->Trough                 0.17593    0.02070    8.50  < 2e-16 ***
-DirectionRise->Peak                    -4.51830    0.01962 -230.34  < 2e-16 ***
-DirectionPeak->Fall                    -4.32178    0.01618 -267.08  < 2e-16 ***
-DirectionFall->Trough                  -4.30412    0.01985 -216.83  < 2e-16 ***
-DirectionTrough->Rise                  -4.67902    0.02101 -222.72  < 2e-16 ***
-DirectionRise->Trough                  -6.98773    0.05406 -129.25  < 2e-16 ***
-DirectionPeak->Rise                    -7.65778    0.09596  -79.80  < 2e-16 ***
-DirectionFall->Peak                    -7.82491    0.08148  -96.03  < 2e-16 ***
-DirectionTrough->Fall                  -7.12214    0.04823 -147.68  < 2e-16 ***
-DirectionRise->Fall                    -8.61415    0.10217  -84.31  < 2e-16 ***
-DirectionPeak->Trough                  -9.66933    0.18966  -50.98  < 2e-16 ***
-DirectionFall->Rise                    -9.51861    0.22496  -42.31  < 2e-16 ***
-DirectionTrough->Peak                 -10.84176    0.35344  -30.67  < 2e-16 ***
-TypeSimulated                           0.06166    0.01918    3.21 0.001307 ** 
-DirectionPeak->Peak:TypeSimulated      -0.06632    0.02328   -2.85 0.004391 ** 
-DirectionFall->Fall:TypeSimulated       0.11203    0.02700    4.15 3.33e-05 ***
-DirectionTrough->Trough:TypeSimulated   0.11017    0.02926    3.77 0.000166 ***
-DirectionRise->Peak:TypeSimulated      -0.09910    0.02730   -3.63 0.000283 ***
-DirectionPeak->Fall:TypeSimulated      -0.05713    0.02249   -2.54 0.011072 *  
-DirectionFall->Trough:TypeSimulated    -0.23189    0.02800   -8.28  < 2e-16 ***
-DirectionTrough->Rise:TypeSimulated    -0.21445    0.02964   -7.23 4.66e-13 ***
-DirectionRise->Trough:TypeSimulated    -0.45340    0.08166   -5.55 2.82e-08 ***
-DirectionPeak->Rise:TypeSimulated       0.01972    0.12876    0.15 0.878255    
-DirectionFall->Peak:TypeSimulated      -0.16253    0.11419   -1.42 0.154621    
-DirectionTrough->Fall:TypeSimulated    -0.42533    0.07230   -5.88 4.04e-09 ***
-DirectionRise->Fall:TypeSimulated       0.09055    0.13489    0.67 0.502009    
-DirectionPeak->Trough:TypeSimulated    -0.93582    0.30319   -3.09 0.002025 ** 
-DirectionFall->Rise:TypeSimulated      -1.15474    0.35837   -3.22 0.001272 ** 
-DirectionTrough->Peak:TypeSimulated     0.48130    0.38299    1.26 0.208867    
+(Intercept)                             2.16529    0.01192  181.68  < 2e-16 ***
+DirectionPeak->Peak                    -0.13664    0.01527   -8.95  < 2e-16 ***
+DirectionFall->Fall                    -0.14542    0.01884   -7.72 1.17e-14 ***
+DirectionTrough->Trough                 0.18253    0.01961    9.31  < 2e-16 ***
+DirectionRise->Peak                    -4.45010    0.01747 -254.74  < 2e-16 ***
+DirectionPeak->Fall                    -4.24529    0.01552 -273.47  < 2e-16 ***
+DirectionFall->Trough                  -4.23030    0.01902 -222.38  < 2e-16 ***
+DirectionTrough->Rise                  -4.61548    0.02003 -230.39  < 2e-16 ***
+DirectionRise->Trough                  -6.88678    0.05665 -121.56  < 2e-16 ***
+DirectionPeak->Rise                    -7.52297    0.08088  -93.01  < 2e-16 ***
+DirectionFall->Peak                    -7.70786    0.06987 -110.32  < 2e-16 ***
+DirectionTrough->Fall                  -7.05583    0.05152 -136.96  < 2e-16 ***
+DirectionRise->Fall                    -8.60981    0.15394  -55.93  < 2e-16 ***
+DirectionPeak->Trough                  -9.44251    0.27448  -34.40  < 2e-16 ***
+DirectionFall->Rise                    -9.35335    0.21630  -43.24  < 2e-16 ***
+DirectionTrough->Peak                 -10.17289    0.31455  -32.34  < 2e-16 ***
+TypeSimulated                           0.04530    0.01657    2.73  0.00626 ** 
+DirectionPeak->Peak:TypeSimulated      -0.04355    0.02116   -2.06  0.03962 *  
+DirectionFall->Fall:TypeSimulated       0.11207    0.02653    4.22 2.40e-05 ***
+DirectionTrough->Trough:TypeSimulated   0.07397    0.02753    2.69  0.00722 ** 
+DirectionRise->Peak:TypeSimulated      -0.06297    0.02422   -2.60  0.00932 ** 
+DirectionPeak->Fall:TypeSimulated      -0.03836    0.02150   -1.78  0.07430 .  
+DirectionFall->Trough:TypeSimulated    -0.19898    0.02679   -7.43 1.10e-13 ***
+DirectionTrough->Rise:TypeSimulated    -0.14017    0.02804   -5.00 5.79e-07 ***
+DirectionRise->Trough:TypeSimulated    -0.41785    0.08521   -4.90 9.41e-07 ***
+DirectionPeak->Rise:TypeSimulated      -0.24110    0.11595   -2.08  0.03759 *  
+DirectionFall->Peak:TypeSimulated      -0.22732    0.10002   -2.27  0.02305 *  
+DirectionTrough->Fall:TypeSimulated    -0.40013    0.07716   -5.19 2.15e-07 ***
+DirectionRise->Fall:TypeSimulated       0.13477    0.19922    0.68  0.49873    
+DirectionPeak->Trough:TypeSimulated    -1.00146    0.39022   -2.57  0.01028 *  
+DirectionFall->Rise:TypeSimulated      -0.62754    0.31405   -2.00  0.04570 *  
+DirectionTrough->Peak:TypeSimulated    -0.45229    0.38836   -1.16  0.24417    
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
 Dispersion model:
                         Estimate Std. Error z value Pr(>|z|)    
-(Intercept)              8.78667    0.32445  27.082   <2e-16 ***
-DirectionPeak->Peak      0.62051    0.45884   1.352   0.1763    
-DirectionFall->Fall     -0.04905    0.45884  -0.107   0.9149    
-DirectionTrough->Trough -0.09186    0.45885  -0.200   0.8413    
-DirectionRise->Peak      0.05980    0.45884   0.130   0.8963    
-DirectionPeak->Fall      0.89207    0.45884   1.944   0.0519 .  
-DirectionFall->Trough   -0.15824    0.45884  -0.345   0.7302    
-DirectionTrough->Rise   -0.06041    0.45885  -0.132   0.8953    
-DirectionRise->Trough   -0.28529    0.45940  -0.621   0.5346    
-DirectionPeak->Rise     -0.83225    0.46037  -1.808   0.0706 .  
-DirectionFall->Peak     -0.32496    0.46003  -0.706   0.4799    
-DirectionTrough->Fall    0.09480    0.45927   0.206   0.8365    
-DirectionRise->Fall     -0.01217    0.46058  -0.026   0.9789    
-DirectionPeak->Trough   -0.26868    0.47512  -0.565   0.5717    
-DirectionFall->Rise     -0.78749    0.48962  -1.608   0.1078    
-DirectionTrough->Peak   -0.62623    0.49900  -1.255   0.2095    
+(Intercept)              9.04429    0.32445  27.876  < 2e-16 ***
+DirectionPeak->Peak      0.33664    0.45883   0.734  0.46314    
+DirectionFall->Fall     -0.51810    0.45884  -1.129  0.25883    
+DirectionTrough->Trough -0.38752    0.45885  -0.845  0.39836    
+DirectionRise->Peak     -0.04227    0.45884  -0.092  0.92660    
+DirectionPeak->Fall      0.29462    0.45883   0.642  0.52080    
+DirectionFall->Trough   -0.51550    0.45884  -1.123  0.26123    
+DirectionTrough->Rise   -0.36886    0.45885  -0.804  0.42146    
+DirectionRise->Trough   -0.72266    0.45946  -1.573  0.11575    
+DirectionPeak->Rise     -0.83828    0.46008  -1.822  0.06845 .  
+DirectionFall->Peak     -0.35061    0.45974  -0.763  0.44569    
+DirectionTrough->Fall   -0.35531    0.45934  -0.774  0.43922    
+DirectionRise->Fall     -1.10407    0.46323  -2.383  0.01715 *  
+DirectionPeak->Trough   -1.53149    0.50497  -3.033  0.00242 ** 
+DirectionFall->Rise     -1.09969    0.47696  -2.306  0.02113 *  
+DirectionTrough->Peak   -1.15031    0.50566  -2.275  0.02291 *  
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 Direction = Rise->Rise:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -0.0616570 0.0191811 Inf  -3.214  0.0013        0.0209107 *      
+ Observed - Simulated -0.0452993 0.0165692 Inf  -2.734  0.0063        0.1001297        
 
 Direction = Peak->Peak:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  0.0046607 0.0131933 Inf   0.353  0.7239        1.0000000        
+ Observed - Simulated -0.0017523 0.0131660 Inf  -0.133  0.8941        1.0000000        
 
 Direction = Fall->Fall:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -0.1736846 0.0189971 Inf  -9.143 <0.0001        0.0000000 ***    
+ Observed - Simulated -0.1573657 0.0207209 Inf  -7.595 <0.0001        0.0000000 ***    
 
 Direction = Trough->Trough:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -0.1718266 0.0220910 Inf  -7.778 <0.0001        0.0000000 ***    
+ Observed - Simulated -0.1192738 0.0219899 Inf  -5.424 <0.0001        0.0000009 ***    
 
 Direction = Rise->Peak:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  0.0374441 0.0194202 Inf   1.928  0.0538        0.8614725        
+ Observed - Simulated  0.0176701 0.0176639 Inf   1.000  0.3171        1.0000000        
 
 Direction = Peak->Fall:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -0.0045225 0.0117429 Inf  -0.385  0.7001        1.0000000        
+ Observed - Simulated -0.0069358 0.0136929 Inf  -0.507  0.6125        1.0000000        
 
 Direction = Fall->Trough:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  0.1702329 0.0203970 Inf   8.346 <0.0001        0.0000000 ***    
+ Observed - Simulated  0.1536783 0.0210481 Inf   7.301 <0.0001        0.0000000 ***    
 
 Direction = Trough->Rise:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  0.1527968 0.0225984 Inf   6.761 <0.0001        0.0000000 ***    
+ Observed - Simulated  0.0948752 0.0226270 Inf   4.193 <0.0001        0.0004405 ***    
 
 Direction = Rise->Trough:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  0.3917384 0.0793765 Inf   4.935 <0.0001        0.0000128 ***    
+ Observed - Simulated  0.3725517 0.0835869 Inf   4.457 <0.0001        0.0001329 ***    
 
 Direction = Peak->Rise:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -0.0813802 0.1273212 Inf  -0.639  0.5227        1.0000000        
+ Observed - Simulated  0.1958015 0.1147649 Inf   1.706  0.0880        1.0000000        
 
 Direction = Fall->Peak:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  0.1008745 0.1125630 Inf   0.896  0.3702        1.0000000        
+ Observed - Simulated  0.1820240 0.0986430 Inf   1.845  0.0650        1.0000000        
 
 Direction = Trough->Fall:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  0.3636729 0.0697119 Inf   5.217 <0.0001        0.0000029 ***    
+ Observed - Simulated  0.3548261 0.0753563 Inf   4.709 <0.0001        0.0000399 ***    
 
 Direction = Rise->Fall:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -0.1522113 0.1335169 Inf  -1.140  0.2543        1.0000000        
+ Observed - Simulated -0.1800712 0.1985339 Inf  -0.907  0.3644        1.0000000        
 
 Direction = Peak->Trough:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  0.8741646 0.3025849 Inf   2.889  0.0039        0.0618371        
+ Observed - Simulated  0.9561572 0.3898656 Inf   2.453  0.0142        0.2269686        
 
 Direction = Fall->Rise:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated  1.0930820 0.3578513 Inf   3.055  0.0023        0.0360613 *      
+ Observed - Simulated  0.5822402 0.3136157 Inf   1.857  0.0634        1.0000000        
 
 Direction = Trough->Peak:
  contrast               estimate        SE  df z.ratio p.value p.value.adjusted sig.lvl
- Observed - Simulated -0.5429547 0.3825086 Inf  -1.419  0.1558        1.0000000        
+ Observed - Simulated  0.4069927 0.3880081 Inf   1.049  0.2942        1.0000000        
 
 Results are given on the log odds ratio (not the response) scale. 

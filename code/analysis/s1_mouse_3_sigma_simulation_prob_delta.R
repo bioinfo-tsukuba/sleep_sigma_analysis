@@ -119,7 +119,7 @@ best_sub <- rbind(best_W_sub, best_NR_sub)
 write.csv(best_sub, paste0("data/figure/", script_prefix, "_NR_W_sigma_best_parameter.csv"))
 
 
-param <- BO_NR[["seed_20"]][["Best_Par"]]
+param <- BO_NR[["seed_46"]][["Best_Par"]]
 simu_list <- list()
 duration_df <- read.csv(paste0("data/figure/", script_prefix, "_NREM_duration_distribution.csv"))
 comb <- data.frame(
@@ -159,7 +159,7 @@ write.csv(out_df, paste0("data/figure/", script_prefix, "_NR_sigma_simulated_at_
 
 
 
-param <- BO_W[["seed_46"]][["Best_Par"]]
+param <- BO_W[["seed_50"]][["Best_Par"]]
 simu_list <- list()
 duration_df <- read.csv(paste0("data/figure/", script_prefix, "_Wake_duration_distribution.csv"))
 comb <- data.frame(
@@ -200,7 +200,7 @@ write.csv(out_df, paste0("data/figure/", script_prefix, "_W_sigma_simulated_at_b
 
 
 
-param <- BO_NR[["seed_20"]][["Best_Par"]]
+param <- BO_NR[["seed_46"]][["Best_Par"]]
 prob_trough <- inv_logit(param[["prob_trough"]])
 prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
 prob_mid <- prob_trough - inv_logit(param[["prob_mid_delta"]])
