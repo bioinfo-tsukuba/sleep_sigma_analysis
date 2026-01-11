@@ -252,72 +252,6 @@ simulate_power_fluctuation <- function(prob_peak, prob_mid, prob_trough, Tim, sl
 }
 
 
-explore_parameter_field_v0 <- function(reference_frequency,
-                                       offset = 1,
-                                       prob = 0.9,
-                                       prob_trough = 0.9,
-                                       slope = 1,
-                                       Tim_seq = seq(100, 450, 70),
-                                       return_wave = F) {
-  
-  simu_list <- list()
-  
-  comb <- data.frame(
-    Tim = Tim_seq,
-    seed = 1:length(Tim_seq)
-  )
-  
-  if (!return_wave) {
-    for (i in 1 : nrow(comb)) {
-      Tim <- comb$Tim[i]
-      seed <- comb$seed[i]
-      set.seed(seed)
-      res_df <- simulate_power_fluctuation(prob = prob,
-                                           prob_trough = prob_trough,
-                                           slope = slope,
-                                           offset = offset,
-                                           Tim = Tim)
-      # FFT
-      f <- FFT(res_df$y_obs) / nrow(res_df)
-      Hz <- seq(0.5, length(f), 1) / diff(range(res_df$Time))
-      keep <- Hz < 0.1
-      
-      simu_list[[i]] <- data.frame(Tim = Tim, seed = seed, Hz = Hz[keep], Power = f[keep])
-    }
-    
-    # KL divergence for frequency_df
-    frequency_df <- do.call(rbind, simu_list)
-    frequency_df <- frequency_df[, c("Hz", "Power")]
-    frequency_df$Hz_bin <- seq(2.5, 100, 5)[cut(frequency_df$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)]
-    
-    kl_pq <- compute_kl_by_bin(reference_frequency, frequency_df, n_bins = 30, pseudocount = 1e-6)
-    kl_qp <- compute_kl_by_bin(frequency_df, reference_frequency, n_bins = 30, pseudocount = 1e-6)
-    kl_pq$KL_QP <- kl_qp$KL_PQ
-    kl_pq$sKL <- (kl_pq$KL_PQ + kl_pq$KL_QP) / 2
-    
-    return(kl_pq)
-  } else {
-    for (i in 1 : nrow(comb)) {
-      Tim <- comb$Tim[i]
-      seed <- comb$seed[i]
-      set.seed(seed)
-      res_df <- simulate_power_fluctuation(prob = prob, 
-                                           prob_trough = prob_trough, 
-                                           Tim = Tim, 
-                                           slope = slope,
-                                           offset = offset)
-      osci_mat <- t(sapply(1 : ((Tim / 10) - 9), function(k) res_df$y_obs[((k-1)*10+1):(k*10+90)]))
-      
-      simu_list[[i]] <- osci_mat
-    }
-    
-    res_df <- do.call(rbind, simu_list)
-    return(res_df)
-  }
-}
-
-
-
 explore_parameter_field <- function(reference_frequency,
                                     offset = 1,
                                     prob_peak = 0.9,
@@ -386,6 +320,7 @@ explore_parameter_field <- function(reference_frequency,
 }
 
 
+
 BO_oscillation_spectra <- function(Stage = "NR", total_n, max_dur = NULL,
                                    prob_peak_delta = c(0.001, 0.799),
                                    prob_mid_delta = c(0.001, 0.799),
@@ -398,7 +333,7 @@ BO_oscillation_spectra <- function(Stage = "NR", total_n, max_dur = NULL,
   } else if (Stage == "W") {
     stage_label <- "Wake"
   } else if (Stage == "R") {
-    stage_label <- "R"
+    stage_label <- "REM"
   } else if (Stage == "N2") {
     stage_label <- "N2"
   }
@@ -426,6 +361,103 @@ BO_oscillation_spectra <- function(Stage = "NR", total_n, max_dur = NULL,
   kl_weight <- reference_frequency %>% group_by(Hz_bin) %>% summarise(Weight = median(Power))
   Weight <- kl_weight$Weight / sum(kl_weight$Weight)
   write.csv(data.frame(mHz = seq(2.5, 100, 5), Weight = Weight), paste0("data/figure/", script_prefix, "_", stage_label, "_KL_weight.csv"))
+  
+  
+  offset <- 0.2 # quantile(rlnorm(10000, meanlog = 0, sdlog = 0.2), probs = 0.975): 1.474471; i.e., trough state (1) can overlap until 1.5 (middle)
+  
+  objective_fun <- function(prob_peak_delta, prob_mid_delta, prob_trough, slope) {
+    
+    prob_peak <- inv_logit(prob_trough) - inv_logit(prob_peak_delta)
+    prob_mid <- inv_logit(prob_trough) - inv_logit(prob_mid_delta)
+    
+    res <- explore_parameter_field(
+      reference_frequency,
+      offset = offset, 
+      prob_peak = prob_peak,
+      prob_mid = prob_mid,
+      prob_trough = inv_logit(prob_trough),
+      slope = slope,
+      Tim_seq = Time_seq
+    )
+    score <- sum(res$sKL * Weight)
+    
+    list(Score = -score, Pred = score)
+  }
+  B <- list(
+    prob_peak_delta = logit(prob_peak_delta),
+    prob_mid_delta = logit(prob_mid_delta),
+    prob_trough = logit(prob_trough),
+    slope = slope
+  )
+  BO_res_list <- list()
+  for (seed in 1 : n_seed) {
+    print(seed)
+    set.seed(seed)
+    init_grid <- data.frame(
+      prob_peak_delta = logit(runif(20, prob_peak_delta[1], prob_peak_delta[2])),
+      prob_mid_delta = logit(runif(20, prob_mid_delta[1], prob_mid_delta[2])),
+      prob_trough = logit(runif(20, prob_trough[1], prob_trough[2])),
+      slope  = runif(20, slope[1], slope[2])
+    )
+    set.seed(seed)
+    BO_res <- BayesianOptimization(
+      FUN = objective_fun, 
+      bounds = B, 
+      init_grid_dt = init_grid, 
+      n_iter = n_iter,
+      acq = "ucb", 
+      kappa = 0.5, 
+      verbose = verbose
+    )
+    BO_res_list[[paste0("seed_", seed)]] <- BO_res
+  }
+  
+  return(BO_res_list)
+}
+
+
+BO_oscillation_spectra_v2 <- function(Stage = "NR", total_n, max_dur = NULL,
+                                      prob_peak_delta = c(0.001, 0.799),
+                                      prob_mid_delta = c(0.001, 0.799),
+                                      prob_trough = c(0.8, 0.999),
+                                      slope = c(0.001, 2),
+                                      n_iter = 30, n_seed = 50, verbose = 0) {
+  
+  if (Stage == "NR") {
+    stage_label <- "NREM"
+  } else if (Stage == "W") {
+    stage_label <- "Wake"
+  } else if (Stage == "R") {
+    stage_label <- "R"
+  } else if (Stage == "N2") {
+    stage_label <- "N2"
+  }
+  
+  target_range_oscillation <- read.csv(paste0("data/processed/", script_prefix, "_", Stage, "_sigma_frequency.csv"))
+  Time_seq <- as.numeric(table(paste0(target_range_oscillation$data.ID, "_", target_range_oscillation$episode)))
+  duration_df <- data.frame(Stage = stage_label, Type = "Observed", Duration = Time_seq * 10)
+  
+  if (!is.null(max_dur)) {
+    Time_seq <- Time_seq[Time_seq <= max_dur]
+  }
+  
+  set.seed(42)
+  if (total_n > length(Time_seq)) {
+    Time_seq <- c(Time_seq, sample(Time_seq, total_n - length(Time_seq))) * 10
+  } else if (total_n == length(Time_seq)) {
+  } else {
+    Time_seq <- sample(Time_seq, total_n) * 10
+  }
+  duration_df <- rbind(duration_df, data.frame(Stage = stage_label, Type = "Simulated", Duration = Time_seq))
+  write.csv(duration_df, paste0("data/figure/", script_prefix, "_", stage_label, "_duration_distribution_v2.csv"))
+  
+  reference_frequency <- target_range_oscillation %>% dplyr::select("Hz", "Power", "Hz_bin")
+  reference_frequency$Hz_bin <- seq(2.5, 100, 5)[cut(reference_frequency$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)] # mHz unit
+  kl_weight <- reference_frequency %>% group_by(Hz_bin) %>% summarise(Weight = median(Power))
+  Weight <- kl_weight$Weight / sum(kl_weight$Weight)
+  Weight[1] <- 1e-6
+  Weight <- Weight / sum(Weight)
+  write.csv(data.frame(Stage = stage_label, mHz = seq(2.5, 100, 5), Weight = Weight), paste0("data/figure/", script_prefix, "_", stage_label, "_KL_weight_v2.csv"))
   
   
   offset <- 0.2 # quantile(rlnorm(10000, meanlog = 0, sdlog = 0.2), probs = 0.975): 1.474471; i.e., trough state (1) can overlap until 1.5 (middle)

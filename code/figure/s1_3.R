@@ -93,7 +93,7 @@ grid_df$Score_bin <- cut(-grid_df$Score, breaks = c(0.05, 0.06, 0.07, 0.08, 0.09
 grid_df <- grid_df %>% group_by(Stage) %>% mutate(Rank = rank(Score))
 g10 <- ggplot(grid_df, aes(UMAP1, UMAP2)) +
   geom_point(aes(color = Rank, size = Score_bin)) +
-  scale_color_gradient(low = "gray92", high = "orange", breaks = c(1, 2500)) +
+  scale_color_gradient(low = "gray92", high = "orange", breaks = c(1, 2500), labels = c(2500, 1)) +
   scale_size_manual(values = seq(0.25, 1, length.out = 6)[6:1], name = "wsKL") + 
   facet_wrap( ~ paste0("\n", Stage), scales = "free") + theme_void(base_size = 12) +
   geom_path(aes(x,y), data.frame(x=c(-8,-8,-6),y=c(-5.5,-7.5,-7.5),Stage="NREM"),color = "black",

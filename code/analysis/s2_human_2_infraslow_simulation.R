@@ -2,7 +2,7 @@ library(dplyr)
 library(tidyr)
 library(ggplot2)
 library(patchwork)
-library(plotly)
+library(purrr)
 library(stringr)
 
 # install.packages("rBayesianOptimization") # ver 1.2.1
@@ -26,64 +26,164 @@ colnames(R_sigma) <- c("Stage", "data.ID", "episode", "Hz", "Hz_bin", "Power")
 write.csv(N2_sigma, paste0("data/processed/", script_prefix, "_N2_sigma_frequency.csv"), row.names = F)
 write.csv(R_sigma, paste0("data/processed/", script_prefix, "_R_sigma_frequency.csv"), row.names = F)
 
-ggplot(N2_sigma, aes(factor(Hz_bin), Power)) + geom_boxplot()
 
 BO_res_list <- BO_oscillation_spectra(Stage = "N2", total_n = 1200, max_dur = 300,
                                       prob_peak_delta = c(0.001, 0.799),
                                       prob_mid_delta = c(0.001, 0.799),
-                                      prob_trough = c(0.8, 0.999), n_iter = 5,
-                                      slope = c(0.001, 2), n_seed = 1, verbose = 1)
+                                      prob_trough = c(0.8, 0.999),
+                                      slope = c(0.001, 2))
 
-saveRDS(BO_res_list, paste0("data/processed/", script_prefix, "_W_sigma_simulated_bayesian_optimization.rds"))
+saveRDS(BO_res_list, paste0("data/processed/", script_prefix, "_N2_sigma_simulated_bayesian_optimization.rds"))
 
 
-Stage <- "R"
+BO_res_list <- BO_oscillation_spectra_v2(Stage = "N2", total_n = 1200, max_dur = 300,
+                                         prob_peak_delta = c(0.001, 0.799),
+                                         prob_mid_delta = c(0.001, 0.799),
+                                         prob_trough = c(0.8, 0.999),
+                                         slope = c(0.001, 2))
 
-if (Stage == "NR") {
-  stage_label <- "NREM"
-} else if (Stage == "W") {
-  stage_label <- "Wake"
-} else if (Stage == "R") {
-  stage_label <- "R"
-} else if (Stage == "N2") {
-  stage_label <- "N2"
+saveRDS(BO_res_list, paste0("data/processed/", script_prefix, "_N2_sigma_simulated_bayesian_optimization_v2.rds"))
+
+
+
+
+BO_N2 <- readRDS(paste0("data/processed/", script_prefix, "_N2_sigma_simulated_bayesian_optimization.rds"))
+BO_N2_v2 <- readRDS(paste0("data/processed/", script_prefix, "_N2_sigma_simulated_bayesian_optimization_v2.rds"))
+best_N2 <- do.call(rbind, lapply(BO_N2, function(x) cbind(x$History, t(x$Pred[1,]))))
+colnames(best_N2)[7] <- "KL"
+best_N2$Seed <- rep(1:50, each = 50)
+best_N2$prob_trough <- inv_logit(best_N2$prob_trough)
+best_N2$prob_mid <- best_N2$prob_trough - inv_logit(best_N2$prob_mid_delta)
+best_N2$prob_peak <- best_N2$prob_trough - inv_logit(best_N2$prob_peak_delta)
+best_N2$Stage <- "N2"
+best_N2_sub <- best_N2 %>% group_by(Seed) %>% dplyr::filter(rank(-Value) < 6)
+
+best_N2_v2 <- do.call(rbind, lapply(BO_N2_v2, function(x) cbind(x$History, t(x$Pred[1,]))))
+colnames(best_N2_v2)[7] <- "KL"
+best_N2_v2$Seed <- rep(1:50, each = 50)
+best_N2_v2$prob_trough <- inv_logit(best_N2_v2$prob_trough)
+best_N2_v2$prob_mid <- best_N2_v2$prob_trough - inv_logit(best_N2_v2$prob_mid_delta)
+best_N2_v2$prob_peak <- best_N2_v2$prob_trough - inv_logit(best_N2_v2$prob_peak_delta)
+best_N2_v2$Stage <- "N2_v2"
+best_N2_v2_sub <- best_N2_v2 %>% group_by(Seed) %>% dplyr::filter(rank(-Value) < 6)
+best_sub <- rbind(best_N2_v2_sub, best_N2_sub)
+
+write.csv(best_sub, paste0("data/figure/", script_prefix, "_N2_N2_v2_sigma_best_parameter.csv"))
+
+
+
+
+param <- BO_N2[["seed_20"]][["Best_Par"]]
+simu_list <- list()
+duration_df <- read.csv(paste0("data/figure/", script_prefix, "_N2_duration_distribution.csv"))
+comb <- data.frame(
+  Tim = duration_df$Duration[duration_df$Type == "Simulated"],
+  seed = 1:1200
+)
+prob_trough <- inv_logit(param[["prob_trough"]])
+prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
+prob_mid <- prob_trough - inv_logit(param[["prob_mid_delta"]])
+slope <- param[["slope"]]
+for (i in 1 : nrow(comb)) {
+  Tim <- comb$Tim[i]
+  seed <- comb$seed[i]
+  set.seed(seed)
+  res_df <- simulate_power_fluctuation(prob_peak = prob_peak,
+                                       prob_mid = prob_mid,
+                                       prob_trough = prob_trough,
+                                       slope = slope,
+                                       offset = 0.2,
+                                       Tim = Tim)
+  # FFT
+  f <- FFT(res_df$y_obs) / nrow(res_df)
+  Hz <- seq(0.5, length(f), 1) / diff(range(res_df$Time))
+  keep <- Hz < 0.1
+  
+  simu_list[[i]] <- data.frame(Tim = Tim, seed = seed, Hz = Hz[keep], Power = f[keep])
 }
+simu_df <- do.call(rbind, simu_list)
+simu_df$Hz_bin <- seq(2.5, 100, 5)[cut(simu_df$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)]
+simu_df <- simu_df[, c("Hz_bin", "Power")] %>% mutate(Type = "Simulated best")
 
-target_range_oscillation <- read.csv(paste0("data/processed/", script_prefix, "_", Stage, "_sigma_frequency.csv"))
-Time_seq <- as.numeric(table(paste0(target_range_oscillation$data.ID, "_", target_range_oscillation$episode)))
-duration_df <- data.frame(Stage = stage_label, Type = "Observed", Duration = Time_seq * 10)
+target_range_oscillation <- read.csv(paste0("data/processed/", script_prefix, "_N2_sigma_frequency.csv"))
+target_range_oscillation$Hz_bin <- seq(2.5, 100, 5)[cut(target_range_oscillation$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = F)]
+original_df <- target_range_oscillation[, c("Hz_bin", "Power")] %>% mutate(Type = "Actual")
+out_df <- rbind(original_df, simu_df)
+write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_sigma_simulated_at_best_parameter.csv"), row.names = F)
 
-max_dur <- 3000
-total_n <- 1200
 
-if (!is.null(max_dur)) {
-  Time_seq <- Time_seq[Time_seq <= max_dur]
+
+param <- BO_N2_v2[["seed_44"]][["Best_Par"]]
+simu_list <- list()
+duration_df <- read.csv(paste0("data/figure/", script_prefix, "_N2_duration_distribution_v2.csv"))
+comb <- data.frame(
+  Tim = duration_df$Duration[duration_df$Type == "Simulated"],
+  seed = 1:1200
+)
+prob_trough <- inv_logit(param[["prob_trough"]])
+prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
+prob_mid <- prob_trough - inv_logit(param[["prob_mid_delta"]])
+slope <- param[["slope"]]
+for (i in 1 : nrow(comb)) {
+  Tim <- comb$Tim[i]
+  seed <- comb$seed[i]
+  set.seed(seed)
+  res_df <- simulate_power_fluctuation(prob_peak = prob_peak,
+                                       prob_mid = prob_mid,
+                                       prob_trough = prob_trough,
+                                       slope = slope,
+                                       offset = 0.2,
+                                       Tim = Tim)
+  # FFT
+  f <- FFT(res_df$y_obs) / nrow(res_df)
+  Hz <- seq(0.5, length(f), 1) / diff(range(res_df$Time))
+  keep <- Hz < 0.1
+  
+  simu_list[[i]] <- data.frame(Tim = Tim, seed = seed, Hz = Hz[keep], Power = f[keep])
 }
+simu_df <- do.call(rbind, simu_list)
+simu_df$Hz_bin <- seq(2.5, 100, 5)[cut(simu_df$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)]
+simu_df <- simu_df[, c("Hz_bin", "Power")] %>% mutate(Type = "Simulated best")
 
-set.seed(42)
-if (total_n > length(Time_seq)) {
-  Time_seq <- c(Time_seq, sample(Time_seq, total_n - length(Time_seq))) * 10
-} else if (total_n == length(Time_seq)) {
-} else {
-  Time_seq <- sample(Time_seq, total_n) * 10
-}
-
-duration_df <- rbind(duration_df, data.frame(Stage = stage_label, Type = "Simulated", Duration = Time_seq))
-write.csv(duration_df, paste0("data/figure/", script_prefix, "_", stage_label, "_duration_distribution.csv"))
-
-ggplot(duration_df, aes(Duration, fill = Type, color = Type)) + geom_histogram(position = position_dodge()) +
-  geom_density()
+target_range_oscillation <- read.csv(paste0("data/processed/", script_prefix, "_N2_sigma_frequency.csv"))
+target_range_oscillation$Hz_bin <- seq(2.5, 100, 5)[cut(target_range_oscillation$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = F)]
+original_df <- target_range_oscillation[, c("Hz_bin", "Power")] %>% mutate(Type = "Actual")
+out_df <- rbind(original_df, simu_df)
+write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_sigma_simulated_at_best_parameter_v2.csv"), row.names = F)
 
 
 
 
-reference_frequency <- target_range_oscillation %>% dplyr::select("Hz", "Power", "Hz_bin")
-reference_frequency$Hz_bin <- seq(2.5, 100, 5)[cut(reference_frequency$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)] # mHz unit
-kl_weight <- reference_frequency %>% group_by(Hz_bin) %>% summarise(Weight = median(Power))
-Weight <- kl_weight$Weight / sum(kl_weight$Weight)
-plot(Weight)
 
-offset <- 0.2
+
+
+
+
+
+
+
+
+
+
+
+
+BO_res_list <- BO_oscillation_spectra(Stage = "R", total_n = 1200, max_dur = 300,
+                                      prob_peak_delta = c(0.001, 0.799),
+                                      prob_mid_delta = c(0.001, 0.799),
+                                      prob_trough = c(0.8, 0.999),
+                                      slope = c(0.001, 2))
+
+saveRDS(BO_res_list, paste0("data/processed/", script_prefix, "_R_sigma_simulated_bayesian_optimization.rds"))
+
+
+BO_res_list <- BO_oscillation_spectra_v2(Stage = "R", total_n = 1200, max_dur = 300,
+                                         prob_peak_delta = c(0.001, 0.799),
+                                         prob_mid_delta = c(0.001, 0.799),
+                                         prob_trough = c(0.8, 0.999),
+                                         slope = c(0.001, 2))
+
+saveRDS(BO_res_list, paste0("data/processed/", script_prefix, "_R_sigma_simulated_bayesian_optimization_v2.rds"))
+
 
 
 
