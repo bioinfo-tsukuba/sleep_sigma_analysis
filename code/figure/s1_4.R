@@ -129,3 +129,42 @@ g9 <- ggplot(subset(d[[levels[7]]], Metric == "F1"), aes(round(Low, 3), round(Hi
 
 ggsave(paste0("figure/", script_prefix, "_2_Wake_metric_score_and_confusion.png"),
        width = 11, height = 10)
+
+
+out_df <- read.csv(paste0("data/figure/", script_prefix, "_loess_vs_butter.csv"))
+smooth_simu_df <- read.csv(paste0("data/figure/", script_prefix, "_smooth_fit_loess_vs_butter.csv"))
+out_df$Type[out_df$Type == "Butter"] <- "Butterworth"
+df <- data.frame(y = c(smooth_simu_df$y_obs[seq(1,400,2)], smooth_simu_df$y_true_scaled[seq(1,400,2)],
+                       smooth_simu_df$Smooth[seq(1,400,2)], smooth_simu_df$Smooth[seq(2,400,2)]),
+                 Type = rep(c("y_sim", "y_true", "Loess", "Butter"), each = 200),
+                 Time = rep(1:200, 4))
+df$Type <- factor(df$Type, levels = c("y_sim", "y_true", "Loess", "Butter"))
+g1 <- ggplot(df, aes(Time / 60, y, color = Type, linewidth = Type)) + 
+  geom_line() + theme_minimal(base_size = 12) + labs(x = "Time (min)", y = "Value", color = "") +
+  scale_color_manual(values = c("gray80", "gray30", "pink", "skyblue"),
+                     labels = c(
+                       expression(italic(y)[sim]),
+                       expression(italic(y)[true]),
+                       "Loess",
+                       "Butterworth")) +
+  coord_cartesian(ylim = c(-1, 4.5)) +
+  scale_linewidth_manual(values = c(0.25, 0.5, 1, 1)) + guides(linewidth = "none") +
+  theme(panel.grid.minor.y = element_blank(), legend.text = element_text(hjust = 0))
+
+g2 <- ggplot(subset(out_df, Metric != "Delta phi"), aes(Type, Value)) + geom_bar(stat = "summary") + geom_errorbar(stat = "summary", width = 0.1) + 
+  facet_grid(~ factor(Metric, levels = c("F1", "Accuracy", "Precision", "Recall"))) + 
+  theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
+  xlab("Smoothing method") + theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  ylab(expression("Mean" %+-% "sem"))
+
+g3 <- ggplot(subset(out_df, Metric == "Delta phi"), aes(Type, Value)) + geom_bar(stat = "summary") + geom_errorbar(stat = "summary", width = 0.1) + 
+  facet_grid(~ factor(Metric, levels = "Delta phi")) + 
+  theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
+  xlab("") + theme(axis.text.x = element_text(angle = 45, hjust = 1)) + ylab(expression("Mean" %+-% "sem"))
+
+(g1 | g2 | g3) + plot_layout(widths = c(5,4,1)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+ggsave(paste0("figure/", script_prefix, "_3_loess_vs_butter.png"),
+       width = 11, height = 3)
+

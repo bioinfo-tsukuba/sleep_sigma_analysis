@@ -35,7 +35,7 @@ for (idx in idx : nrow(metadata)) {
   }
   
   label_df <- label.modification(EEG_list$Label)
-  label_df <- subset(label_df, (label %in% c("N1", "N2", "N3", "R")) & (duration >= 10))
+  label_df <- subset(label_df, (label %in% labels) & (duration >= 10))
   label_df <- subset(label_df, paste0(metadata$Data_ID[idx], "_", episode) %in%
                        paste0(annotated_df$data.ID[annotated_df$Pred == "Normal"], "_", 
                               annotated_df$episode[annotated_df$Pred == "Normal"]))
@@ -88,7 +88,7 @@ for (idx in idx : nrow(metadata)) {
   }
   
   label_df <- label.modification(EEG_list$Label)
-  label_df <- subset(label_df, (label %in% c("N1", "N2", "N3", "R")) & (duration >= 10))
+  label_df <- subset(label_df, (label %in% labels) & (duration >= 10))
   label_df <- subset(label_df, paste0(metadata$Data_ID[idx], "_", episode) %in%
                        paste0(annotated_df$data.ID[annotated_df$Pred == "Normal"], "_", 
                               annotated_df$episode[annotated_df$Pred == "Normal"]))
@@ -142,7 +142,7 @@ for (idx in idx : nrow(metadata)) {
   }
   
   label_df <- label.modification(EEG_list$Label)
-  label_df <- subset(label_df, (label %in% c("N1", "N2", "N3", "R")) & (duration >= 10))
+  label_df <- subset(label_df, (label %in% labels) & (duration >= 10))
   label_df <- subset(label_df, paste0(metadata$Data_ID[idx], "_", episode) %in%
                        paste0(annotated_df$data.ID[annotated_df$Pred == "Normal"], "_", 
                               annotated_df$episode[annotated_df$Pred == "Normal"]))

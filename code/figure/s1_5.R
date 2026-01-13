@@ -115,7 +115,7 @@ g4 <- ggplot(phase_duration, aes(Phase, Duration, ymin = Duration - sd, ymax = D
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
   scale_fill_manual(values = c("orange", "lightblue")) + ylim(0, 15) +
   theme_minimal(base_size = 12) + theme(legend.position = "", axis.title.x = element_blank()) +
-  ylab(expression(atop("Mean bout duration", "(mean" %+-% "sd; a.u.)"))) +
+  ylab(expression(atop("Mean bout duration", "(mean" %+-% "sd; sec)"))) +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10)) +
   scale_x_discrete(labels = c("Rise\nn.s.", "Peak\nn.s.", "Fall\n***", "Trough\n***"))
 
@@ -124,7 +124,7 @@ g5 <- ggplot(phase_ratio,  aes(Phase, Ratio, ymin = Ratio - sd, ymax = Ratio + s
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
   scale_fill_manual(values = c("orange", "lightblue")) +
   theme_minimal(base_size = 12) + 
-  ylab(expression(atop("Mean phase proportion", "(mean" %+-% "sd; a.u.)"))) +
+  ylab(expression(atop("Mean phase proportion", "(mean" %+-% "sd)"))) +
   scale_y_continuous(breaks = seq(0,0.4,0.1), labels = scales::label_percent(accuracy = 1)) +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10), axis.title.x = element_blank()) +
   scale_x_discrete(labels = c("Rise\n***", "Peak\n***", "Fall\n***", "Trough\nn.s."))
@@ -151,7 +151,7 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
     coord_cartesian(ylim = ylim_list[[p]]) +
     ggtitle(p) +
     scale_x_discrete(labels = unlist(x_lab_list[unique(subset(transition_df, Pattern == p)$Direction)])) +
-    ylab(expression(atop("Mean transition rate   ", "(mean" %+-% "sd; a.u.)"))) +
+    ylab(expression(atop("Mean transition rate   ", "(mean" %+-% "sd)"))) +
     theme_minimal(base_size = 12) +
     theme(plot.title = element_text(hjust = 0.5, size = 10),
           legend.position = ifelse(p == unique(transition_df$Pattern)[4], "right", ""),

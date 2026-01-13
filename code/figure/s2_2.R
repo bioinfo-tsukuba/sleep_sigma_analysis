@@ -66,19 +66,56 @@ g2 <- ggplot(best_sub_prob, aes(Stage, val, color = Rank != 1)) +
         legend.margin = margin(b = -5), legend.box.margin = margin(b = -5))
 
 
-p <- (wrap_elements(full = g1) | wrap_elements(full = g2)) +
-  plot_layout(widths = c(1,1.75)) +
+out_df <- read.csv(paste0("data/figure/", script_prefix, "_loess_vs_butter.csv"))
+smooth_simu_df <- read.csv(paste0("data/figure/", script_prefix, "_smooth_fit_loess_vs_butter.csv"))
+out_df$Type[out_df$Type == "Butter"] <- "Butterworth"
+df <- data.frame(y = c(smooth_simu_df$y_obs[seq(1,400,2)], smooth_simu_df$y_true_scaled[seq(1,400,2)],
+                       smooth_simu_df$Smooth[seq(1,400,2)], smooth_simu_df$Smooth[seq(2,400,2)]),
+                 Type = rep(c("y_sim", "y_true", "Loess", "Butter"), each = 200),
+                 Time = rep(1:200, 4))
+df$Type <- factor(df$Type, levels = c("y_sim", "y_true", "Loess", "Butter"))
+g3 <- ggplot(df, aes(Time / 60, y, color = Type, linewidth = Type)) + 
+  geom_line() + theme_minimal(base_size = 12) + labs(x = "Time (min)", y = "Value", color = "") +
+  scale_color_manual(values = c("gray80", "gray30", "pink", "skyblue"),
+                     labels = c(
+                       expression(italic(y)[sim]),
+                       expression(italic(y)[true]),
+                       "Loess",
+                       "Butterworth")) +
+  coord_cartesian(ylim = c(-1, 4.5)) +
+  scale_linewidth_manual(values = c(0.25, 0.5, 1, 1)) + guides(linewidth = "none") +
+  theme(panel.grid.minor.y = element_blank(), legend.text = element_text(hjust = 0))
+
+g4 <- ggplot(subset(out_df, Metric != "Delta phi"), aes(Type, Value)) + geom_bar(stat = "summary") + geom_errorbar(stat = "summary", width = 0.1) + 
+  facet_grid(~ factor(Metric, levels = c("F1", "Accuracy", "Precision", "Recall"))) + 
+  theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
+  xlab("Smoothing method") + theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  ylab(expression("Mean" %+-% "sem"))
+
+g5 <- ggplot(subset(out_df, Metric == "Delta phi"), aes(Type, Value)) + geom_bar(stat = "summary") + geom_errorbar(stat = "summary", width = 0.1) + 
+  facet_grid(~ factor(Metric, levels = "Delta phi")) + 
+  theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
+  xlab("") + theme(axis.text.x = element_text(angle = 45, hjust = 1)) + ylab(expression("Mean" %+-% "sem"))
+
+
+p <- (((wrap_elements(full = g1) | wrap_elements(full = g2)) + plot_layout(widths = c(1,1.75))) /
+        ((g3 | g4 | g5) + plot_layout(widths = c(5,4,1)))) +
+  plot_layout(heights = c(1.5,1)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
 ggsave(paste0("figure/", script_prefix, "_1_BO_process.png"), plot = p,
-       width = 11, height = 2.75)
+       width = 11, height = 6)
+
+
+
+
 
 
 duration_df <- rbind(read.csv(paste0("data/figure/", script_prefix, "_NREM_duration_distribution.csv")),
                      read.csv(paste0("data/figure/", script_prefix, "_Wake_duration_distribution.csv")))
 weight_df <- rbind(read.csv(paste0("data/figure/", script_prefix, "_NREM_KL_weight.csv")),
-                     read.csv(paste0("data/figure/", script_prefix, "_Wake_KL_weight.csv")))
+                   read.csv(paste0("data/figure/", script_prefix, "_Wake_KL_weight.csv")))
 weight_df$Stage <- rep(c("NREM", "Wake"), each = 20)
 simu_dist <- read.csv(paste0("data/figure/", script_prefix, "_W_sigma_simulated_at_best_parameter.csv"))
 
@@ -116,4 +153,3 @@ g16 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), Power, fill = Typ
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
 ggsave(paste0("figure/", script_prefix, "_2_BO_process_Wake.png"), width = 11, height = 2.3)
-
