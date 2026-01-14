@@ -203,7 +203,7 @@ g3 <- ggplot(sigma_power_phase, aes(Phase, Sigma)) +
   scale_color_manual(values = c("orange", "lightblue")) +
   theme_minimal(base_size = 12) + theme(legend.position = "") + 
   ylab(expression(atop("1-sec z-score " * sigma * "  power (mean;", "central 95% of distribution; a.u.)"))) +
-  ggtitle("Observed: 52,050 1-sec epochs on avg.\nSimulated: 52,813 1-sec epochs on avg.") +
+  ggtitle("Obs.: 52,050 1-sec epochs on avg.\nSimu.: 52,813 1-sec epochs on avg.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10))
 
 g4 <- ggplot(phase_duration, aes(Phase, Duration)) + 
@@ -212,7 +212,7 @@ g4 <- ggplot(phase_duration, aes(Phase, Duration)) +
   scale_color_manual(values = c("orange", "lightblue")) +
   theme_minimal(base_size = 12) + theme(legend.position = "") +
   ylab(expression(atop("Phase-bout duration (mean;", "central 95% of distribution; sec)"))) +
-  ggtitle("Observed: 5,264 bouts on avg.\nSimulated: 4,914 bouts on avg.") +
+  ggtitle("Obs.: 5,264 bouts on avg.\nSimu.: 4,914 bouts on avg.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10))
 
 g5 <- ggplot(phase_ratio, aes(Phase, Ratio)) + 
@@ -222,7 +222,7 @@ g5 <- ggplot(phase_ratio, aes(Phase, Ratio)) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
   theme_minimal(base_size = 12) +
   ylab(expression(atop("Phase proportion (mean;", "central 95% of distribution)"))) +
-  ggtitle("Observed: 1,183 NREM sleep bouts\nSimulated: 1,200 simulated bouts") +
+  ggtitle("Obs.: 1,183 NREM sleep bouts\nSimu.: 1,200 simulated bouts") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10))
 
 

@@ -131,6 +131,11 @@ write.csv(example_df, paste0("data/figure/", script_prefix, "_example_EEGs.csv")
 BO_NR <- readRDS(paste0("data/processed/s2_2_N2_sigma_simulated_bayesian_optimization_v2.rds"))
 duration_df <- read.csv(paste0("data/figure/s2_2_N2_duration_distribution_v2.csv"))
 
+# > table(duration_df$Type)
+# 
+# Observed Simulated 
+# 4496      1200 
+
 param <- BO_NR[["seed_44"]][["Best_Par"]]
 simu_list <- list()
 comb <- data.frame(
@@ -165,7 +170,8 @@ write.csv(simu_df, paste0("data/processed/", script_prefix, "_simulated_sigma_v2
 
 
 # comparison
-dim(infraslow_df[1:10])
+infraslow_df <- read.csv(paste0("data/processed/", script_prefix, "_N2_sigma_power_phase.csv"), row.names = 1)
+dim(infraslow_df[,1:10])
 # [1] 297779     10 --> mean epoch # for each phase is 2977790/4 = 744,448
 simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma_v2.csv"))
 length(simu_df$y_obs)
@@ -214,7 +220,7 @@ write.csv(out_df_quant, paste0("data/figure/", script_prefix, "_sigma_power_by_p
 
 
 
-simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma.csv"))
+simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma_v2.csv"))
 simu_df$data.ID <- ceiling(simu_df$Group / 5)
 
 NR_sigma_smooth <- infraslow_df[, -1:-10]
@@ -268,7 +274,7 @@ NR_sigma_phase_ratio <- NR_sigma_phase %>%
 NR_sigma_phase_ratio$Type <- "Observed"
 
 
-simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma.csv"))
+simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma_v2.csv"))
 simu_df$data.ID <- as.character(ceiling(simu_df$Group / 5))
 
 simu_df$Phase <- factor(simu_df$Event_pred, levels = c("Fall", "Trough", "Rise", "Peak"))
@@ -316,7 +322,7 @@ transition_df_sum <- transition_df %>% group_by(data.ID, episode, From) %>% muta
 transition_df_sum$Type <- "Observed"
 
 
-simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma.csv"))
+simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma_v2.csv"))
 simu_df$Phase <- as.numeric(factor(simu_df$Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")))
 simu_df_sigma_phase <- do.call(rbind, 
                                lapply(split(simu_df, simu_df$Group),

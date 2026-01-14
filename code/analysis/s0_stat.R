@@ -452,6 +452,74 @@ saveRDS(list(GLMM = summary(model), EMM_post_hoc = emm_res),
 
 
 
+#######################
+script_prefix <- "s2_4"
 
+file_name <- "sigma_power_by_phase"
+sigma_power_by_phase <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+sigma_power_by_phase$Phase <- factor(sigma_power_by_phase$Phase, c("Rise", "Peak", "Fall", "Trough"))
+
+model <- glmmTMB(Sigma ~ Phase * Type + (1 | data.ID), data = sigma_power_by_phase, dispformula = ~ Phase)
+emm <- emmeans(model, ~ Type | Phase)
+emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+emm_res$p.value.adjusted <- p.adjust(emm_res$p.value, method = "bonf")
+emm_res$sig.lvl <- ifelse(emm_res$p.value.adjusted < 0.05, ifelse(emm_res$p.value.adjusted < 0.01, ifelse(emm_res$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(summary(model)); print(emm_res); sink()
+saveRDS(list(GLMM = summary(model), EMM_post_hoc = emm_res), 
+        paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+file_name <- "phase_duration"
+NR_sigma_phase <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+model <- glmmTMB(Duration ~ Phase * Type + (1 | data.ID), data = NR_sigma_phase, dispformula = ~ Phase)
+emm <- emmeans(model, ~ Type | Phase)
+emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+emm_res$p.value.adjusted <- p.adjust(emm_res$p.value, method = "bonf")
+emm_res$sig.lvl <- ifelse(emm_res$p.value.adjusted < 0.05, ifelse(emm_res$p.value.adjusted < 0.01, ifelse(emm_res$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(summary(model)); print(emm_res); sink()
+saveRDS(list(GLMM = summary(model), EMM_post_hoc = emm_res), 
+        paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+file_name <- "phase_ratio_per_episode"
+NR_sigma_phase_ratio <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+model <- glmmTMB(Ratio ~ Phase * Type + (1 | data.ID), data = NR_sigma_phase_ratio, dispformula = ~ Phase)
+emm <- emmeans(model, ~ Type | Phase)
+emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+emm_res$p.value.adjusted <- p.adjust(emm_res$p.value, method = "bonf")
+emm_res$sig.lvl <- ifelse(emm_res$p.value.adjusted < 0.05, ifelse(emm_res$p.value.adjusted < 0.01, ifelse(emm_res$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(summary(model)); print(emm_res); sink()
+saveRDS(list(GLMM = summary(model), EMM_post_hoc = emm_res), 
+        paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+file_name <- "transition_per_episode"
+NR_sigma_transition <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+NR_sigma_transition$Direction <- gsub("1", "Rise", NR_sigma_transition$Direction)
+NR_sigma_transition$Direction <- gsub("2", "Peak", NR_sigma_transition$Direction)
+NR_sigma_transition$Direction <- gsub("3", "Fall", NR_sigma_transition$Direction)
+NR_sigma_transition$Direction <- gsub("4", "Trough", NR_sigma_transition$Direction)
+NR_sigma_transition$Direction <- factor(NR_sigma_transition$Direction, 
+                                        levels = c("Rise->Rise","Peak->Peak","Fall->Fall","Trough->Trough",
+                                                   "Rise->Peak","Peak->Fall","Fall->Trough","Trough->Rise",
+                                                   "Rise->Trough","Peak->Rise","Fall->Peak","Trough->Fall",
+                                                   "Rise->Fall","Peak->Trough","Fall->Rise","Trough->Peak"))
+
+NR_sigma_transition$Ratio <- NR_sigma_transition$Ratio + 1e-6
+model <- glmmTMB(Ratio ~ Direction * Type + (1 | data.ID), family = beta_family(link="logit"),
+                 data = NR_sigma_transition, dispformula = ~ Direction)
+emm <- emmeans(model, ~ Type | Direction)
+emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+emm_res$p.value.adjusted <- p.adjust(emm_res$p.value, method = "bonf")
+emm_res$sig.lvl <- ifelse(emm_res$p.value.adjusted < 0.05, ifelse(emm_res$p.value.adjusted < 0.01, ifelse(emm_res$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(summary(model)); print(emm_res); sink()
+saveRDS(list(GLMM = summary(model), EMM_post_hoc = emm_res), 
+        paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
 
 
