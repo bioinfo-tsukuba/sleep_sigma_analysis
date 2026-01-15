@@ -6,244 +6,111 @@ library(patchwork)
 setwd("~/Projects/Sigma_state_space/")
 script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
 
+col8 <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
 
-example_df <- read.csv(paste0("data/figure/", script_prefix, "_example_EEGs.csv"))
-example_df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(example_df$Phase, 1:4)]
-example_df$Phase <- factor(example_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+N2_sigma <- read.csv(paste0("data/figure/", script_prefix, "_N2_mean_phase_proportion_with_metadata.csv"))
+N2_pred <- read.csv(paste0("data/figure/", script_prefix, "_N2_predicted_mean_phase_proportion_with_age.csv"))
 
+N2_stat <- readRDS(paste0("data/stat/", script_prefix, "_N2_mean_phase_proportion_with_metadata_glmm_id.rds"))
+N2_stat_mat <- do.call(rbind, lapply(N2_stat, function(x) coefficients(summary(x))$cond))
+N2_stat_df <- as.data.frame(N2_stat_mat[grepl("Time_bin.Age", rownames(N2_stat_mat)), ])
+N2_stat_df
 
-sigma_power_phase <- read.csv(paste0("data/figure/", script_prefix, "_sigma_power_by_phase.csv"))
-sigma_power_phase$Phase <- factor(sigma_power_phase$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
-phase_duration <- read.csv(paste0("data/figure/", script_prefix, "_phase_duration.csv"))
-phase_duration$Phase <- factor(phase_duration$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
-phase_ratio <- read.csv(paste0("data/figure/", script_prefix, "_phase_ratio_per_episode.csv"))
-phase_ratio$Phase <- factor(phase_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+N2_sigma$Phase <- factor(N2_sigma$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+N2_pred$Phase <- factor(N2_pred$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 
-transition_df <- read.csv(paste0("data/figure/", script_prefix, "_transition_per_episode.csv"))
-transition_df$Pattern <- rep(c("Forward", "Loop", "Skip", "Backward"), each = 4)[
-  match(transition_df$Direction, c("1->2", "2->3", "3->4", "4->1", "1->1", "2->2", "3->3", "4->4",
-                                   "1->3", "2->4", "3->1", "4->2", "1->4", "2->1", "3->2", "4->3"))]
-transition_df$Direction <- gsub("1", "Rise", transition_df$Direction)
-transition_df$Direction <- gsub("2", "Peak", transition_df$Direction)
-transition_df$Direction <- gsub("3", "Fall", transition_df$Direction)
-transition_df$Direction <- gsub("4", "Trough", transition_df$Direction)
-transition_df$Direction <- factor(transition_df$Direction, levels = c("Rise->Rise","Peak->Peak","Fall->Fall","Trough->Trough",
-                                                                      "Rise->Peak","Peak->Fall","Fall->Trough","Trough->Rise",
-                                                                      "Rise->Trough","Peak->Rise","Fall->Peak","Trough->Fall",
-                                                                      "Rise->Fall","Peak->Trough","Fall->Rise","Trough->Peak"))
+N2_sigma <- N2_sigma %>% group_by(Study) %>% mutate(n = paste0(Study, "\nn = ", length(unique(data.ID))))
 
-
-
-
-g1 <- (
-  example_df %>% dplyr::filter(data.ID == "10_Larraz_Healthy_15") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
-    ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
-    ylab(expression(mu * V)) +
-    theme_classic(base_size = 12) + theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
-                                          axis.ticks.x = element_blank(), axis.text.x = element_blank())
-) / (
-  example_df %>% dplyr::filter(data.ID == "10_Larraz_Healthy_15") %>%
-    ggplot(aes(Time - 0.5, Sigma)) +
-    geom_line(aes(y = Smooth), color = "pink", linewidth = 1.5) + 
-    geom_line(linewidth = 0.25) + 
-    geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
-    scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
-    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-    theme_classic(base_size = 12) + ylab(expression(sigma * "  power (a.u.)")) + theme(legend.position = "")
-) + plot_layout(heights = c(1, 1.25))
-g2 <- (
-  example_df %>% dplyr::filter(data.ID == "3_Terzano_Healthy_4") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
-    ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
-    ylab(expression(mu * V)) +
-    theme_classic(base_size = 12) + theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
-                                          axis.ticks.x = element_blank(), axis.text.x = element_blank())
-) / (
-  example_df %>% dplyr::filter(data.ID == "3_Terzano_Healthy_4") %>%
-    ggplot(aes(Time - 0.5, Sigma)) +
-    geom_line(aes(y = Smooth), color = "pink", linewidth = 1.5) + 
-    geom_line(linewidth = 0.25) +
-    geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
-    scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
-    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-    theme_classic(base_size = 12) + ylab(expression(sigma * "  power (a.u.)")) + theme(legend.position = "")
-) + plot_layout(heights = c(1, 1.25))
-g3 <- (
-  example_df %>% dplyr::filter(data.ID == "4_Rezaei_Healthy_1") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
-    ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
-    theme_classic(base_size = 12) + ylab("") +
-    theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
-          axis.ticks.x = element_blank(), axis.text.x = element_blank())
-) / (
-  example_df %>% dplyr::filter(data.ID == "4_Rezaei_Healthy_1") %>%
-    ggplot(aes(Time - 0.5, Sigma)) +
-    geom_line(aes(y = Smooth), color = "pink", linewidth = 1.5) + 
-    geom_line(linewidth = 0.25) +
-    geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
-    scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
-    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-    theme_classic(base_size = 12) + theme(axis.title.y = element_blank())
-) + plot_layout(heights = c(1, 1.25))
-g4 <- (
-  example_df %>% dplyr::filter(data.ID == "7_Mourtazaev_Healthy_48") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
-    ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
-    theme_classic(base_size = 12) + ylab("") +
-    theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
-          axis.ticks.x = element_blank(), axis.text.x = element_blank())
-) / (
-  example_df %>% dplyr::filter(data.ID == "7_Mourtazaev_Healthy_48") %>%
-    ggplot(aes(Time - 0.5, Sigma)) +
-    geom_line(aes(y = Smooth), color = "pink", linewidth = 1.5) + 
-    geom_line(linewidth = 0.25) +
-    geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
-    scale_x_continuous(breaks = seq(0, 400, 50), name = "Time (sec)") +
-    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-    theme_classic(base_size = 12) + theme(legend.position = "", axis.title.y = element_blank())
-) + plot_layout(heights = c(1, 1.25))
-
-p1 <- ((wrap_elements(full = g1) | wrap_elements(full = g4)) + plot_layout(widths = c(1,4))) / 
-  ((wrap_elements(full = g2) | wrap_elements(full = g3)) + plot_layout(widths = c(1,2)))
-
-
-
-
-g3 <- ggplot(sigma_power_phase, aes(Phase, Sigma, ymin = Sigma - sd, ymax = Sigma + sd, fill = Type)) + 
-  geom_bar(stat = "identity", position = position_dodge(width = 0.9)) +
-  geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
-  scale_fill_manual(values = c("orange", "lightblue")) +
-  theme_minimal(base_size = 12) + theme(legend.position = "") + 
-  ylab(expression(atop("Mean z-score " * sigma * "  power", "(mean" %+-% "sd; a.u.)"))) +
-  theme(plot.title = element_text(size = 10), axis.title.x = element_blank()) +
-  scale_x_discrete(labels = c("Rise", "Peak", "Fall", "Trough"))
-
-g4 <- ggplot(phase_duration, aes(Phase, Duration, ymin = Duration - sd, ymax = Duration + sd, fill = Type)) + 
-  geom_bar(stat = "identity", position = position_dodge(width = 0.9)) +
-  geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
-  scale_fill_manual(values = c("orange", "lightblue")) + ylim(0, 7.5) +
-  theme_minimal(base_size = 12) + theme(legend.position = "", axis.title.x = element_blank()) +
-  ylab(expression(atop("Mean bout duration", "(mean" %+-% "sd; sec)"))) +
-  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10)) +
-  scale_x_discrete(labels = c("Rise", "Peak", "Fall", "Trough"))
-
-g5 <- ggplot(phase_ratio,  aes(Phase, Ratio, ymin = Ratio - sd, ymax = Ratio + sd, fill = Type)) + 
-  geom_bar(stat = "identity", position = position_dodge(width = 0.9)) +
-  geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
-  scale_fill_manual(values = c("orange", "lightblue")) +
-  theme_minimal(base_size = 12) + 
-  ylab(expression(atop("Mean phase proportion", "(mean" %+-% "sd)"))) +
-  scale_y_continuous(breaks = seq(0,0.4,0.1), labels = scales::label_percent(accuracy = 1)) +
-  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10), axis.title.x = element_blank()) +
-  scale_x_discrete(labels = c("Rise", "Peak", "Fall", "Trough"))
-
-
-ylim_list <- list(Loop = c(0.5, 0.9), Forward = c(0, 0.4), Backward = c(0, 0.075), Skip = c(0, 0.02))
-x_lab_list <- levels(transition_df$Direction)
-plots <- lapply(unique(transition_df$Pattern), function(p) {
-  g <- ggplot(subset(transition_df, Pattern == p),
-              aes(Direction, Ratio,
-                  ymin = Ratio - sd, ymax = Ratio + sd,
-                  fill = Type)) +
-    geom_bar(stat = "identity", position = position_dodge(0.9)) +
-    geom_errorbar(width = 0.05, position = position_dodge(0.9)) +
-    scale_fill_manual(values = c("orange", "lightblue")) +
-    scale_y_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0, 0.05))) +
-    coord_cartesian(ylim = ylim_list[[p]]) +
-    ggtitle(p) +
-    scale_x_discrete(labels = unlist(x_lab_list[unique(subset(transition_df, Pattern == p)$Direction)])) +
-    ylab(expression(atop("Mean transition rate   ", "(mean" %+-% "sd; a.u.)"))) +
-    theme_minimal(base_size = 12) +
-    theme(plot.title = element_text(hjust = 0.5, size = 10),
-          legend.position = ifelse(p == unique(transition_df$Pattern)[4], "right", ""),
-          axis.text.x = element_text(angle = 45, hjust = 1), 
-          axis.title.x = element_blank(),
-          panel.grid.minor.y = element_blank())
-  if (p != unique(transition_df$Pattern)[1]) {
-    g <- g + theme(axis.title.y = element_blank())
-  }
-  g
-})
-
-g6 <- wrap_elements(full = wrap_plots(plots, nrow = 1))
-
-((p1 / (g3 | g4 | g5) / g6)) + 
-  plot_layout(heights = c(1.2,1.2,1,1.5)) +
-  plot_annotation(tag_levels = "a") &
-  theme(plot.tag = element_text(face = 'bold', size = 20))
-
-ggsave(paste0("figure/", script_prefix, "_1_phase_characteristics.png"), width = 11, height = 10)
-
-
-
-
-
-
-# plot for individual distribution
-
-sigma_power_phase <- read.csv(paste0("data/figure/", script_prefix, "_sigma_power_by_phase_all.csv"))
-sigma_power_phase$Phase <- factor(sigma_power_phase$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
-phase_duration <- read.csv(paste0("data/figure/", script_prefix, "_phase_duration_all.csv"))
-phase_duration$Phase <- factor(phase_duration$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
-phase_ratio <- read.csv(paste0("data/figure/", script_prefix, "_phase_ratio_per_episode_all.csv"))
-phase_ratio$Phase <- factor(phase_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
-
-transition_df <- read.csv(paste0("data/figure/", script_prefix, "_transition_per_episode_all.csv"))
-transition_df$Pattern <- rep(c("Forward", "Loop", "Skip", "Backward"), each = 4)[
-  match(transition_df$Direction, c("1->2", "2->3", "3->4", "4->1", "1->1", "2->2", "3->3", "4->4",
-                                   "1->3", "2->4", "3->1", "4->2", "1->4", "2->1", "3->2", "4->3"))]
-transition_df$Direction <- gsub("1", "Rise", transition_df$Direction)
-transition_df$Direction <- gsub("2", "Peak", transition_df$Direction)
-transition_df$Direction <- gsub("3", "Fall", transition_df$Direction)
-transition_df$Direction <- gsub("4", "Trough", transition_df$Direction)
-transition_df$Direction <- factor(transition_df$Direction, levels = c("Rise->Rise","Peak->Peak","Fall->Fall","Trough->Trough",
-                                                                      "Rise->Peak","Peak->Fall","Fall->Trough","Trough->Rise",
-                                                                      "Rise->Trough","Peak->Rise","Fall->Peak","Trough->Fall",
-                                                                      "Rise->Fall","Peak->Trough","Fall->Rise","Trough->Peak"))
-
-g3 <- ggplot(sigma_power_phase, aes(Phase, Sigma)) + 
-  geom_point(aes(color = Type), position = position_dodge(width = 0.75), size = 2) +
-  geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-  scale_color_manual(values = c("orange", "lightblue")) +
-  theme_minimal(base_size = 12) + theme(legend.position = "") + 
-  ylab(expression(atop("1-sec z-score " * sigma * "  power (mean;", "central 95% of distribution; a.u.)"))) +
-  ggtitle("Obs.: 744,448 1-sec epochs on avg.\nSimu.: 190,490 1-sec epochs on avg.") +
-  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10))
-
-g4 <- ggplot(phase_duration, aes(Phase, Duration)) + 
-  geom_point(aes(color = Type), position = position_dodge(width = 0.75), size = 2) +
-  geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-  scale_color_manual(values = c("orange", "lightblue")) +
-  theme_minimal(base_size = 12) + theme(legend.position = "") +
-  ylab(expression(atop("Phase-bout duration (mean;", "central 95% of distribution; sec)"))) +
-  ggtitle("Obs.: 183,692 bouts on avg.\nSimu.: 37,936 bouts on avg.") +
-  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10))
-
-g5 <- ggplot(phase_ratio, aes(Phase, Ratio)) + 
-  geom_point(aes(color = Type), position = position_dodge(width = 0.75), size = 2) +
-  geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-  scale_color_manual(values = c("orange", "lightblue"), name = "") +
+g1 <- ggplot() +
+  geom_point(aes(Age, Ratio, color = n), N2_sigma, size = 0.5) + 
+  scale_color_manual(values = col8[1:7], name = "Study") +
+  geom_ribbon(aes(Age, ymin = conf.low, ymax = conf.high), N2_pred, alpha = 0.2, fill = "blue") +
+  geom_line(aes(Age, predicted), N2_pred, alpha = 0.8, color = "blue") +
+  facet_grid(Phase ~ paste0("Time bin ", Time_bin), scales = "free") + theme_minimal(base_size = 12) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
+  theme(legend.position = "top") + xlab("Age (year)") + 
+  guides(color = guide_legend(override.aes = list(size = 1.5), nrow = 1))
+
+g4 <- ggplot(N2_pred, aes(Time_bin, predicted, group = Age, color = Age)) + geom_line() +
+  scale_color_viridis_c(option = "H") + facet_grid(~Phase) + theme_minimal(base_size = 12) +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1), limits = c(0.018, 0.07)) +
+  scale_x_continuous(breaks = 1:6, name = "Time bin") + ylab("Ratio")
+
+
+simu_sigma <- read.csv(paste0("data/figure/", script_prefix, "_simu_mean_phase_proportion_with_metadata.csv"))
+simu_pred <- read.csv(paste0("data/figure/", script_prefix, "_simu_predicted_mean_phase_proportion_with_age.csv"))
+
+simu_sigma$Phase <- factor(simu_sigma$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+simu_pred$Phase <- factor(simu_pred$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+
+g2 <- ggplot() +
+  geom_point(aes(Duration / 60, Ratio), simu_sigma, size = 0.5) + 
+  geom_ribbon(aes(Duration / 60, ymin = conf.low, ymax = conf.high), simu_pred, alpha = 0.2, fill = "blue") +
+  geom_line(aes(Duration / 60, predicted), simu_pred, alpha = 0.8, color = "blue") +
+  facet_grid(Phase ~ paste0("Time bin ", Time_bin), scales = "free") + theme_minimal(base_size = 12) +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
+  xlab("Mean simulated bout duration (min; 5 seed samples per group, i.e., 240 samples)")
+
+g3 <- ggplot(simu_pred, aes(Time_bin, predicted, group = Duration, color = Duration / 60)) + geom_line() +
+  scale_color_viridis_c(option = "H", name = "Bout\nduration\n(min)") + facet_grid(~Phase) + theme_minimal(base_size = 12) +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1), limits = c(0.018, 0.07)) +
+  scale_x_continuous(breaks = 1:6) + labs(x = "Time bin", y = "Ratio")
+
+(g4 / g1) + plot_layout(heights = c(1, 4)) + 
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+ggsave(paste0("figure/", script_prefix, "_1_raw_ratio_points.png"), width = 9, height = 8)
+
+(g3 / g2) + plot_layout(heights = c(1, 4)) + 
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+ggsave(paste0("figure/", script_prefix, "_2_analytic_artifact_on_duration.png"), width = 9, height = 8)
+
+
+
+
+sigma_duration_ratio <- read.csv(paste0("data/figure/", script_prefix, "_mean_phase_proportion_within_epoch.csv"))
+sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
+sigma_duration_ratio$Phase <- factor(sigma_duration_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+
+
+g5 <- ggplot(sigma_duration_ratio, aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
+  geom_line(linewidth = 1) + 
   theme_minimal(base_size = 12) +
-  ylab(expression(atop("Phase proportion (mean;", "central 95% of distribution)"))) +
-  ggtitle("Obs.: 4,496 NREM sleep bouts\nSimu.: 1,200 simulated bouts") +
-  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10))
+  geom_path(aes(x,y), data.frame(x=c(3,3),y=c(0.65,0.95),Type="Observed"), arrow = arrow(length = unit(0.2, "lines"), type = "closed"), color="gray30") +
+  geom_label(aes(3, ifelse(Type == "Observed", 0.525, 0.375), 
+                 label = paste0(sprintf("%.2f", Baseline_mean * 100), " %+-% ", sprintf("%.2f", Baseline_sd * 100), "~\"%\"")), 
+             subset(sigma_duration_ratio, Time_bin == 1), 
+             parse = T, show.legend = F, size = 3) +
+  geom_text(aes(x, y, label = label), 
+            data.frame(x = c(1,1,2,6,1,2,6) - 0.5, 
+                       y = 1.5, Type = "Observed",
+                       label = c("***","***","**","**","***","**","*"),
+                       Phase = factor(c("Rise","Peak","Fall","Fall","Trough","Trough","Trough"), 
+                                      levels = c("Rise", "Peak", "Fall", "Trough"))),
+            size = 4, color = "black") +
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  scale_x_continuous(breaks = seq(0,6,1), labels = c("Onset", rep("", 2), "Middle", rep("", 2), "Offset"), 
+                     name = "NREM sleep bout", limits = c(0, 6)) +
+  scale_y_continuous(breaks = seq(0.1, 2, 0.3), labels = scales::label_percent(accuracy = 1), limits = c(0.3,1.6)) +
+  ylab(expression(atop("Mean phase proportion", "relative to middle (mean" %+-% "sd)"))) +
+  scale_color_manual(values = c("orange", "lightblue"), name = "",
+                     labels = c("Observed (n = 247)", "Simulated\n(240 random seed groups)")) +
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
+        axis.title.x = element_blank())
 
 
-plots <- lapply(unique(transition_df$Pattern), function(p) {
-  g <- ggplot(subset(transition_df, Pattern == p),
-              aes(Direction, Ratio, color = Type, ymin = ymin, ymax = ymax)) +
-    geom_point(position = position_dodge(width = 0.75), size = 2) +
-    geom_errorbar(width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-    scale_color_manual(values = c("orange", "lightblue"), name = "",
-                       labels = c("Observed\n(4,496 bouts)", "Simulated\n(1,200 bouts)")) +
-    scale_y_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0.05, 0.05))) +
-    ggtitle(p) +
-    ylab(expression(atop("Transition rate (mean;", "central 95% of distribution)"))) +
+plots <- lapply(unique(N2_pred$Phase), function(p) {
+  df <- subset(N2_pred, Phase == p)
+  g <- ggplot(df, aes(Time_bin, Age, fill = predicted)) + geom_tile() +
+    scale_fill_viridis_c(labels = scales::label_percent(accuracy = 0.1),
+                         name = paste0(p, " ratio    "),
+                         breaks = range(df$predicted)) + 
     theme_minimal(base_size = 12) +
-    theme(plot.title = element_text(hjust = 0.5, size = 10),
-          legend.position = ifelse(p == unique(transition_df$Pattern)[4], "right", ""),
-          axis.text.x = element_text(angle = 45, hjust = 1), 
-          axis.title.x = element_blank(),
-          panel.grid.minor.y = element_blank())
-  if (p != unique(transition_df$Pattern)[1]) {
+    scale_x_continuous(breaks = 1:6, name = "Time bin") + ylab("Age (year)") +
+    theme(legend.position = "top") +
+    guides(fill = guide_colorbar(barwidth = 2, barheight = 0.4, angle = 90))
+  if (p != unique(N2_pred$Phase)[1]) {
     g <- g + theme(axis.title.y = element_blank())
   }
   g
@@ -251,8 +118,8 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
 
 g6 <- wrap_elements(full = wrap_plots(plots, nrow = 1))
 
-((g3 | g4 | g5) / g6) + plot_layout(heights = c(1, 1.5)) + 
-  plot_annotation(tag_levels = "a") &
-  theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_2_phase_characteristics_distribution.png"), width = 11, height = 6)
+(g5 / ((g6 + plot_spacer()) + plot_layout(widths = c(4, 1))))
+ggsave(paste0("figure/", script_prefix, "_3_age_effect_on_proportion.png"), width = 11, height = 6)
+
+

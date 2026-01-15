@@ -1,0 +1,17 @@
+                        Estimate   Std. Error    z value   Pr(>|z|)  Phase         Parameter p.value.adjusted sig.lvl
+(Intercept)         4.046533e-02 6.091415e-04 66.4300990 0.00000000   Rise       (Intercept)       0.00000000     ***
+Time_bin            2.780295e-04 1.564131e-04  1.7775332 0.07548055   Rise          Time_bin       0.30192219        
+Duration            7.263345e-04 6.091944e-04  1.1922869 0.23314878   Rise          Duration       0.93259512        
+Time_bin:Duration  -2.095601e-04 1.564267e-04 -1.3396696 0.18035279   Rise Time_bin:Duration       0.72141117        
+(Intercept)1        2.082284e-02 3.325158e-04 62.6221160 0.00000000   Peak       (Intercept)       0.00000000     ***
+Time_bin1           1.765419e-04 8.538216e-05  2.0676669 0.03867136   Peak          Time_bin       0.15468542        
+Duration1          -6.046025e-04 3.325446e-04 -1.8181093 0.06904743   Peak          Duration       0.27618974        
+Time_bin:Duration1  5.567630e-05 8.538958e-05  0.6520269 0.51438379   Peak Time_bin:Duration       2.05753518        
+(Intercept)2        4.253189e-02 6.142066e-04 69.2468799 0.00000000   Fall       (Intercept)       0.00000000     ***
+Time_bin2          -3.616238e-04 1.577137e-04 -2.2929131 0.02185301   Fall          Time_bin       0.08741204        
+Duration2          -8.710645e-04 6.142599e-04 -1.4180714 0.15616991   Fall          Duration       0.62467962        
+Time_bin:Duration2  2.527722e-04 1.577274e-04  1.6025891 0.10902540   Fall Time_bin:Duration       0.43610160        
+(Intercept)3        6.316375e-02 7.663589e-04 82.4205964 0.00000000 Trough       (Intercept)       0.00000000     ***
+Time_bin3          -1.835620e-04 1.967828e-04 -0.9328151 0.35091546 Trough          Time_bin       1.40366183        
+Duration3           6.038670e-04 7.664254e-04  0.7879005 0.43075490 Trough          Duration       1.72301960        
+Time_bin:Duration3 -5.732682e-05 1.967999e-04 -0.2912950 0.77082571 Trough Time_bin:Duration       3.08330284        
