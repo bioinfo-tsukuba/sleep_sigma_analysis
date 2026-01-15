@@ -53,3 +53,45 @@ ggplot(NR_sigma_phase_ratio_summary, aes(Age, Ratio)) + geom_point() + facet_wra
 ggplot(NR_sigma_summary, aes(Age, Duration)) + geom_point() + facet_wrap(~Phase)
 
 
+
+
+
+
+
+
+
+
+NR_sigma_phase <- do.call(rbind, 
+                          lapply(split(NR_sigma_smooth, paste0(NR_sigma_smooth$data.ID, "_", NR_sigma_smooth$Episode)),
+                                 function(x) {
+                                   phase <- paste(x$Phase, collapse = "")
+                                   data.frame(Phase = phase, episode = unique(x$Episode), data.ID = unique(x$data.ID),
+                                              duration = nchar(phase))
+                                 }))
+
+transition_df <- NR_sigma_phase %>%
+  group_by(data.ID, episode) %>%
+  group_modify(~ count_transitions(.$Phase, as.character(1:4))) %>%
+  ungroup()
+transition_df$Direction <- paste0(transition_df$From, "->", transition_df$To)
+transition_df$Pattern <- rep(c("Canonical", "Loop", "Skip", "Reverse"), each = 4)[
+  match(transition_df$Direction, c("1->2", "2->3", "3->4", "4->1", "1->1", "2->2", "3->3", "4->4",
+                                   "1->3", "2->4", "3->1", "4->2", "1->4", "2->1", "3->2", "4->3"))
+]
+
+transition_df_sum <- transition_df %>% group_by(data.ID, episode, From) %>% 
+  mutate(Rate = Transitions / (sum(Transitions) + 1e-12)) %>%
+  group_by(data.ID, From, To, Direction, Pattern) %>% summarise(Rate = mean(Rate))
+transition_df_sum$Age <- metadata$Age[match(transition_df_sum$data.ID, metadata$Data_ID)]
+transition_df_sum$Sex <- metadata$Sex[match(transition_df_sum$data.ID, metadata$Data_ID)]
+transition_df_sum$Study <- metadata$Author[match(transition_df_sum$data.ID, metadata$Data_ID)]
+transition_df_sum$Channel <- metadata$Regularized_channels[match(transition_df_sum$data.ID, metadata$Data_ID)]
+
+
+
+ggplot(transition_df_sum,
+       aes(x = Age, y = Rate, color = Channel)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "loess", se = FALSE) +
+  facet_wrap(paste0(From, " ->") ~ To, scales = "free") +
+  theme_bw()

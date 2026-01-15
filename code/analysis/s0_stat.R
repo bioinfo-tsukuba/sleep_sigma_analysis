@@ -16,7 +16,6 @@ script_prefix <- "s1_2"
 file_name <- "binned_band_oscillation"
 out_df <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
 
-out_df$Delta_obs_per <- out_df$Power - out_df$Null_power
 emm_df <- data.frame()
 results <- list()
 ctrl <- glmmTMBControl(
@@ -27,7 +26,7 @@ for (stage in unique(out_df$Stage)) {
     df <- out_df %>% dplyr::filter(Stage == stage, Band == band)
     df$Hz_bin <- as.factor(df$Hz_bin)
     
-    model <- glmmTMB(Delta_obs_per ~ 0 + Hz_bin + (1 | data.ID), data = df, dispformula = ~ Hz_bin, control = ctrl)
+    model <- glmmTMB(log2_ratio ~ 0 + Hz_bin + (1 | data.ID), data = df, dispformula = ~ Hz_bin, control = ctrl)
     
     results[[paste0("Stage_", stage, "_Band_", band, "_glmm")]] <- summary(model)
     res_df <- coefficients(summary(model))$cond |> as.data.frame()
@@ -56,7 +55,7 @@ for (stage in unique(out_df$Stage)) {
     df <- out_df %>% dplyr::filter(Stage == stage, Band == band)
     df$Hz_bin <- as.factor(df$Hz_bin)
     
-    model <- glmmTMB(Delta_obs_per ~ 0 + Hz_bin, data = df, dispformula = ~ Hz_bin, control = ctrl)
+    model <- glmmTMB(log2_ratio ~ 0 + Hz_bin, data = df, dispformula = ~ Hz_bin, control = ctrl)
     
     results[[paste0("Stage_", stage, "_Band_", band, "_glm")]] <- summary(model)
     res_df <- coefficients(summary(model))$cond |> as.data.frame()
@@ -76,7 +75,7 @@ sink(paste0("data/stat/", script_prefix, "_", file_name, "_GLM.txt")); print(emm
 saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, "_GLM.rds"))
 
 
-p <- out_df %>% group_by(Hz_bin, Stage, Band) %>% summarise(p = t.test(Delta_obs_per, mu = 0)$p.value)
+p <- out_df %>% group_by(Hz_bin, Stage, Band) %>% summarise(p = t.test(log2_ratio, mu = 0)$p.value)
 p$p.adj <- p.adjust(p$p, method = "bonf")
 p$sig.lvl <- ifelse(p$p.adj < 0.05, ifelse(p$p.adj < 0.01, ifelse(p$p.adj < 0.001, "***", "**"), "*"), "")
 p$bin_numeric <- as.numeric(factor(p$Hz_bin, levels = c(unique(p$Hz_bin)[20], unique(p$Hz_bin)[-20])))
@@ -270,6 +269,60 @@ saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
 
 
 
+file_name <- "mean_phase_proportion_within_epoch"
+sigma_duration_ratio <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
+
+emm_df <- data.frame()
+results <- list()
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  df <- sigma_duration_ratio %>% filter(Phase == ph)
+  df$Time_bin <- as.factor(df$Time_bin)
+  
+  model <- glmmTMB(Ratio ~ Time_bin * Type + (1 | data.ID), data = df, dispformula = ~ Time_bin)
+  results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+  emm <- emmeans(model, ~ Type | Time_bin)
+  emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+  emm_res$Phase <- ph
+  emm_df <- rbind(emm_df, emm_res)
+}
+
+emm_df$p.value.adjusted <- p.adjust(emm_df$p.value, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+
+file_name <- "mean_phase_proportion_within_epoch_and_next_state"
+NR_sigma_duration <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+NR_sigma_duration$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(NR_sigma_duration$Phase, 1:4)]
+
+emm_df <- data.frame()
+results <- list()
+for (ph in unique(NR_sigma_duration$Phase)) {
+  df <- NR_sigma_duration %>% filter(Phase == ph)
+  df$Time_bin <- as.factor(df$Time_bin)
+  
+  model <- glmmTMB(Ratio ~ Time_bin * Next + (1 | data.ID), data = df, dispformula = ~ Time_bin)
+  results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+  emm <- emmeans(model, ~ Next | Time_bin)
+  emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+  emm_res$Phase <- ph
+  emm_df <- rbind(emm_df, emm_res)
+}
+
+emm_df$p.value.adjusted <- p.adjust(emm_df$p.value, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+
 
 #######################
 script_prefix <- "s2_1"
@@ -346,6 +399,7 @@ results$GLMM_summary <- emm_df
 sink(paste0("data/stat/", script_prefix, "_", file_name, "_GLMM.txt")); print(emm_df, max = 100000); sink()
 saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, "_GLMM.rds"))
 
+
 emm_df <- data.frame()
 results <- list()
 ctrl <- glmmTMBControl(
@@ -377,6 +431,14 @@ sink(paste0("data/stat/", script_prefix, "_", file_name, "_GLM.txt")); print(emm
 saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, "_GLM.rds"))
 
 
+p <- out_df %>% group_by(Hz_bin, Stage, Band) %>% summarise(p = t.test(Power, mu = 0)$p.value)
+p$p.adj <- p.adjust(p$p, method = "bonf")
+p$sig.lvl <- ifelse(p$p.adj < 0.05, ifelse(p$p.adj < 0.01, ifelse(p$p.adj < 0.001, "***", "**"), "*"), "")
+p$bin_numeric <- as.numeric(factor(p$Hz_bin, levels = c(unique(p$Hz_bin)[20], unique(p$Hz_bin)[-20])))
+p <- as.data.frame(p[order(p$p.adj), ])
+
+sink(paste0("data/stat/", script_prefix, "_", file_name, "_t_test.txt")); print(p, max = 100000); sink()
+saveRDS(list(t_test = p), paste0("data/stat/", script_prefix, "_", file_name, "_t_test.rds"))
 
 
 #######################

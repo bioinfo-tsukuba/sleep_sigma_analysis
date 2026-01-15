@@ -77,31 +77,29 @@ out_df$Band[out_df$Band == "Beta"] <- "Beta (15~30 Hz)"
 out_df$Band <- factor(out_df$Band, levels = c("Delta (1~4 Hz)", "Theta (6~10 Hz)", "Sigma (10~15 Hz)", "Beta (15~30 Hz)"))
 out_df$Hz <- as.numeric(factor(out_df$Hz_bin, levels = unique(out_df$Hz_bin))) / 200 - 0.0025
 
-stat_df <- readRDS("data/stat/s1_2_t_test_binned_band_oscillation.rds")
+stat_df <- readRDS("data/stat/s1_2_binned_band_oscillation_t_test.rds")
 stat_df <- subset(stat_df$t_test, p.adj < 0.05)
 stat_df$Hz <- stat_df$bin_numeric / 200 - 0.0025
 stat_df$Stage <- ifelse(stat_df$Stage == "NR", "NREM", "Wake")
-stat_df$y <- ifelse(stat_df$Stage == "NREM", 3.5, 4.5)
+stat_df$y <- ifelse(stat_df$Stage == "NREM", 1.5, 2)
 stat_df$Band[stat_df$Band == "Delta"] <- "Delta (1~4 Hz)"
 stat_df$Band[stat_df$Band == "Theta"] <- "Theta (6~10 Hz)"
 stat_df$Band[stat_df$Band == "Sigma"] <- "Sigma (10~15 Hz)"
 stat_df$Band[stat_df$Band == "Beta"] <- "Beta (15~30 Hz)"
 stat_df$Band <- factor(stat_df$Band, levels = c("Delta (1~4 Hz)", "Theta (6~10 Hz)", "Sigma (10~15 Hz)", "Beta (15~30 Hz)"))
 
-g2 <- ggplot(out_df, aes(Hz, delta_power_null_mean)) +
+g2 <- ggplot(out_df, aes(Hz, log2_ratio_mean)) +
   geom_hline(yintercept = 0, color = "gray30") +
-  geom_ribbon(aes(ymin = delta_power_null_mean - delta_power_null_sem, 
-                  ymax = delta_power_null_mean + delta_power_null_sem, 
+  geom_ribbon(aes(ymin = log2_ratio_mean - log2_ratio_sem, 
+                  ymax = log2_ratio_mean + log2_ratio_sem, 
                   fill = Stage), alpha = 0.25) +
   geom_line(aes(color = Stage), linewidth = 1) +
   geom_text(aes(y = y, label = sig.lvl, color = Stage), stat_df, angle = 90, size = 5, show.legend = F,
             position = position_nudge(x = 0.003)) +
   scale_x_continuous(breaks = seq(0, 0.1, 0.02), labels = seq(0, 100, 20), name = "mHz") +
   facet_grid(~Band) + theme_minimal(base_size = 12) + 
-  ylab(expression(atop(Mean~power[Observed~"\u2212"~permuted],
-                       "(mean"~"\u00B1"~"SEM; n = 9; a.u.)"))) +
-  coord_cartesian(ylim = c(-0.6, 5)) +
-  ggtitle("Paired t tests (vs 0; Bonferroni factor: 240)") +
+  ylab(expression(atop(Mean~log[2](power[obs. / perm.]),"(mean"~"\u00B1"~"SEM; n = 9)"))) +
+  coord_cartesian(ylim = c(-0.5, 2.2)) +
   theme(plot.title = element_text(size = 10))
 
 

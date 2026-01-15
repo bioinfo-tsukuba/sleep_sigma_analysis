@@ -191,7 +191,7 @@ close(pb)
 
 write.csv(infraslow_df, paste0("data/processed/", script_prefix, "_infraslow_band_power.csv"))
 
-
+infraslow_df <- read.csv(paste0("data/processed/", script_prefix, "_infraslow_band_power.csv"), row.names = 1)
 infraslow_df$Hz_bin <- (seq(0.005, 0.1, 0.005) - 0.0025)[cut(infraslow_df$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = T, labels = F)]
 
 
@@ -205,11 +205,10 @@ infraslow_summary <- infraslow_df %>% group_by(Stage, data.ID, Study, Age, Sex, 
 
 infraslow_summary_sub <- subset(infraslow_summary, n_bout >= 5)
 infraslow_summary_sub <- infraslow_summary_sub %>% pivot_wider(names_from = Type, values_from = Power) %>%
-  mutate(Delta_obs_perm = Observed - Permuted) %>% 
-  pivot_longer(c(Observed, Permuted, Delta_obs_perm), names_to = "Type", values_to = "Power")
+  mutate(log2_ratio = log2((Observed + 1e-12) / (Permuted + 1e-12))) %>% 
+  pivot_longer(c(Observed, Permuted, log2_ratio), names_to = "Type", values_to = "Power")
 
-
-write.csv(subset(infraslow_summary_sub, Type == "Delta_obs_perm"), paste0("data/stat/", script_prefix, "_individuals_infraslow_band_power.csv"))
+write.csv(subset(infraslow_summary_sub, Type == "log2_ratio"), paste0("data/stat/", script_prefix, "_individuals_infraslow_band_power.csv"))
 
 
 infraslow_summary_sub_all <- infraslow_summary_sub %>% group_by(Type, Hz_bin, Stage, Band) %>%
@@ -222,4 +221,5 @@ infraslow_summary_sub_study <- infraslow_summary_sub %>% group_by(Study, Type, H
   summarise(n = length(unique(data.ID)), sem = sd(Power) / sqrt(n), Power = mean(Power))
 
 write.csv(infraslow_summary_sub_study, paste0("data/figure/", script_prefix, "_study_individuals_infraslow_band_power.csv"))
+
 

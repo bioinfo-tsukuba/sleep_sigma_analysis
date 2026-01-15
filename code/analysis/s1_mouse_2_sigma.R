@@ -1,3 +1,11 @@
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(patchwork)
+library(purrr)
+library(stringr)
+library(tibble)
+
 setwd("~/Projects/Sigma_state_space/")
 source(paste0("code/analysis/s0_functions.R"))
 script_prefix <- paste(strsplit(basename(rstudioapi::getSourceEditorContext()$path), "_")[[1]][c(1,3)], collapse = "_")
@@ -87,15 +95,15 @@ for (target_state in c("W", "NR", "R")) {
     }
   }
 }
-
+out_df$log2_ratio <- log2((out_df$Power + 1e-12) / (out_df$Null_power + 1e-12))
 write.csv(out_df, paste0("data/stat/", script_prefix, "_binned_band_oscillation.csv"))
 
 example_df <- subset(rbind(out_list[["NR_Sigma"]], out_list[["W_Sigma"]], out_list[["R_Sigma"]]), data.ID == mice[1])
 write.csv(example_df, paste0("data/figure/", script_prefix, "_sigma_oscillation_", mice[1], ".csv"))
 
 
-out_df_summary <- out_df %>% mutate(delta_power_null = Power - Null_power) %>% group_by(Hz_bin, Band, Stage) %>% 
-  summarise(delta_power_null_mean = mean(delta_power_null), delta_power_null_sem = sd(delta_power_null) / 3, 
+out_df_summary <- out_df %>% group_by(Hz_bin, Band, Stage) %>% 
+  summarise(log2_ratio_mean = mean(log2_ratio), log2_ratio_sem = sd(log2_ratio) / 3, 
             Power_mean = mean(Power), Power_sem = sd(Power) / 3, 
             Power_null_mean = mean(Null_power), Power_null_sem = sd(Null_power) / 3) # n = 9, thus, divide by 3 (=sqrt(9)) to get sem
 

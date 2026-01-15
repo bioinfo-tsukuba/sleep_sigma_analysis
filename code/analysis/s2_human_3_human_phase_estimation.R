@@ -68,10 +68,13 @@ for (idx in idx : nrow(metadata)) {
   ))
   rownames(infraslow) <- 1 : nrow(infraslow)
   
+  label_df <- label_df %>% group_by(episode) %>% summarise(scaled.time = mean(scaled.time))
+  
   infraslow$data.ID = metadata$Data_ID[idx]
   infraslow$Study = metadata$Author[idx]
   infraslow$Age = metadata$Age[idx]
   infraslow$Sex = metadata$Sex[idx]
+  infraslow$Scaled.time = label_df$scaled.time[match(infraslow$Episode, label_df$episode)]
   infraslow_df <- rbind(infraslow_df, infraslow)
 }
 close(pb)

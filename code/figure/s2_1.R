@@ -127,14 +127,14 @@ infraslow_summary_sub_study$Band <- factor(infraslow_summary_sub_study$Band,
                                            levels = c("Delta\n(1~4 Hz)", "Theta\n(4~8 Hz)", "Sigma\n(10~15 Hz)", "Beta\n(15~30 Hz)"))
 
 plots <- lapply(unique(infraslow_summary_sub_study$Stage), function(p) {
-  df <- subset(infraslow_summary_sub_study, Stage == p & Type == "Delta_obs_perm")
+  df <- subset(infraslow_summary_sub_study, Stage == p & Type == "log2_ratio")
   g <- ggplot(df, aes(Hz_bin, Power, ymin = Power - sem, ymax = Power + sem)) +
     geom_hline(yintercept = 0, color = "gray30", linewidth = 0.5) +
     geom_ribbon(aes(fill = Study), alpha = 0.2) +
     geom_line(aes(color = Study), alpha = 0.8) +
     facet_grid(Band ~ Stage, scales = "free") +
     scale_x_continuous(breaks = seq(0, 0.1, 0.02), labels = seq(0, 100, 20), name = "mHz") +
-    ylab(expression(Mean~power[Observed~"\u2212"~permuted]~"(mean"~"\u00B1"~"SEM; a.u.)")) +
+    ylab(expression(Mean~log[2](power[obs. / perm.])~"(mean"~"\u00B1"~"SEM)")) +
     scale_color_manual(values = col8[1:7]) +
     scale_fill_manual(values = col8[1:7]) +
     theme_minimal(base_size = 12) +
@@ -163,9 +163,8 @@ infraslow_summary_sub_all$Band[infraslow_summary_sub_all$Band == "Sigma"] <- "Si
 infraslow_summary_sub_all$Band[infraslow_summary_sub_all$Band == "Beta"] <- "Beta (15~30 Hz)"
 infraslow_summary_sub_all$Band <- factor(infraslow_summary_sub_all$Band, levels = c("Delta (1~4 Hz)", "Theta (4~8 Hz)", "Sigma (10~15 Hz)", "Beta (15~30 Hz)"))
 
-inf_stat$y <- ifelse(inf_stat$Stage == "N2", 1.4, 1.8)
-inf_stat$y <- inf_stat$y * ifelse(inf_stat$Band != "Sigma", 1.35, 1)
-inf_stat$y <- inf_stat$y * ifelse(inf_stat$Band == "Delta", 1.4, 1)
+inf_stat$y <- c(1.85,1.65,1.45,1.25)[match(inf_stat$Stage, c("N1", "N2", "N3","R"))]
+inf_stat$y <- inf_stat$y * c(1,0.8,0.6,0.7)[match(inf_stat$Band, c("Delta", "Theta", "Sigma","Beta"))]
 inf_stat$Band[inf_stat$Band == "Delta"] <- "Delta (1~4 Hz)"
 inf_stat$Band[inf_stat$Band == "Theta"] <- "Theta (4~8 Hz)"
 inf_stat$Band[inf_stat$Band == "Sigma"] <- "Sigma (10~15 Hz)"
@@ -173,9 +172,8 @@ inf_stat$Band[inf_stat$Band == "Beta"] <- "Beta (15~30 Hz)"
 inf_stat$Band <- factor(inf_stat$Band, levels = c("Delta (1~4 Hz)", "Theta (4~8 Hz)", "Sigma (10~15 Hz)", "Beta (15~30 Hz)"))
 inf_stat$Hz_bin <- as.numeric(gsub("Hz_bin", "", inf_stat$Parameter))
 
-
-g4 <- ggplot(subset(infraslow_summary_sub_all, Type == "Delta_obs_perm"), 
-       aes(Hz_bin, Power)) +
+g4 <- ggplot(subset(infraslow_summary_sub_all, Type == "log2_ratio"), 
+             aes(Hz_bin, Power)) +
   geom_hline(yintercept = 0, color = "gray30") +
   geom_ribbon(aes(ymin = Power - sem, ymax = Power + sem, fill = Stage), alpha = 0.3) +
   geom_line(aes(color = Stage), linewidth = 1) +
@@ -183,9 +181,7 @@ g4 <- ggplot(subset(infraslow_summary_sub_all, Type == "Delta_obs_perm"),
             angle = 90, size = 5, show.legend = F, position = position_nudge(x = 0.0025)) +
   scale_x_continuous(breaks = seq(0, 0.1, 0.02), labels = seq(0, 100, 20), name = "mHz") +
   facet_wrap(~Band, scales = "free", nrow = 1) + theme_minimal(base_size = 12) + 
-  ylab(expression(atop(Mean~power[Observed~"\u2212"~permuted],
-                       "(mean"~"\u00B1"~"SEM; a.u.)"))) +
-  ggtitle("GLM adjusted for Age, Sex, and electrode channel (*: Hz-bin mean > 0; Bonferroni factor: 320)") +
+  ylab(expression(atop(Mean~log[2](power[obs. / perm.]),"(mean"~"\u00B1"~"SEM)"))) +
   theme(plot.title = element_text(size = 10)) +
   scale_y_continuous(expand = expansion(mult = c(0.01, 0.1))) +
   scale_fill_manual(values = c("pink", "#0000ff", "#9999ff", "#ccccff")[4:1]) +
