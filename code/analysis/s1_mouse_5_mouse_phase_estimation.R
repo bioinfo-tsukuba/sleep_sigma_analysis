@@ -111,7 +111,11 @@ out_df_simu <- simu_df %>% dplyr::select(y_obs, Group, Event_pred) %>% mutate(Ty
 colnames(out_df_simu)[1:3] <- colnames(out_df)[1:3]
 out_df_simu$data.ID <- ceiling(out_df_simu$data.ID / 120)
 
-out_df <- rbind(out_df, out_df_simu)
+out_df_simu_true <- simu_df %>% dplyr::select(y_obs, Group, Event_true) %>% mutate(Type = "Simulated_true")
+colnames(out_df_simu_true)[1:3] <- colnames(out_df)[1:3]
+out_df_simu_true$data.ID <- ceiling(out_df_simu_true$data.ID / 120)
+
+out_df <- rbind(out_df, out_df_simu, out_df_simu_true)
 out_df_mean <- out_df %>% group_by(Type, data.ID, Phase) %>% summarise(Sigma = mean(Sigma))
 write.csv(out_df_mean, paste0("data/stat/", script_prefix, "_sigma_power_by_phase.csv"))
 
@@ -151,7 +155,17 @@ simu_df_phase <- do.call(rbind,
 simu_df_phase$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(simu_df_phase$Phase, 1:4)]
 simu_df_phase$Type <- "Simulated"
 
-phase_duration <- rbind(NR_sigma_phase, simu_df_phase)
+simu_df_phase_true <- do.call(rbind, 
+                         lapply(split(simu_df, simu_df$Group),
+                                function(x) {
+                                  r <- rle(x$Event_true)
+                                  data.frame(Count = r$lengths, Phase = r$values, episode = unique(x$Group), 
+                                             data.ID = ceiling(unique(x$Group) / 120))
+                                }))
+simu_df_phase_true$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(simu_df_phase_true$Phase, 1:4)]
+simu_df_phase_true$Type <- "Simulated_true"
+
+phase_duration <- rbind(NR_sigma_phase, simu_df_phase, simu_df_phase_true)
 phase_duration_mean <- phase_duration %>% group_by(Type, data.ID, Phase) %>% summarise(Duration = mean(Count))
 write.csv(phase_duration_mean, paste0("data/stat/", script_prefix, "_phase_duration.csv"))
 
@@ -189,7 +203,17 @@ simu_df_phase_ratio$Type <- "Simulated"
 colnames(simu_df_phase_ratio)[1] <- "data.ID"
 simu_df_phase_ratio$data.ID <- as.character(ceiling(simu_df_phase_ratio$data.ID / 120))
 
-phase_ratio <- rbind(NR_sigma_phase_ratio[, -2], simu_df_phase_ratio)
+simu_df$Phase <- simu_df$Event_true
+simu_df_phase_ratio_true <- simu_df %>%
+  group_by(Group, Phase) %>%
+  summarise(Count = length(Phase), .groups = "drop_last") %>% 
+  complete(Phase, fill = list(Count = 0)) %>%
+  mutate(Ratio = Count / sum(Count))
+simu_df_phase_ratio_true$Type <- "Simulated_true"
+colnames(simu_df_phase_ratio_true)[1] <- "data.ID"
+simu_df_phase_ratio_true$data.ID <- as.character(ceiling(simu_df_phase_ratio_true$data.ID / 120))
+
+phase_ratio <- rbind(NR_sigma_phase_ratio[, -2], simu_df_phase_ratio, simu_df_phase_ratio_true)
 phase_ratio_mean <- phase_ratio %>% group_by(Type, data.ID, Phase) %>% summarise(Ratio = mean(Ratio))
 write.csv(phase_ratio_mean, paste0("data/stat/", script_prefix, "_phase_ratio_per_episode.csv"))
 
@@ -199,6 +223,70 @@ write.csv(phase_ratio_mean_summary, paste0("data/figure/", script_prefix, "_phas
 phase_ratio_summary <- phase_ratio %>% group_by(Type, Phase) %>% 
   summarise(ymin = quantile(Ratio, 0.025), ymax = quantile(Ratio, 0.975), Ratio = mean(Ratio))
 write.csv(phase_ratio_summary, paste0("data/figure/", script_prefix, "_phase_ratio_per_episode_all.csv"))
+
+
+
+
+
+simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma.csv"))
+
+
+NR_sigma_phase <- NR_sigma_phase %>% mutate(Phase = factor(Phase, levels = c("Fall", "Trough", "Rise", "Peak")))
+NR_sigma_phase_ratio <- NR_sigma_phase %>%
+  group_by(data.ID, episode) %>% mutate(n = sum(Count)) %>%
+  group_by(data.ID, episode, Phase) %>%
+  summarise(Count = length(Phase) / (unique(n) / 60), .groups = "drop_last") %>% 
+  complete(Phase, fill = list(Count = 0))
+NR_sigma_phase_ratio$Type <- "Observed"
+
+simu_df$Phase <- match(simu_df$Event_pred, c("Rise", "Peak", "Fall", "Trough"))
+simu_df_phase <- do.call(rbind, 
+                         lapply(split(simu_df, simu_df$Group),
+                                function(x) {
+                                  r <- rle(strsplit(paste(x$Phase, collapse = ""), "")[[1]])
+                                  data.frame(Count = r$lengths, Phase = r$values, episode = unique(x$Group), 
+                                             data.ID = as.character(ceiling(unique(x$Group) / 120)))
+                                }))
+simu_df_phase_ratio <- simu_df_phase %>%
+  group_by(data.ID, episode) %>% mutate(n = sum(Count)) %>%
+  group_by(data.ID, episode, Phase) %>%
+  summarise(Count = length(Phase) / (unique(n) / 60), .groups = "drop_last") %>% 
+  complete(Phase, fill = list(Count = 0))
+simu_df_phase_ratio$Type <- "Simulated"
+colnames(simu_df_phase_ratio)[1] <- "data.ID"
+simu_df_phase_ratio$data.ID <- as.character(simu_df_phase_ratio$data.ID)
+
+simu_df$Phase <- match(simu_df$Event_true, c("Rise", "Peak", "Fall", "Trough"))
+simu_df_phase_true <- do.call(rbind, 
+                         lapply(split(simu_df, simu_df$Group),
+                                function(x) {
+                                  r <- rle(strsplit(paste(x$Phase, collapse = ""), "")[[1]])
+                                  data.frame(Count = r$lengths, Phase = r$values, episode = unique(x$Group), 
+                                             data.ID = as.character(ceiling(unique(x$Group) / 120)))
+                                }))
+simu_df_phase_ratio_true <- simu_df_phase_true %>%
+  group_by(data.ID, episode) %>% mutate(n = sum(Count)) %>%
+  group_by(data.ID, episode, Phase) %>%
+  summarise(Count = length(Phase) / (unique(n) / 60), .groups = "drop_last") %>% 
+  complete(Phase, fill = list(Count = 0))
+simu_df_phase_ratio_true$Type <- "Simulated_true"
+colnames(simu_df_phase_ratio_true)[1] <- "data.ID"
+simu_df_phase_ratio_true$data.ID <- as.character(simu_df_phase_ratio_true$data.ID)
+
+simu_df_phase_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(simu_df_phase_ratio$Phase, 1:4)]
+simu_df_phase_ratio_true$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(simu_df_phase_ratio_true$Phase, 1:4)]
+
+phase_ratio <- rbind(NR_sigma_phase_ratio[, -2], simu_df_phase_ratio, simu_df_phase_ratio_true)
+phase_ratio_mean <- phase_ratio %>% group_by(Type, data.ID, Phase) %>% summarise(Count = mean(Count))
+write.csv(phase_ratio_mean, paste0("data/stat/", script_prefix, "_phase_count_per_min_per_episode.csv"))
+
+phase_ratio_mean_summary <- phase_ratio_mean %>% group_by(Type, Phase) %>% summarise(sd = sd(Count), Count = mean(Count))
+write.csv(phase_ratio_mean_summary, paste0("data/figure/", script_prefix, "_phase_count_per_min_per_episode.csv"))
+
+phase_ratio_summary <- phase_ratio %>% group_by(Type, Phase) %>% 
+  summarise(ymin = quantile(Count, 0.025), ymax = quantile(Count, 0.975), Count = mean(Count))
+write.csv(phase_ratio_summary, paste0("data/figure/", script_prefix, "_phase_count_per_min_per_episode_all.csv"))
+
 
 
 
@@ -242,13 +330,36 @@ simu_transition_df$Pattern <- rep(c("Canonical", "Loop", "Skip", "Reverse"), eac
   match(simu_transition_df$Direction, c("1->2", "2->3", "3->4", "4->1", "1->1", "2->2", "3->3", "4->4",
                                         "1->3", "2->4", "3->1", "4->2", "1->4", "2->1", "3->2", "4->3"))
 ]
-
 simu_transition_df_sum <- simu_transition_df %>% group_by(Group, From) %>% mutate(Rate = Transitions / (sum(Transitions) + 1e-12))
 simu_transition_df_sum$Type <- "Simulated"
 colnames(simu_transition_df_sum)[1] <- "data.ID"
 simu_transition_df_sum$data.ID <- as.character(ceiling(simu_transition_df_sum$data.ID / 120))
 
-transition_df <- rbind(transition_df_sum[,-2], simu_transition_df_sum)
+
+simu_df$Phase <- as.numeric(factor(simu_df$Event_true, levels = c("Rise", "Peak", "Fall", "Trough")))
+simu_df_sigma_phase_true <- do.call(rbind, 
+                               lapply(split(simu_df, simu_df$Group),
+                                      function(x) {
+                                        phase <- paste(x$Phase, collapse = "")
+                                        data.frame(Phase = phase, Group = unique(x$Group))
+                                      }))
+
+simu_transition_df_true <- simu_df_sigma_phase_true %>%
+  group_by(Group) %>%
+  group_modify(~ count_transitions(.$Phase, as.character(1:4))) %>%
+  ungroup()
+simu_transition_df_true$Direction <- paste0(simu_transition_df_true$From, "->", simu_transition_df_true$To)
+simu_transition_df_true$Pattern <- rep(c("Canonical", "Loop", "Skip", "Reverse"), each = 4)[
+  match(simu_transition_df_true$Direction, c("1->2", "2->3", "3->4", "4->1", "1->1", "2->2", "3->3", "4->4",
+                                        "1->3", "2->4", "3->1", "4->2", "1->4", "2->1", "3->2", "4->3"))
+]
+simu_transition_df_sum_true <- simu_transition_df_true %>% group_by(Group, From) %>% mutate(Rate = Transitions / (sum(Transitions) + 1e-12))
+simu_transition_df_sum_true$Type <- "Simulated_true"
+colnames(simu_transition_df_sum_true)[1] <- "data.ID"
+simu_transition_df_sum_true$data.ID <- as.character(ceiling(simu_transition_df_sum_true$data.ID / 120))
+
+
+transition_df <- rbind(transition_df_sum[,-2], simu_transition_df_sum, simu_transition_df_sum_true)
 transition_df_mean <- transition_df %>% group_by(Type, data.ID, From, To, Direction, Pattern) %>% summarise(Ratio = mean(Rate))
 write.csv(transition_df_mean, paste0("data/stat/", script_prefix, "_transition_per_episode.csv"))
 

@@ -7,3 +7,7 @@
 "6","Simulated","Peak",1,21,8.67495784148398
 "7","Simulated","Rise",1,27,10.3165496489468
 "8","Simulated","Trough",1,36,12.2413237924866
+"9","Simulated_true","Fall",1,25,8.47432289834682
+"10","Simulated_true","Peak",2,24,9.20011971268955
+"11","Simulated_true","Rise",1,25,9.65098191716897
+"12","Simulated_true","Trough",1,36,11.9127588037515

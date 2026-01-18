@@ -13,6 +13,97 @@ script_prefix <- paste(strsplit(basename(rstudioapi::getSourceEditorContext()$pa
 setwd("~/Projects/Sigma_state_space/")
 source(paste0("code/analysis/s0_functions.R"))
 
+simu_sigma <- read.csv("data/processed/s2_3_simulated_sigma_v2.csv", row.names = 1)
+
+simu_sigma$Phase <- as.numeric(factor(simu_sigma$Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")))
+simu_sigma$Phase_true <- as.numeric(factor(simu_sigma$Event_true, levels = c("Rise", "Peak", "Fall", "Trough")))
+simu_sigma <- simu_sigma %>% group_by(Group) %>% summarise(Phase = paste(Phase, collapse = ""), Phase_true = paste(Phase_true, collapse = ""))
+
+
+simu_df <- do.call(rbind, apply(simu_sigma, 1, function(x) {
+  r <- rle(strsplit(x["Phase"], "")[[1]])
+  l <- r$lengths
+  time <- (cumsum(l) + cumsum(c(0, l[-length(l)]))) / 2 / sum(l)
+  r_true <- rle(strsplit(x["Phase_true"], "")[[1]])
+  l_true <- r_true$lengths
+  time_true <- (cumsum(l_true) + cumsum(c(0, l_true[-length(l_true)]))) / 2 / sum(l)
+  
+  data.frame(Ratio = c(l / sum(l), l_true / sum(l_true)), Duration = c(l, l_true), 
+             Phase = c(r$values, r_true$values), L = rep(c(length(l), length(l_true)), c(length(l), length(l_true))),
+             Time = c(time, time_true), Type = rep(c("Simu", "True"), c(length(l), length(l_true))),
+             data.ID = ceiling(as.numeric(x["Group"]) / 5), episode = as.numeric(x["Group"]))
+}))
+simu_df$Time_bin <- cut(simu_df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
+simu_sigma_ratio <- simu_df
+simu_sigma_ratio <- simu_sigma_ratio %>% group_by(Type, Phase, data.ID, episode, Time_bin) %>% 
+  summarise(Ratio = sum(Ratio), Duration = mean(Duration), Count = length(Time) / (unique(L) / 60 / 7)) %>%
+  group_by(Type, data.ID, episode, Phase) %>% 
+  complete(Time_bin = 1:7, fill = list(Ratio = 0, Duration = 0, Count = 0))
+simu_df_sum <- simu_sigma_ratio %>% group_by(Type, data.ID, Phase, Time_bin) %>%
+  summarise(Ratio = mean(Ratio), Duration = mean(Duration), Count = mean(Count))
+
+ratio_comp_count <- simu_sigma_ratio %>%
+  group_by(Phase, data.ID, Time_bin, Type) %>%
+  summarise(Ratio = mean(Count), .groups = "drop") %>%   # もし複数行あるなら平均などに集約
+  pivot_wider(names_from = Type, values_from = Ratio) %>%
+  mutate(
+    simu_over_true = Simu / True,
+    diff_simu_true = Simu - True,
+    rel_diff       = (Simu - True) / True,
+    Type = "Count"
+  )
+ratio_comp_durat <- simu_sigma_ratio %>%
+  group_by(Phase, data.ID, Time_bin, Type) %>%
+  summarise(Ratio = mean(Duration), .groups = "drop") %>%   # もし複数行あるなら平均などに集約
+  pivot_wider(names_from = Type, values_from = Ratio) %>%
+  mutate(
+    simu_over_true = Simu / True,
+    diff_simu_true = Simu - True,
+    rel_diff       = (Simu - True) / True,
+    Type = "Duration"
+  )
+ratio_comp_ratio <- simu_sigma_ratio %>%
+  group_by(Phase, data.ID, Time_bin, Type) %>%
+  summarise(Ratio = mean(Ratio), .groups = "drop") %>%   # もし複数行あるなら平均などに集約
+  pivot_wider(names_from = Type, values_from = Ratio) %>%
+  mutate(
+    simu_over_true = Simu / True,
+    diff_simu_true = Simu - True,
+    rel_diff       = (Simu - True) / True,
+    Type = "Ratio"
+  )
+ggplot(rbind(ratio_comp_count, ratio_comp_durat, ratio_comp_ratio), aes(simu_over_true, color = Type)) + 
+  geom_vline(xintercept = 1) + geom_density() + facet_grid(Phase ~ Time_bin) + theme_minimal() + 
+  scale_x_continuous(trans = "log2", breaks = 2 ^ seq(-4, 4, 2), labels = c("1/16","1/4","1","4","16")) +
+  coord_cartesian(xlim = c(0.24, 8))
+ggplot(rbind(ratio_comp_count, ratio_comp_durat), aes(simu_over_true, color = Type)) + 
+  geom_vline(xintercept = 1) + geom_density() + facet_grid(Phase ~ Time_bin) + theme_minimal() + 
+  scale_x_continuous(trans = "log2", breaks = 2 ^ seq(-4, 4, 2), labels = c("1/16","1/4","1","4","16")) +
+  coord_cartesian(xlim = c(0.24, 8))
+
+
+ggplot(ratio_comp_count, aes(diff_simu_true, color = Type)) + 
+  geom_vline(xintercept = 0) + geom_density() + facet_grid(Phase ~ Time_bin) + theme_minimal()
+
+(ggplot(subset(ratio_comp_durat, Phase != 4), aes(diff_simu_true, color = Type)) + 
+  geom_vline(xintercept = 0) + geom_density() + facet_grid(Phase ~ Time_bin) + theme_minimal()) /
+  (ggplot(subset(ratio_comp_durat, Phase == 4), aes(diff_simu_true, color = Type)) + 
+     geom_vline(xintercept = 0) + geom_density() + facet_grid(Phase ~ Time_bin) + theme_minimal()) +
+  plot_layout(heights = c(3,1))
+
+ggplot(ratio_comp_ratio, aes(diff_simu_true, color = Type)) + 
+  geom_vline(xintercept = 0) + geom_density() + facet_grid(Phase ~ Time_bin) + theme_minimal()
+
+
+ggplot(rbind(ratio_comp_count, ratio_comp_durat, ratio_comp_ratio), aes(simu_over_true, fill = Type)) + 
+  geom_histogram(alpha = 0.5) + facet_grid(Phase ~ Time_bin) + theme_minimal() + 
+  scale_x_continuous(trans = "log2", breaks = 2 ^ seq(-4, 4, 2), labels = c("1/16","1/4","0","4","16"))
+
+quantile(ratio_comp$rel_diff)
+quantile(log2(ratio_comp$simu_over_true))
+sum <- ratio_comp_count %>% group_by(Time_bin, Phase) %>% summarise(delta_simu_true = mean(abs(diff_simu_true)), rel_simu_true = mean(abs(rel_diff)))
+sum <- ratio_comp_durat %>% group_by(Time_bin, Phase) %>% summarise(delta_simu_true = mean(abs(diff_simu_true)), rel_simu_true = mean(abs(rel_diff)))
+sum <- ratio_comp_ratio %>% group_by(Time_bin, Phase) %>% summarise(delta_simu_true = mean(abs(diff_simu_true)), rel_simu_true = mean(abs(rel_diff)))
 
 metadata <- read.csv("data/original/0_human_metadata_ver2.csv")
 infraslow_df <- read.csv("data/processed/s2_3_N2_sigma_power_phase.csv", row.names = 1)
@@ -22,11 +113,6 @@ NR_sigma <- NR_sigma %>% group_by(data.ID) %>% mutate(n = length(data.ID)) %>% d
 
 # > length(unique(NR_sigma$data.ID))
 # [1] 247
-
-
-simu_sigma <- read.csv("data/processed/s2_3_simulated_sigma_v2.csv", row.names = 1)
-simu_sigma$Phase <- as.numeric(factor(simu_sigma$Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")))
-simu_sigma <- simu_sigma %>% group_by(Group) %>% summarise(Phase = paste(Phase, collapse = ""))
 
 
 NR_sigma_ratio <- do.call(rbind, apply(NR_sigma, 1, function(x) {
