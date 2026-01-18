@@ -380,6 +380,3 @@ BO_res_list <- BO_oscillation_spectra_v2(Stage = "R", total_n = 1200, max_dur = 
 
 saveRDS(BO_res_list, paste0("data/processed/", script_prefix, "_R_sigma_simulated_bayesian_optimization_v2.rds"))
 
-
-
-

@@ -123,3 +123,19 @@ g6 <- wrap_elements(full = wrap_plots(plots, nrow = 1))
 ggsave(paste0("figure/", script_prefix, "_3_age_effect_on_proportion.png"), width = 11, height = 6)
 
 
+
+
+
+sigma_duration_ratio <- read.csv(paste0("data/figure/", script_prefix, "_mean_phase_proportion_within_epoch_species.csv"))
+sigma_duration_ratio$Phase <- factor(sigma_duration_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+
+
+ggplot(sigma_duration_ratio, aes(Time_bin - 0.5 + ifelse(Species == "Human", 0.1, -0.1), Ratio, color = Species)) + 
+  geom_line(linewidth = 1) + 
+  theme_minimal(base_size = 12) +
+  geom_path(aes(x,y), data.frame(x=c(3,3),y=c(0.65,0.95),Species = "Human"), arrow = arrow(length = unit(0.2, "lines"), type = "closed"), color="gray30") +
+  geom_label(aes(3, ifelse(Species == "Human", 0.525, 0.375), 
+                 label = paste0(sprintf("%.2f", Baseline_mean * 100), " %+-% ", sprintf("%.2f", Baseline_sd * 100), "~\"%\"")), 
+             subset(sigma_duration_ratio, Time_bin == 1), 
+             parse = T, show.legend = F, size = 3) +
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1)

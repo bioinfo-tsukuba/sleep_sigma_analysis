@@ -216,6 +216,7 @@ reconstruct_from_events <- function(events) {
   list(t_out = t_out, x_out = x_out, theta_out = theta_out)
 }
 
+
 simulate_power_fluctuation <- function(prob_peak, prob_mid, prob_trough, Tim, slope, offset) {
   
   seed <- sample(100000, 1)
@@ -511,8 +512,6 @@ BO_oscillation_spectra_v2 <- function(Stage = "NR", total_n, max_dur = NULL,
   
   return(BO_res_list)
 }
-
-
 
 
 
@@ -1058,3 +1057,6 @@ my_kneedle <- function(score) {
   thr <- score[idx]
   return(thr)
 }
+
+
+

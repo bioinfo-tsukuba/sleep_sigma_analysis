@@ -259,4 +259,3 @@ write.csv(transition_df_mean_summary, paste0("data/figure/", script_prefix, "_tr
 transition_df_summary <- transition_df %>% group_by(Type, From, To, Direction, Pattern) %>% 
   summarise(ymin = quantile(Rate, 0.025), ymax = quantile(Rate, 0.975), Ratio = mean(Rate))
 write.csv(transition_df_summary, paste0("data/figure/", script_prefix, "_transition_per_episode_all.csv"))
-

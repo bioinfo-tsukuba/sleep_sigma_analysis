@@ -14,10 +14,8 @@ setwd("~/Projects/Sigma_state_space/")
 source(paste0("code/analysis/s0_functions.R"))
 
 
-infraslow_df <- read.csv("data/processed/s2_3_N2_sigma_power_phase.csv", row.names = 1)
-simu_sigma <- read.csv("data/processed/s2_3_simulated_sigma_v2.csv", row.names = 1)
 metadata <- read.csv("data/original/0_human_metadata_ver2.csv")
-
+infraslow_df <- read.csv("data/processed/s2_3_N2_sigma_power_phase.csv", row.names = 1)
 NR_sigma <- infraslow_df[, -1:-10]
 NR_sigma <- NR_sigma %>% group_by(data.ID, Episode) %>% summarise(Phase = paste(Phase, collapse = ""))
 NR_sigma <- NR_sigma %>% group_by(data.ID) %>% mutate(n = length(data.ID)) %>% dplyr::filter(n >= 5)
@@ -25,8 +23,11 @@ NR_sigma <- NR_sigma %>% group_by(data.ID) %>% mutate(n = length(data.ID)) %>% d
 # > length(unique(NR_sigma$data.ID))
 # [1] 247
 
+
+simu_sigma <- read.csv("data/processed/s2_3_simulated_sigma_v2.csv", row.names = 1)
 simu_sigma$Phase <- as.numeric(factor(simu_sigma$Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")))
 simu_sigma <- simu_sigma %>% group_by(Group) %>% summarise(Phase = paste(Phase, collapse = ""))
+
 
 NR_sigma_ratio <- do.call(rbind, apply(NR_sigma, 1, function(x) {
   r <- rle(strsplit(x["Phase"], "")[[1]])
@@ -68,10 +69,25 @@ sigma_phase_ratio <- rbind(NR_sigma_ratio, simu_sigma_ratio) %>%
 
 write.csv(sigma_phase_ratio, paste0("data/stat/", script_prefix, "_mean_phase_proportion_within_epoch.csv"))
 
-
 sigma_phase_ratio_summary <- sigma_phase_ratio %>% group_by(Phase, Type, Time_bin) %>%
   summarise(sd = sd(Ratio), Ratio = mean(Ratio), Baseline_mean = mean(baseline), Baseline_sd = sd(baseline))
 write.csv(sigma_phase_ratio_summary, paste0("data/figure/", script_prefix, "_mean_phase_proportion_within_epoch.csv"))
+
+
+sigma_phase_ratio <- read.csv(paste0("data/stat/", script_prefix, "_mean_phase_proportion_within_epoch.csv"), row.names = 1)
+sigma_phase_ratio <- subset(sigma_phase_ratio, Type == "Observed")
+sigma_phase_ratio_ms <- read.csv(paste0("data/stat/s1_6_mean_phase_proportion_within_epoch.csv"), row.names = 1)
+sigma_phase_ratio_ms <- subset(sigma_phase_ratio_ms, Type == "Observed")
+
+ratio_spe_df <- cbind(rbind(sigma_phase_ratio, sigma_phase_ratio_ms), 
+                      data.frame(Species = rep(c("Human", "Mouse"), c(nrow(sigma_phase_ratio), nrow(sigma_phase_ratio_ms)))))
+ratio_spe_df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(ratio_spe_df$Phase, 1:4)]
+
+write.csv(ratio_spe_df, paste0("data/stat/", script_prefix, "_mean_phase_proportion_within_epoch_species.csv"))
+
+ratio_spe_df_summary <- ratio_spe_df %>% group_by(Phase, Species, Time_bin) %>%
+  summarise(sd = sd(Ratio), Ratio = mean(Ratio), Baseline_mean = mean(baseline), Baseline_sd = sd(baseline))
+write.csv(ratio_spe_df_summary, paste0("data/figure/", script_prefix, "_mean_phase_proportion_within_epoch_species.csv"))
 
 
 NR_sigma_ratio$Age <- metadata$Age[match(NR_sigma_ratio$data.ID, metadata$Data_ID)]

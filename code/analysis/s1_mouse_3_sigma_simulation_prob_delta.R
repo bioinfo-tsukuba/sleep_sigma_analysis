@@ -234,4 +234,3 @@ u_w <- data.frame(UMAP1 = u_w$layout[,1], UMAP2 = u_w$layout[,2], Score = best_W
 
 write.csv(rbind(u_nr, u_w), paste0("data/figure/", script_prefix, "_parameter_umap.csv"))
 
-
