@@ -259,7 +259,7 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
     geom_point(position = position_dodge(width = 0.75), size = 2) +
     geom_errorbar(width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
     scale_color_manual(values = col3, name = "",
-                       labels = c("Observed\n(4,496 bouts)", "Simulated\n(1,200 bouts)")) +
+                       labels = c("Observed\n(4,496 bouts)", "Simulated\n(1,200 bouts)", "Simulated latent\n(1200 bouts)")) +
     scale_y_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0.05, 0.05))) +
     ggtitle(p) +
     ylab(expression(atop("Transition rate (mean;", "central 95% of distribution)"))) +

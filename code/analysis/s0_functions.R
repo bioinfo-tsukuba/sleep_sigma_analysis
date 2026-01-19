@@ -1060,3 +1060,62 @@ my_kneedle <- function(score) {
 
 
 
+
+mediation_analysis <- function(df_wide) {
+  # interaction model
+  m_mod <- lmer(Peak ~ Age * Time_bin + (1|data.ID), data = df_wide)
+  y_mod <- lmer(Trough ~ Peak + Age * Time_bin + (1|data.ID), data = df_wide)
+  time_grid <- sort(unique(df_wide$Time_bin))
+  tmp <- as.data.frame(emtrends(
+    m_mod,
+    specs = ~ Time_bin,
+    var = "Age",
+    at = list(Time_bin = time_grid)
+  ))
+  a_table <- tmp %>%
+    transmute(
+      Time_bin,
+      a = Age.trend,
+      a_se = SE,
+      a_z = a / a_se,
+      a_p = 2 * (1 - pnorm(abs(a_z))),
+      a_LCL = lower.CL,
+      a_UCL = upper.CL
+    )
+  
+  set.seed(42)
+  med_table <- map_dfr(time_grid, function(tb){
+    print(tb)
+    med_tb <- mediate(
+      m_mod, y_mod,
+      treat = "Age",
+      mediator = "Peak",
+      covariates = list(Time_bin = tb),
+      boot = FALSE,
+      sims = 2000
+    )
+    
+    s <- summary(med_tb)
+    
+    tibble(
+      Time_bin = tb,
+      ACME = s$d.avg, ACME_p = s$d.avg.p, ACME_p_adj = pmin(1, s$d.avg.p * length(unique(df_wide$Time_bin))),
+      ADE  = s$z.avg, ADE_p  = s$z.avg.p, ADE_p_adj = pmin(1, s$z.avg.p * length(unique(df_wide$Time_bin))),
+      Total = s$tau.coef, Total_p = s$tau.p, Total_p_adj = pmin(1, length(unique(df_wide$Time_bin)) * s$tau.p),
+      Prop_med = s$n.avg, Prop_med_p = s$n.avg.p, Prop_med_p_adj = pmin(1, length(unique(df_wide$Time_bin)) * s$n.avg.p)
+    )
+  })
+  res_by_time_interaction <- left_join(a_table, med_table, by = "Time_bin") %>%
+    mutate(
+      direct_dominance = abs(ADE) / (abs(ADE) + abs(ACME))
+    )
+  res_by_time_interaction$a_p_adj <- pmin(1, length(unique(df_wide$Time_bin)) * res_by_time_interaction$a_p)
+  
+  b_sum <- summary(glmmTMB(Trough ~ Peak + Age * Time_bin + (1|data.ID), data = df_wide))
+  res_by_time_interaction$b <- coefficients(b_sum)$cond["Peak", "Estimate"]
+  res_by_time_interaction$b_p <- coefficients(b_sum)$cond["Peak", "Pr(>|z|)"]
+  
+  res_by_time_interaction
+}
+
+

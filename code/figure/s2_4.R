@@ -6,6 +6,153 @@ library(patchwork)
 setwd("~/Projects/Sigma_state_space/")
 script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
 
+
+sigma_duration_ratio <- read.csv(paste0("data/figure/", script_prefix, "_mean_phase_duration_within_epoch.csv"))
+sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
+sigma_duration_ratio$Phase <- factor(sigma_duration_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+sigma_count_ratio <- read.csv(paste0("data/figure/", script_prefix, "_mean_phase_count_within_epoch.csv"))
+sigma_count_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
+sigma_count_ratio$Phase <- factor(sigma_duration_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+
+
+col3 <- c("#1B1F3B", "#00C2D1", "#B000B5")
+
+g1 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
+  theme_minimal(base_size = 12) +
+  geom_path(aes(x,y), data.frame(x=3.5,y=c(1.4,1.1),Type="Observed"), arrow = arrow(length = unit(0.2, "lines"), type = "closed"), color="gray30") +
+  geom_label(aes(3.5, ifelse(Type == "Observed", 1.4, 1.55), 
+                 label = paste0(sprintf("%.2f", Baseline_mean), " %+-% ", sprintf("%.2f", Baseline_sd), "~\"sec\"")), 
+             subset(sigma_duration_ratio, Time_bin == 1), 
+             parse = T, show.legend = F, size = 3) +
+  geom_text(aes(x, y, label = label), 
+            data.frame(x = c(7,7,1,7,1,2) - 0.5, 
+                       y = 1.8, Type = "Observed",
+                       label = c("*", "**", "***", "***", "***", "**"),
+                       Phase = factor(c("Rise", "Peak", "Fall", "Fall", "Trough", "Trough"), levels = c("Rise", "Peak", "Fall", "Trough"))),
+            size = 4, color = "black") +
+  geom_line(data = subset(sigma_duration_ratio, Type != "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_duration_ratio, Type != "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  geom_line(data = subset(sigma_duration_ratio, Type == "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_duration_ratio, Type == "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  scale_x_continuous(breaks = seq(0,7,1), labels = c("On", rep("", 6), "Off"), 
+                     name = "NREM sleep bout", limits = c(0, 7)) +
+  scale_y_continuous(breaks = seq(0, 2, 0.2), labels = scales::label_percent(accuracy = 1)) +
+  ylab(expression(atop("Mean phase duration", "relative to middle (mean" %+-% "sd)"))) +
+  scale_color_manual(values = col3[-3], name = "",
+                     labels = c("Observed (n = 247)", "Simulated\n(240 random seed groups)")) +
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
+        axis.title.x = element_blank())
+
+g2 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
+  theme_minimal(base_size = 12) +
+  geom_path(aes(x,y), data.frame(x=3.5,y=c(1.3,1.1),Type="Observed"), arrow = arrow(length = unit(0.2, "lines"), type = "closed"), color="gray30") +
+  geom_label(aes(3.5, ifelse(Type == "Observed", 1.3, 1.45), 
+                 label = paste0(sprintf("%.2f", Baseline_mean), " %+-% ", sprintf("%.2f", Baseline_sd))), 
+             subset(sigma_count_ratio, Time_bin == 1), 
+             parse = T, show.legend = F, size = 3) +
+  geom_text(aes(x, y, label = label), 
+            data.frame(x = rep(c(1,7),4) - 0.5, 
+                       y = 1.55, Type = "Observed",
+                       label = c(rep("***",5), "*", "***", "***"),
+                       Phase = factor(rep(c("Rise", "Peak", "Fall", "Trough"), each = 2), levels = c("Rise", "Peak", "Fall", "Trough"))),
+            size = 4, color = "black") +
+  geom_line(data = subset(sigma_count_ratio, Type != "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_count_ratio, Type != "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  geom_line(data = subset(sigma_count_ratio, Type == "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_count_ratio, Type == "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  scale_x_continuous(breaks = seq(0,7,1), labels = c("On", rep("", 6), "Off"), 
+                     name = "NREM sleep bout", limits = c(0, 7)) +
+  scale_y_continuous(breaks = seq(0, 2, 0.2), labels = scales::label_percent(accuracy = 1)) +
+  ylab(expression(atop("Mean phase # / min", "relative to middle (mean" %+-% "sd)"))) +
+  scale_color_manual(values = col3[-3], name = "",
+                     labels = c("Observed (n = 247)", "Simulated\n(240 random seed groups)")) +
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
+
+
+
+N2_pred_dur <- read.csv(paste0("data/figure/", script_prefix, "_N2_predicted_mean_phase_duration_with_age.csv"))
+N2_pred_dur$Phase <- factor(N2_pred_dur$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+N2_pred_cnt <- read.csv(paste0("data/figure/", script_prefix, "_N2_predicted_mean_phase_count_with_age.csv"))
+N2_pred_cnt$Phase <- factor(N2_pred_cnt$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+
+plots <- lapply(unique(N2_pred_dur$Phase), function(p) {
+  df <- subset(N2_pred_dur, Phase == p)
+  g <- ggplot(df, aes(Time_bin, Age, fill = predicted)) + geom_tile() +
+    scale_fill_viridis_c(name = paste0(p, " dur.    "),
+                         labels = round(range(df$predicted), 2),
+                         breaks = range(df$predicted)) + 
+    theme_minimal(base_size = 12) +
+    scale_x_continuous(breaks = 1:7, name = "Time bin") + ylab("Age (year)") +
+    theme(legend.position = "top") +
+    guides(fill = guide_colorbar(barwidth = 2, barheight = 0.4, angle = 90))
+  if (p != unique(N2_pred_dur$Phase)[1]) {
+    g <- g + theme(axis.title.y = element_blank())
+  }
+  g
+})
+
+g3 <- wrap_elements(full = wrap_plots(plots, nrow = 1))
+
+plots <- lapply(unique(N2_pred_cnt$Phase), function(p) {
+  df <- subset(N2_pred_cnt, Phase == p)
+  g <- ggplot(df, aes(Time_bin, Age, fill = predicted)) + geom_tile() +
+    scale_fill_viridis_c(name = paste0(p, " #    "),
+                         labels = round(range(df$predicted), 2),
+                         breaks = range(df$predicted)) + 
+    theme_minimal(base_size = 12) +
+    scale_x_continuous(breaks = 1:7, name = "Time bin") + ylab("Age (year)") +
+    theme(legend.position = "top") +
+    guides(fill = guide_colorbar(barwidth = 2, barheight = 0.4, angle = 90))
+  if (p != unique(N2_pred_cnt$Phase)[1]) {
+    g <- g + theme(axis.title.y = element_blank())
+  }
+  g
+})
+
+g4 <- wrap_elements(full = wrap_plots(plots, nrow = 1))
+
+
+df_wide_dur <- read.csv(paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation.csv"))
+df_wide_cnt <- read.csv(paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation.csv"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ggplot(subset(model_sum, !grepl("Intercept", Parameter)), 
+       aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
+  geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
+  geom_point() + geom_errorbar(width = 0.05) + facet_grid(~Phase) +
+  coord_flip() + theme_minimal()
+
+
+
+
+p3 <- (g1 / g2 / ((g3 | plot_spacer()) + plot_layout(widths = c(4, 1))) / ((g4 | plot_spacer()) + plot_layout(widths = c(4, 1)))) +
+  plot_layout(heights = c(1,1,1.5,1.5))
+
+
+ggsave(paste0("figure/", script_prefix, "_3_age_effect_on_proportion.png"), p3, width = 11, height = 10)
+
+
+
 col8 <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
 
 N2_sigma <- read.csv(paste0("data/figure/", script_prefix, "_N2_mean_phase_proportion_with_metadata.csv"))
