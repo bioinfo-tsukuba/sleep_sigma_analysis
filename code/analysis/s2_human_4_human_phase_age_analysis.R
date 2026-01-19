@@ -238,8 +238,9 @@ df_cnt <- mediation_analysis(df_wide_cnt)
 df_cnt_sum <- df_cnt %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
                                        Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
 
-write.csv(df_wide_dur, paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation.csv"))
-write.csv(df_wide_cnt, paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation.csv"))
+write.csv(df_dur_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation.csv"))
+write.csv(df_cnt_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation.csv"))
+
 
 
 

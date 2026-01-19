@@ -86,7 +86,9 @@ plots <- lapply(unique(N2_pred_dur$Phase), function(p) {
                          labels = round(range(df$predicted), 2),
                          breaks = range(df$predicted)) + 
     theme_minimal(base_size = 12) +
-    scale_x_continuous(breaks = 1:7, name = "Time bin") + ylab("Age (year)") +
+    scale_x_continuous(breaks = 1:7, name = "Time bin", expand = expansion(mult = c(0,0))) +
+    scale_y_continuous(expand = expansion(mult = c(0,0))) +
+    ylab("Age (year)") +
     theme(legend.position = "top") +
     guides(fill = guide_colorbar(barwidth = 2, barheight = 0.4, angle = 90))
   if (p != unique(N2_pred_dur$Phase)[1]) {
@@ -104,7 +106,9 @@ plots <- lapply(unique(N2_pred_cnt$Phase), function(p) {
                          labels = round(range(df$predicted), 2),
                          breaks = range(df$predicted)) + 
     theme_minimal(base_size = 12) +
-    scale_x_continuous(breaks = 1:7, name = "Time bin") + ylab("Age (year)") +
+    scale_x_continuous(breaks = 1:7, name = "Time bin", expand = expansion(mult = c(0,0))) +
+    scale_y_continuous(expand = expansion(mult = c(0,0))) +
+    ylab("Age (year)") +
     theme(legend.position = "top") +
     guides(fill = guide_colorbar(barwidth = 2, barheight = 0.4, angle = 90))
   if (p != unique(N2_pred_cnt$Phase)[1]) {
@@ -116,14 +120,21 @@ plots <- lapply(unique(N2_pred_cnt$Phase), function(p) {
 g4 <- wrap_elements(full = wrap_plots(plots, nrow = 1))
 
 
-df_wide_dur <- read.csv(paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation.csv"))
-df_wide_cnt <- read.csv(paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation.csv"))
+ma_dur <- read.csv(paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation.csv"), row.names = 1)
+ma_cnt <- read.csv(paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation.csv"), row.names = 1)
 
+g5 <- plot_single_time_bin_ma(ma_dur, "duration", 1, 2) + ggtitle("Time bin 1") + theme(plot.title = element_text(size = 12, hjust = 0.5))
+g6 <- plot_single_time_bin_ma(ma_cnt, "count", 1, 2.5) + ggtitle("Time bin 1") + theme(plot.title = element_text(size = 12, hjust = 0.5))
 
+p3 <- (wrap_elements(g1) / 
+         wrap_elements(g2) / 
+         ((g3 | wrap_elements(g5)) + plot_layout(widths = c(2, 1))) / 
+         ((g4 | wrap_elements(g6)) + plot_layout(widths = c(2, 1)))) +
+  plot_layout(heights = c(1.25,1.25,1,1)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
 
-
-
-
+ggsave(paste0("figure/", script_prefix, "_3_age_effect_on_proportion.png"), p3, width = 11, height = 10)
 
 
 
@@ -144,12 +155,6 @@ ggplot(subset(model_sum, !grepl("Intercept", Parameter)),
 
 
 
-
-p3 <- (g1 / g2 / ((g3 | plot_spacer()) + plot_layout(widths = c(4, 1))) / ((g4 | plot_spacer()) + plot_layout(widths = c(4, 1)))) +
-  plot_layout(heights = c(1,1,1.5,1.5))
-
-
-ggsave(paste0("figure/", script_prefix, "_3_age_effect_on_proportion.png"), p3, width = 11, height = 10)
 
 
 
