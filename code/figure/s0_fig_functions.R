@@ -372,3 +372,53 @@ plot_single_time_bin_ma <- function(ma_df, obj, bin, scale = 1.5) {
     ylim(-0.2, 1.2) + xlim(-1.4, 1.4) + scale_linetype_identity() + scale_color_identity() +
     theme_void()
 }
+
+
+plot_double_time_bin_ma <- function(ma_df, obj, bins, scale = 1.5) {
+  if (length(bins) != 2) {
+    stop("Bin # should be 2")
+  }
+  ma_df <- subset(ma_df, Time_bin %in% bins)
+  
+  max_n <- round(max(nchar(obj), nchar("Trough")) * scale)
+  node_df <- data.frame(x = c(-1, 0, 1), y = c(0, 1, 0), label = c("  Age  ", paste0("Peak\n", obj), paste0("Trough\n", obj)))
+  node_df_dummy <- data.frame(x = c(-1, 0, 1), y = c(0, 1, 0), label = paste(rep(paste(rep(" ", max_n), collapse = ""), 2), collapse = "\n"))
+  
+  b_df <- ma_df[1, ]
+  edge_b <- data.frame(x=0.4, xend=1, y=1, yend=0.3, effect=b_df$b[1], p=b_df$b_p[1])
+  edge_b$label <- paste0(round(edge_b$effect, 3), ifelse(edge_b$p < 0.05, "*", ""))
+  
+  a_df <- ma_df[, 1:3]
+  edge_a <- transform(
+    a_df, x = c(-0.95, -1.05), y = 0.3,
+    xend = -0.4, yend = c(0.95, 1.05),
+    effect = a, p = a_p_adj,
+    label = paste0(round(a, 3), ifelse(a_p_adj < 0.05, "*", "")),
+    linetype = ifelse(Time_bin == min(Time_bin), "solid", "dashed")
+  )
+  
+  de_df <- ma_df[, c("Time_bin", "ADE", "ADE_p_adj", "Total", "Total_p_adj")]
+  edge_de <- transform(
+    de_df, x = -0.6, y = c(0.05, -0.05),
+    xend = 0.6, yend = c(0.05, -0.05),
+    effect = ADE, p = ADE_p_adj,
+    label = paste0(round(Total, 3), ifelse(Total_p_adj < 0.05, "*  -->  ", "  -->  "), round(ADE, 3), ifelse(ADE_p_adj < 0.05, "*", "")),
+    linetype = ifelse(Time_bin == min(Time_bin), "solid", "dashed")
+  )
+  
+  ggplot() +
+    geom_signed_curve(edge_de, curvature = 0, bar_len = 0.035, linetype_col = "linetype",
+                      linewidth_curve = 0.5, linewidth_bar = 0.5, arrow_len = unit(0.3, "lines")) +
+    geom_text(aes(0, c(0.15, -0.15), label = label), edge_de, size = 3) +
+    geom_signed_curve(edge_a, curvature = 0, bar_len = 0.035, linetype_col = "linetype",
+                      linewidth_curve = 0.5, linewidth_bar = 0.5, arrow_len = unit(0.3, "lines")) +
+    geom_text(aes(c(-0.5, -0.9), c(0.5, 0.8), label = label), edge_a, size = 3) +
+    geom_signed_curve(edge_b, curvature = 0, bar_len = 0.035, 
+                      linewidth_curve = 0.5, linewidth_bar = 0.5, arrow_len = unit(0.3, "lines")) +
+    geom_text(aes(0.9, 0.8, label = paste0("b path\n", label)), edge_b, size = 3) +
+    geom_label(aes(x,y,label = label), node_df_dummy) + 
+    geom_text(aes(x,y,label = label), node_df) + 
+    ylim(-0.2, 1.2) + xlim(-1.4, 1.4) + scale_linetype_identity() + scale_color_identity() +
+    theme_void() + ggtitle(paste0("Solid: time bin ", edge_de$Time_bin[1], "; dash: time bin ", edge_de$Time_bin[2])) + 
+    theme(plot.title = element_text(size = 10, hjust = 0.5))
+}

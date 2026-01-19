@@ -5,7 +5,7 @@ library(patchwork)
 
 setwd("~/Projects/Sigma_state_space/")
 script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
-
+source("code/figure/s0_fig_functions.R")
 
 sigma_duration_ratio <- read.csv(paste0("data/figure/", script_prefix, "_mean_phase_duration_within_epoch.csv"))
 sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
@@ -123,14 +123,13 @@ g4 <- wrap_elements(full = wrap_plots(plots, nrow = 1))
 ma_dur <- read.csv(paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation.csv"), row.names = 1)
 ma_cnt <- read.csv(paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation.csv"), row.names = 1)
 
-g5 <- plot_single_time_bin_ma(ma_dur, "duration", 1, 2) + ggtitle("Time bin 1") + theme(plot.title = element_text(size = 12, hjust = 0.5))
-g6 <- plot_single_time_bin_ma(ma_cnt, "count", 1, 2.5) + ggtitle("Time bin 1") + theme(plot.title = element_text(size = 12, hjust = 0.5))
-
+g5 <- plot_double_time_bin_ma(ma_dur, "duration", c(1,7), 2)
+g6 <- plot_double_time_bin_ma(ma_cnt, "count", c(1,7), 2.5)
 p3 <- (wrap_elements(g1) / 
          wrap_elements(g2) / 
          ((g3 | wrap_elements(g5)) + plot_layout(widths = c(2, 1))) / 
          ((g4 | wrap_elements(g6)) + plot_layout(widths = c(2, 1)))) +
-  plot_layout(heights = c(1.25,1.25,1,1)) +
+  plot_layout(heights = c(1.2,1.2,1,1)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
