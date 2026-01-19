@@ -15,8 +15,8 @@ sigma_duration$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration
 sigma_duration$Phase <- factor(sigma_duration$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 
 
-g1 <- ggplot(sigma_duration_ratio, aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
-  geom_line(linewidth = 1) + 
+
+g1 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
   theme_minimal(base_size = 12) +
   geom_path(aes(x,y), data.frame(x=3.5,y=c(1.3,1.1),Type="Observed"), arrow = arrow(length = unit(0.2, "lines"), type = "closed"), color="gray30") +
   geom_label(aes(3.5, ifelse(Type == "Observed", 1.375, 1.65), 
@@ -30,12 +30,17 @@ g1 <- ggplot(sigma_duration_ratio, aes(Time_bin - 0.5 + ifelse(Type == "Observed
                        Phase = factor(c("Rise","Peak","Fall","Trough"), 
                                       levels = c("Rise", "Peak", "Fall", "Trough"))),
             size = 4, color = "black") +
-  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  geom_line(data = subset(sigma_duration_ratio, Type != "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_duration_ratio, Type != "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  geom_line(data = subset(sigma_duration_ratio, Type == "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_duration_ratio, Type == "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep bout", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0.1, 2, 0.3), labels = scales::label_percent(accuracy = 1), limits = c(0.3,1.9)) +
   ylab(expression(atop("Mean phase proportion", "relative to middle (mean" %+-% "sd)"))) +
-  scale_color_manual(values = c("orange", "lightblue"), name = "",
+  scale_color_manual(values = col3[-3], name = "",
                      labels = c("Observed (n = 9)", "Simulated\n(10 random seed groups)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
         axis.title.x = element_blank())
@@ -59,11 +64,11 @@ g2 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1)
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
 
-(g1 / g2) +
+p1 <- (g1 / g2) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_1_phase_proportion.png"), width = 11, height = 5)
+ggsave(paste0("figure/", script_prefix, "_1_phase_proportion.png"), plot = p1, width = 11, height = 5)
 
 
 
@@ -82,8 +87,9 @@ sigma_count <- read.csv(paste0("data/figure/", script_prefix, "_mean_count_withi
 sigma_count$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_count$Phase, 1:4)]
 sigma_count$Phase <- factor(sigma_count$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 
+col3 <- c("#1B1F3B", "#00C2D1", "#B000B5")
 
-g1 <- ggplot(sigma_duration_ratio, aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
+g1 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
   theme_minimal(base_size = 12) +
   geom_path(aes(x,y), data.frame(x=3.5,y=c(1.3,1.1),Type="Observed"), arrow = arrow(length = unit(0.2, "lines"), type = "closed"), color="gray30") +
   geom_label(aes(3.5, ifelse(Type == "Observed", 1.3, 1.5), 
@@ -96,13 +102,17 @@ g1 <- ggplot(sigma_duration_ratio, aes(Time_bin - 0.5 + ifelse(Type == "Observed
                        label = c("*","*", "**", "***", "***", "***"),
                        Phase = factor(c("Rise", "Rise", "Rise", "Peak", "Fall", "Trough"), levels = c("Rise", "Peak", "Fall", "Trough"))),
             size = 4, color = "black") +
-  geom_line(linewidth = 1) + 
-  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  geom_line(data = subset(sigma_duration_ratio, Type != "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_duration_ratio, Type != "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  geom_line(data = subset(sigma_duration_ratio, Type == "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_duration_ratio, Type == "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep bout", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 2, 0.2), labels = scales::label_percent(accuracy = 1)) +
   ylab(expression(atop("Mean phase duration", "relative to middle (mean" %+-% "sd)"))) +
-  scale_color_manual(values = c("orange", "lightblue"), name = "",
+  scale_color_manual(values = col3[-3], name = "",
                      labels = c("Observed (n = 9)", "Simulated\n(10 random seed groups)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
         axis.title.x = element_blank())
@@ -127,7 +137,7 @@ g2 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1)
         axis.title.x = element_blank())
 
 
-g3 <- ggplot(sigma_count_ratio, aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
+g3 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
   theme_minimal(base_size = 12) +
   geom_path(aes(x,y), data.frame(x=3.5,y=c(1.5,1.1),Type="Observed"), arrow = arrow(length = unit(0.2, "lines"), type = "closed"), color="gray30") +
   geom_label(aes(3.5, ifelse(Type == "Observed", 1.5, 1.75), 
@@ -140,13 +150,17 @@ g3 <- ggplot(sigma_count_ratio, aes(Time_bin - 0.5 + ifelse(Type == "Observed", 
                        label = c("*", "***", "***", "***", "***"),
                        Phase = factor(c("Rise", "Rise", "Fall", "Trough", "Trough"), levels = c("Rise", "Peak", "Fall", "Trough"))),
             size = 4, color = "black") +
-  geom_line(linewidth = 1) + 
-  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  geom_line(data = subset(sigma_count_ratio, Type != "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_count_ratio, Type != "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
+  geom_line(data = subset(sigma_count_ratio, Type == "Observed"), linewidth = 1) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_count_ratio, Type == "Observed"),
+                width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep bout", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0.2, 3, 0.4), labels = scales::label_percent(accuracy = 1)) +
   ylab(expression(atop("Mean phase bout # / min", "relative to middle (mean" %+-% "sd)"))) +
-  scale_color_manual(values = c("orange", "lightblue"), name = "",
+  scale_color_manual(values = col3[-3], name = "",
                      labels = c("Observed (n = 9)", "Simulated\n(10 random seed groups)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
         axis.title.x = element_blank())
@@ -169,11 +183,11 @@ g4 <- ggplot(sigma_count, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1), C
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
 
-(g1 / g3 / g2 / g4) +
+p2 <- (g1 / g3 / g2 / g4) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_2_phase_durations.png"), width = 11, height = 10)
+ggsave(paste0("figure/", script_prefix, "_2_phase_durations.png"), plot = p2,  width = 11, height = 10)
 
 
 
@@ -191,8 +205,8 @@ g3 <- ggplot(knee_df, aes(Bin_num, knee)) + geom_line() +
   theme_minimal(base_size = 12) + xlab("Time bin #") + scale_x_continuous(breaks = seq(2,100,2)) +
   ylab("Kneedle score of the\neffective observation")
 
-(g1 | g2 | g3) +
+p3 <- (g1 | g2 | g3) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_3_time_bin_kneedle.png"), width = 11, height = 2.5)
+ggsave(paste0("figure/", script_prefix, "_3_time_bin_kneedle.png"), plot = p3, width = 11, height = 2.5)
