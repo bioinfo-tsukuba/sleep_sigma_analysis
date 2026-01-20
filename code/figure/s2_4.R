@@ -81,17 +81,15 @@ g4 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter)),
   scale_x_discrete(labels = c("Age (10 year)", "Time bin (1)", "Age : Time bin"))
 
 
-p1 <- (g2 / g1) + plot_layout(heights = c(1, 4)) + 
+p1 <- (wrap_elements(g2) / wrap_elements(g1)) + plot_layout(heights = c(1.5, 4)) + 
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
-ggsave(paste0("figure/", script_prefix, "_1_raw_duration_points.png"), plot = p1, width = 9, height = 8)
+ggsave(paste0("figure/", script_prefix, "_1_raw_duration_points.png"), plot = p1, width = 9, height = 10)
 
-p2 <- (g4 / g3) + plot_layout(heights = c(1, 4)) + 
+p2 <- (wrap_elements(g4) / wrap_elements(g3)) + plot_layout(heights = c(1.5, 4)) + 
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
-ggsave(paste0("figure/", script_prefix, "_2_raw_count_points.png"), plot = p2, width = 9, height = 8)
-
-
+ggsave(paste0("figure/", script_prefix, "_2_raw_count_points.png"), plot = p2, width = 9, height = 10)
 
 
 
@@ -221,7 +219,7 @@ p3 <- (wrap_elements(g5) /
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_3_age_effect_on_proportion.png"), p3, width = 11, height = 10)
+ggsave(paste0("figure/", script_prefix, "_3_age_effect_on_count_and_duration.png"), p3, width = 11, height = 10)
 
 
 
