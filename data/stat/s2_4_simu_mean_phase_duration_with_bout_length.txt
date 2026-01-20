@@ -1,0 +1,135 @@
+                        Estimate  Std. Error       z value     Pr(>|z|)  Phase         Parameter p.value.adjusted sig.lvl
+(Intercept)         4.6262221464 0.073110216 63.2773693174 0.000000e+00   Rise       (Intercept)     0.000000e+00     ***
+Time_bin            0.0551181384 0.016347941  3.3715644924 7.474254e-04   Rise          Time_bin     2.989701e-03      **
+L_scaled            0.1800281743 0.073115656  2.4622383633 1.380729e-02   Rise          L_scaled     5.522915e-02        
+Time_bin:L_scaled  -0.0065124721 0.016349158 -0.3983368529 6.903819e-01   Rise Time_bin:L_scaled     2.761528e+00        
+(Intercept)1        2.7315189352 0.036364733 75.1145049066 0.000000e+00   Peak       (Intercept)     0.000000e+00     ***
+Time_bin1           0.0364566090 0.008015655  4.5481757313 5.411294e-06   Peak          Time_bin     2.164518e-05     ***
+L_scaled1           0.1452023354 0.036367439  3.9926466712 6.533989e-05   Peak          L_scaled     2.613596e-04     ***
+Time_bin:L_scaled1 -0.0020422244 0.008016252 -0.2547605161 7.989081e-01   Peak Time_bin:L_scaled     3.195632e+00        
+(Intercept)2        4.7035739841 0.071478957 65.8036179159 0.000000e+00   Fall       (Intercept)     0.000000e+00     ***
+Time_bin2           0.0169686399 0.015983181  1.0616560152 2.883919e-01   Fall          Time_bin     1.153567e+00        
+L_scaled2           0.0970440982 0.071484276  1.3575586613 1.746038e-01   Fall          L_scaled     6.984151e-01        
+Time_bin:L_scaled2  0.0153024166 0.015984370  0.9573362325 3.383976e-01   Fall Time_bin:L_scaled     1.353590e+00        
+(Intercept)3        6.3208623945 0.106291230 59.4673936806 0.000000e+00 Trough       (Intercept)     0.000000e+00     ***
+Time_bin3           0.0565200184 0.023767441  2.3780438663 1.740476e-02 Trough          Time_bin     6.961902e-02        
+L_scaled3          -0.0000750168 0.106299139 -0.0007057141 9.994369e-01 Trough          L_scaled     3.997748e+00        
+Time_bin:L_scaled3  0.0235045377 0.023769210  0.9888649090 3.227292e-01 Trough Time_bin:L_scaled     1.290917e+00        
+
+
+Rise
+
+ Family: gaussian  ( identity )
+Formula:          Duration ~ Time_bin * L_scaled + (1 | data.ID)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   5763.3    5795.9   -2875.7    5751.3      1674 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 1.755e-09 4.189e-05
+ Residual             1.796e+00 1.340e+00
+Number of obs: 1680, groups:  data.ID, 240
+
+Dispersion estimate for gaussian family (sigma^2):  1.8 
+
+Conditional model:
+                   Estimate Std. Error z value Pr(>|z|)    
+(Intercept)        4.626222   0.073110   63.28  < 2e-16 ***
+Time_bin           0.055118   0.016348    3.37 0.000747 ***
+L_scaled           0.180028   0.073116    2.46 0.013807 *  
+Time_bin:L_scaled -0.006512   0.016349   -0.40 0.690382    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Peak
+
+ Family: gaussian  ( identity )
+Formula:          Duration ~ Time_bin * L_scaled + (1 | data.ID)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   3401.2    3433.8   -1694.6    3389.2      1674 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance Std.Dev.
+ data.ID  (Intercept) 0.008971 0.09472 
+ Residual             0.431765 0.65709 
+Number of obs: 1680, groups:  data.ID, 240
+
+Dispersion estimate for gaussian family (sigma^2): 0.432 
+
+Conditional model:
+                   Estimate Std. Error z value Pr(>|z|)    
+(Intercept)        2.731519   0.036365   75.11  < 2e-16 ***
+Time_bin           0.036457   0.008016    4.55 5.41e-06 ***
+L_scaled           0.145202   0.036367    3.99 6.53e-05 ***
+Time_bin:L_scaled -0.002042   0.008016   -0.25    0.799    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Fall
+
+ Family: gaussian  ( identity )
+Formula:          Duration ~ Time_bin * L_scaled + (1 | data.ID)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   5687.5    5720.1   -2837.8    5675.5      1674 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev.
+ data.ID  (Intercept) 1.798e-09 4.24e-05
+ Residual             1.717e+00 1.31e+00
+Number of obs: 1680, groups:  data.ID, 240
+
+Dispersion estimate for gaussian family (sigma^2): 1.72 
+
+Conditional model:
+                  Estimate Std. Error z value Pr(>|z|)    
+(Intercept)        4.70357    0.07148   65.80   <2e-16 ***
+Time_bin           0.01697    0.01598    1.06    0.288    
+L_scaled           0.09704    0.07148    1.36    0.175    
+Time_bin:L_scaled  0.01530    0.01598    0.96    0.338    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Trough
+
+ Family: gaussian  ( identity )
+Formula:          Duration ~ Time_bin * L_scaled + (1 | data.ID)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   7020.7    7053.3   -3504.3    7008.7      1674 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev.
+ data.ID  (Intercept) 5.475e-09 0.000074
+ Residual             3.796e+00 1.948350
+Number of obs: 1680, groups:  data.ID, 240
+
+Dispersion estimate for gaussian family (sigma^2):  3.8 
+
+Conditional model:
+                    Estimate Std. Error z value Pr(>|z|)    
+(Intercept)        6.321e+00  1.063e-01   59.47   <2e-16 ***
+Time_bin           5.652e-02  2.377e-02    2.38   0.0174 *  
+L_scaled          -7.502e-05  1.063e-01    0.00   0.9994    
+Time_bin:L_scaled  2.350e-02  2.377e-02    0.99   0.3227    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+

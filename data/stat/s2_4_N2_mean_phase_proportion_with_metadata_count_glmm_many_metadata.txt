@@ -1,0 +1,147 @@
+                 Estimate  Std. Error   z value      Pr(>|z|)  Phase    Parameter p.value.adjusted sig.lvl
+(Intercept)    3.48306441 0.129045924 26.990891 1.890554e-160   Rise  (Intercept)    7.562217e-160     ***
+Time_bin       0.11298484 0.016637809  6.790848  1.114761e-11   Rise     Time_bin     4.459045e-11     ***
+Age           -0.08275905 0.041038911 -2.016600  4.373732e-02   Rise          Age     1.749493e-01        
+Time_bin:Age   0.02431605 0.007759297  3.133796  1.725609e-03   Rise Time_bin:Age     6.902434e-03      **
+(Intercept)1   2.50894689 0.038178072 65.716961  0.000000e+00   Peak  (Intercept)     0.000000e+00     ***
+Time_bin1      0.06936781 0.004729116 14.668242  1.029786e-48   Peak     Time_bin     4.119145e-48     ***
+Age1           0.04697126 0.011339462  4.142283  3.438657e-05   Peak          Age     1.375463e-04     ***
+Time_bin:Age1 -0.01067564 0.002205495 -4.840475  1.295294e-06   Peak Time_bin:Age     5.181178e-06     ***
+(Intercept)2   3.71673525 0.133507699 27.839108 1.459333e-170   Fall  (Intercept)    5.837331e-170     ***
+Time_bin2      0.02194580 0.016806434  1.305797  1.916215e-01   Fall     Time_bin     7.664859e-01        
+Age2           0.12103367 0.038622633  3.133750  1.725879e-03   Fall          Age     6.903515e-03      **
+Time_bin:Age2 -0.02695924 0.007837938 -3.439583  5.826106e-04   Fall Time_bin:Age     2.330442e-03      **
+(Intercept)3   5.98051598 0.174818266 34.209903 1.722686e-256 Trough  (Intercept)    6.890743e-256     ***
+Time_bin3     -0.13215482 0.022544126 -5.862051  4.571838e-09 Trough     Time_bin     1.828735e-08     ***
+Age3          -0.22995060 0.052546451 -4.376140  1.207997e-05 Trough          Age     4.831987e-05     ***
+Time_bin:Age3  0.03887338 0.010513798  3.697368  2.178461e-04 Trough Time_bin:Age     8.713844e-04     ***
+
+
+Rise
+
+ Family: gaussian  ( identity )
+Formula:          Count ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   2422.6    2471.7   -1202.3    2404.6      1720 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 5.435e-02 2.331e-01
+ Study    (Intercept) 1.740e-02 1.319e-01
+ Sex      (Intercept) 1.542e-10 1.242e-05
+ Channel  (Intercept) 6.823e-11 8.260e-06
+ Residual             2.006e-01 4.479e-01
+Number of obs: 1729, groups:  data.ID, 247; Study, 7; Sex, 2; Channel, 2
+
+Dispersion estimate for gaussian family (sigma^2): 0.201 
+
+Conditional model:
+              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   3.819543   0.062114   61.49  < 2e-16 ***
+Time_bin      0.011492   0.005702    2.02  0.04385 *  
+Age          -0.028222   0.015102   -1.87  0.06166 .  
+Time_bin:Age  0.007079   0.002659    2.66  0.00776 ** 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Peak
+
+ Family: gaussian  ( identity )
+Formula:          Count ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   2610.3    2659.4   -1296.1    2592.3      1720 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 8.422e-02 2.902e-01
+ Study    (Intercept) 1.584e-02 1.258e-01
+ Sex      (Intercept) 6.846e-11 8.274e-06
+ Channel  (Intercept) 8.300e-10 2.881e-05
+ Residual             2.160e-01 4.647e-01
+Number of obs: 1729, groups:  data.ID, 247; Study, 7; Sex, 2; Channel, 2
+
+Dispersion estimate for gaussian family (sigma^2): 0.216 
+
+Conditional model:
+              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   3.341478   0.062627   53.35  < 2e-16 ***
+Time_bin      0.036561   0.005916    6.18 6.41e-10 ***
+Age           0.036272   0.016693    2.17   0.0298 *  
+Time_bin:Age -0.012118   0.002759   -4.39 1.12e-05 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Fall
+
+ Family: gaussian  ( identity )
+Formula:          Count ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   2346.5    2395.6   -1164.2    2328.5      1720 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 6.936e-02 2.634e-01
+ Study    (Intercept) 1.555e-02 1.247e-01
+ Sex      (Intercept) 3.506e-11 5.922e-06
+ Channel  (Intercept) 5.715e-10 2.391e-05
+ Residual             1.862e-01 4.315e-01
+Number of obs: 1729, groups:  data.ID, 247; Study, 7; Sex, 2; Channel, 2
+
+Dispersion estimate for gaussian family (sigma^2): 0.186 
+
+Conditional model:
+              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   3.901785   0.060477   64.52  < 2e-16 ***
+Time_bin     -0.031563   0.005493   -5.75 9.15e-09 ***
+Age           0.084414   0.015376    5.49 4.02e-08 ***
+Time_bin:Age -0.020733   0.002562   -8.09 5.82e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Trough
+
+ Family: gaussian  ( identity )
+Formula:          Count ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   1977.8    2026.8    -979.9    1959.8      1720 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 6.858e-02 2.619e-01
+ Study    (Intercept) 1.850e-02 1.360e-01
+ Sex      (Intercept) 2.096e-11 4.579e-06
+ Channel  (Intercept) 5.569e-10 2.360e-05
+ Residual             1.467e-01 3.831e-01
+Number of obs: 1729, groups:  data.ID, 247; Study, 7; Sex, 2; Channel, 2
+
+Dispersion estimate for gaussian family (sigma^2): 0.147 
+
+Conditional model:
+              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   4.317687   0.062804   68.75   <2e-16 ***
+Time_bin     -0.048112   0.004877   -9.87   <2e-16 ***
+Age           0.013826   0.014398    0.96    0.337    
+Time_bin:Age -0.000392   0.002274   -0.17    0.863    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
