@@ -30,6 +30,32 @@ simu_sigma <- simu_sigma %>% group_by(Group) %>% summarise(Phase = paste(Phase, 
 
 
 infraslow_df <- read.csv("data/processed/s2_3_N2_sigma_power_phase.csv", row.names = 1)
+infraslow_df$Next[infraslow_df$Next %in% c("MT", "Unknown")] <- "W"
+infraslow_df$Previous[infraslow_df$Previous %in% c("MT", "Unknown")] <- "W"
+
+
+states <- c("N3", "W", "N1", "R")
+infraslow_df_sum <- infraslow_df %>% group_by(Study, data.ID, Age, Episode) %>% 
+  summarise(State = unique(Previous)) %>% group_by(Study, data.ID, Age) %>% count(State)
+infraslow_df_sum <- infraslow_df_sum %>%
+  group_by(Study, data.ID, Age) %>% complete(State = states, fill = list(n = 0))
+infraslow_df_sum <- infraslow_df_sum %>% group_by(data.ID) %>% mutate(total = sum(n))
+
+write.csv(infraslow_df_sum, paste0("data/stat/", script_prefix, "_previous_state.csv"))
+write.csv(infraslow_df_sum, paste0("data/figure/", script_prefix, "_previous_state.csv"))
+
+
+infraslow_df_sum <- infraslow_df %>% group_by(Study, data.ID, Age, Episode) %>% 
+  summarise(State = unique(Next)) %>% group_by(Study, data.ID, Age) %>% count(State)
+infraslow_df_sum <- infraslow_df_sum %>%
+  group_by(Study, data.ID, Age) %>% complete(State = states, fill = list(n = 0))
+infraslow_df_sum <- infraslow_df_sum %>% group_by(data.ID) %>% mutate(total = sum(n))
+
+write.csv(infraslow_df_sum, paste0("data/stat/", script_prefix, "_next_state.csv"))
+write.csv(infraslow_df_sum, paste0("data/figure/", script_prefix, "_next_state.csv"))
+
+
+
 NR_sigma <- infraslow_df[, -1:-10]
 NR_sigma <- NR_sigma %>% group_by(data.ID, Episode) %>% summarise(Phase = paste(Phase, collapse = ""))
 NR_sigma <- NR_sigma %>% group_by(data.ID) %>% mutate(n = length(data.ID)) %>% dplyr::filter(n >= 5)
@@ -133,6 +159,8 @@ write.csv(NR_sigma_ratio, paste0("data/figure/", script_prefix, "_N2_mean_phase_
 write.csv(NR_sigma_ratio, paste0("data/stat/", script_prefix, "_N2_mean_phase_proportion_with_metadata.csv"))
 
 
+
+NR_sigma_ratio <- read.csv(paste0("data/figure/", script_prefix, "_N2_mean_phase_proportion_with_metadata.csv"), row.names = 1)
 sigma_duration_ratio <- NR_sigma_ratio
 sigma_duration_ratio$Age <- (sigma_duration_ratio$Age - 50) / 10
 
@@ -217,15 +245,145 @@ model_sum$sig.lvl <- ifelse(model_sum$p_adj < 0.05, ifelse(model_sum$p_adj < 0.0
 write.csv(model_sum, paste0("data/figure/", script_prefix, "_N2_predicted_mean_phase_count_with_age_effect_size_summary.csv"))
 
 
-
+infraslow_df_sum <- read.csv(paste0("data/stat/", script_prefix, "_previous_state.csv"))
 NR_sigma_ratio <- read.csv(paste0("data/stat/", script_prefix, "_N2_mean_phase_proportion_with_metadata.csv"), row.names = 1)
 sigma_duration_ratio <- NR_sigma_ratio
 sigma_duration_ratio$Age <- (sigma_duration_ratio$Age - 50) / 10
 
 df_wide_dur <- sigma_duration_ratio %>%
-  dplyr::filter(Phase %in% c("Peak", "Trough")) %>%
+  dplyr::filter(Phase %in% c("Peak", "Trough"), Time_bin == 1) %>%
   dplyr::select(data.ID, Time_bin, Age, Sex, Study, Channel, Phase, Duration) %>%
   pivot_wider(names_from = Phase, values_from = Duration)
+
+out_df <- data.frame()
+for (state in unique(infraslow_df_sum$State)) {
+  df <- infraslow_df_sum %>% filter(State == state)
+  df_wide_dur$State <- (df$n / df$total)[match(df_wide_dur$data.ID, df$data.ID)]
+  
+  m_mod <- lmer(Peak ~ Age + (1|Study), data = df_wide_dur)
+  y_mod <- lmer(Peak ~ State + Age + (1|Study), data = df_wide_dur)
+  set.seed(42)
+  med <- mediate(
+    m_mod, y_mod,
+    treat = "Age",
+    mediator = "State",
+    boot = FALSE,
+    sims = 2000
+  )
+  s <- summary(med)
+  a_sum <- coefficients(summary(glmmTMB(Peak ~ Age + (1|Study), data = df_wide_dur)))$cond
+  b_sum <- coefficients(summary(glmmTMB(Peak ~ State + Age + (1|Study), data = df_wide_dur)))$cond
+  tbl_peak <- tibble(
+    Stage = state, Phase = "Peak", Time_bin = 1, 
+    a = a_sum["Age", "Estimate"], a_p = a_sum["Age", "Pr(>|z|)"], a_p_adj = pmin(1, a_sum["Age", "Pr(>|z|)"] * length(unique(infraslow_df_sum$State))),
+    b = b_sum["Age", "Estimate"], b_p = b_sum["Age", "Pr(>|z|)"], b_p_adj = pmin(1, b_sum["Age", "Pr(>|z|)"] * length(unique(infraslow_df_sum$State))),
+    ACME = s$d.avg, ACME_p = s$d.avg.p, ACME_p_adj = pmin(1, s$d.avg.p * length(unique(infraslow_df_sum$State))),
+    ADE  = s$z.avg, ADE_p  = s$z.avg.p, ADE_p_adj = pmin(1, s$z.avg.p * length(unique(infraslow_df_sum$State))),
+    Total = s$tau.coef, Total_p = s$tau.p, Total_p_adj = pmin(1, length(unique(infraslow_df_sum$State)) * s$tau.p),
+    Prop_med = s$n.avg, Prop_med_p = s$n.avg.p, Prop_med_p_adj = pmin(1, length(unique(infraslow_df_sum$State)) * s$n.avg.p)
+  )
+  tbl_peak <- tbl_peak %>% mutate(direct_dominance = abs(ADE) / (abs(ADE) + abs(ACME)))
+  
+  df_wide_dur$State <- (df$n / df$total)[match(df_wide_dur$data.ID, df$data.ID)]
+  
+  m_mod <- lmer(Trough ~ Age + (1|Study), data = df_wide_dur)
+  y_mod <- lmer(Trough ~ State + Age + (1|Study), data = df_wide_dur)
+  set.seed(42)
+  med <- mediate(
+    m_mod, y_mod,
+    treat = "Age",
+    mediator = "State",
+    boot = FALSE,
+    sims = 2000
+  )
+  s <- summary(med)
+  a_sum <- coefficients(summary(glmmTMB(Trough ~ Age + (1|Study), data = df_wide_dur)))$cond
+  b_sum <- coefficients(summary(glmmTMB(Trough ~ State + Age + (1|Study), data = df_wide_dur)))$cond
+  tbl_trough <- tibble(
+    Stage = state, Phase = "Trough", Time_bin = 1, 
+    a = a_sum["Age", "Estimate"], a_p = a_sum["Age", "Pr(>|z|)"], a_p_adj = pmin(1, a_sum["Age", "Pr(>|z|)"] * length(unique(infraslow_df_sum$State))),
+    b = b_sum["Age", "Estimate"], b_p = b_sum["Age", "Pr(>|z|)"], b_p_adj = pmin(1, b_sum["Age", "Pr(>|z|)"] * length(unique(infraslow_df_sum$State))),
+    ACME = s$d.avg, ACME_p = s$d.avg.p, ACME_p_adj = pmin(1, s$d.avg.p * length(unique(infraslow_df_sum$State))),
+    ADE  = s$z.avg, ADE_p  = s$z.avg.p, ADE_p_adj = pmin(1, s$z.avg.p * length(unique(infraslow_df_sum$State))),
+    Total = s$tau.coef, Total_p = s$tau.p, Total_p_adj = pmin(1, length(unique(infraslow_df_sum$State)) * s$tau.p),
+    Prop_med = s$n.avg, Prop_med_p = s$n.avg.p, Prop_med_p_adj = pmin(1, length(unique(infraslow_df_sum$State)) * s$n.avg.p)
+  )
+  tbl_trough <- tbl_trough %>% mutate(direct_dominance = abs(ADE) / (abs(ADE) + abs(ACME)))
+  out_df <- rbind(out_df, tbl_peak, tbl_trough)
+}
+
+write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_by_previous_stage.csv"))
+
+
+infraslow_df_sum <- read.csv(paste0("data/stat/", script_prefix, "_next_state.csv"))
+df_wide_dur <- sigma_duration_ratio %>%
+  dplyr::filter(Phase %in% c("Peak", "Trough"), Time_bin == 7) %>%
+  dplyr::select(data.ID, Time_bin, Age, Sex, Study, Channel, Phase, Duration) %>%
+  pivot_wider(names_from = Phase, values_from = Duration)
+
+out_df <- data.frame()
+for (state in unique(infraslow_df_sum$State)) {
+  df <- infraslow_df_sum %>% filter(State == state)
+  df_wide_dur$State <- (df$n / df$total)[match(df_wide_dur$data.ID, df$data.ID)]
+  
+  m_mod <- lmer(State ~ Age + (1|Study), data = df_wide_dur)
+  y_mod <- lmer(State ~ Peak + Age + (1|Study), data = df_wide_dur)
+  set.seed(42)
+  med <- mediate(
+    m_mod, y_mod,
+    treat = "Age",
+    mediator = "Peak",
+    boot = FALSE,
+    sims = 2000
+  )
+  s <- summary(med)
+  a_sum <- coefficients(summary(glmmTMB(State ~ Age + (1|Study), data = df_wide_dur)))$cond
+  b_sum <- coefficients(summary(glmmTMB(State ~ Peak + Age + (1|Study), data = df_wide_dur)))$cond
+  tbl_peak <- tibble(
+    Stage = state, Phase = "Peak", Time_bin = 7, 
+    a = a_sum["Age", "Estimate"], a_p = a_sum["Age", "Pr(>|z|)"], a_p_adj = pmin(1, a_sum["Age", "Pr(>|z|)"] * length(unique(infraslow_df_sum$State))),
+    b = b_sum["Age", "Estimate"], b_p = b_sum["Age", "Pr(>|z|)"], b_p_adj = pmin(1, b_sum["Age", "Pr(>|z|)"] * length(unique(infraslow_df_sum$State))),
+    ACME = s$d.avg, ACME_p = s$d.avg.p, ACME_p_adj = pmin(1, s$d.avg.p * length(unique(infraslow_df_sum$State))),
+    ADE  = s$z.avg, ADE_p  = s$z.avg.p, ADE_p_adj = pmin(1, s$z.avg.p * length(unique(infraslow_df_sum$State))),
+    Total = s$tau.coef, Total_p = s$tau.p, Total_p_adj = pmin(1, length(unique(infraslow_df_sum$State)) * s$tau.p),
+    Prop_med = s$n.avg, Prop_med_p = s$n.avg.p, Prop_med_p_adj = pmin(1, length(unique(infraslow_df_sum$State)) * s$n.avg.p)
+  )
+  tbl_peak <- tbl_peak %>% mutate(direct_dominance = abs(ADE) / (abs(ADE) + abs(ACME)))
+  
+  df_wide_dur$State <- (df$n / df$total)[match(df_wide_dur$data.ID, df$data.ID)]
+  
+  m_mod <- lmer(State ~ Age + (1|Study), data = df_wide_dur)
+  y_mod <- lmer(State ~ Trough + Age + (1|Study), data = df_wide_dur)
+  set.seed(42)
+  med <- mediate(
+    m_mod, y_mod,
+    treat = "Age",
+    mediator = "Trough",
+    boot = FALSE,
+    sims = 2000
+  )
+  s <- summary(med)
+  a_sum <- coefficients(summary(glmmTMB(State ~ Age + (1|Study), data = df_wide_dur)))$cond
+  b_sum <- coefficients(summary(glmmTMB(State ~ Trough + Age + (1|Study), data = df_wide_dur)))$cond
+  tbl_trough <- tibble(
+    Stage = state, Phase = "Trough", Time_bin = 7, 
+    a = a_sum["Age", "Estimate"], a_p = a_sum["Age", "Pr(>|z|)"], a_p_adj = pmin(1, a_sum["Age", "Pr(>|z|)"] * length(unique(infraslow_df_sum$State))),
+    b = b_sum["Age", "Estimate"], b_p = b_sum["Age", "Pr(>|z|)"], b_p_adj = pmin(1, b_sum["Age", "Pr(>|z|)"] * length(unique(infraslow_df_sum$State))),
+    ACME = s$d.avg, ACME_p = s$d.avg.p, ACME_p_adj = pmin(1, s$d.avg.p * length(unique(infraslow_df_sum$State))),
+    ADE  = s$z.avg, ADE_p  = s$z.avg.p, ADE_p_adj = pmin(1, s$z.avg.p * length(unique(infraslow_df_sum$State))),
+    Total = s$tau.coef, Total_p = s$tau.p, Total_p_adj = pmin(1, length(unique(infraslow_df_sum$State)) * s$tau.p),
+    Prop_med = s$n.avg, Prop_med_p = s$n.avg.p, Prop_med_p_adj = pmin(1, length(unique(infraslow_df_sum$State)) * s$n.avg.p)
+  )
+  tbl_trough <- tbl_trough %>% mutate(direct_dominance = abs(ADE) / (abs(ADE) + abs(ACME)))
+  out_df <- rbind(out_df, tbl_peak, tbl_trough)
+}
+
+write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_by_next_stage.csv"))
+
+
+
+test_df$Previous <- (model_df$n / model_df$total)[match(test_df$data.ID, model_df$data.ID)]
+
 df_dur <- mediation_analysis(df_wide_dur)
 df_dur_sum <- df_dur %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
                                        Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()

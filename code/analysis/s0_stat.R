@@ -518,6 +518,51 @@ saveRDS(list(GLMM = summary(model), EMM_post_hoc = emm_res),
 #######################
 script_prefix <- "s2_4"
 
+file_name <- "previous_state"
+infraslow_df_sum <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+emm_df <- data.frame()
+results <- list()
+for (stage in unique(infraslow_df_sum$State)) {
+  model_df <- subset(infraslow_df_sum, State == stage)
+  model <- glmmTMB(n ~ Age + (1|Study), model_df, family = poisson(), offset = log(total))
+  results[[paste0("Stage_", stage, "_glmm")]] <- summary(model)
+  emm_res <- coefficients(summary(model))$cond |> as.data.frame()
+  emm_res$Stage <- stage
+  emm_res$Parameter <- rownames(emm_res)
+  emm_df <- rbind(emm_df, emm_res)
+}
+emm_df <- emm_df[emm_df$Parameter == "Age", ]
+emm_df$p.value.adjusted <- p.adjust(emm_df$`Pr(>|z|)`, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+file_name <- "next_state"
+infraslow_df_sum <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+emm_df <- data.frame()
+results <- list()
+for (stage in unique(infraslow_df_sum$State)) {
+  model_df <- subset(infraslow_df_sum, State == stage)
+  model <- glmmTMB(n ~ Age + (1|Study), model_df, family = poisson(), offset = log(total))
+  results[[paste0("Stage_", stage, "_glmm")]] <- summary(model)
+  emm_res <- coefficients(summary(model))$cond |> as.data.frame()
+  emm_res$Stage <- stage
+  emm_res$Parameter <- rownames(emm_res)
+  emm_df <- rbind(emm_df, emm_res)
+}
+emm_df <- emm_df[emm_df$Parameter == "Age", ]
+emm_df$p.value.adjusted <- p.adjust(emm_df$`Pr(>|z|)`, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+
 file_name <- "mean_phase_proportion_within_epoch"
 sigma_duration_ratio <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
 
