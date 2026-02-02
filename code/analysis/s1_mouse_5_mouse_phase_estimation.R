@@ -18,7 +18,7 @@ NR_sigma_smooth <- do.call(rbind,
                            lapply(split(NR_sigma, paste0(NR_sigma$data.ID, "_", NR_sigma$episode)),
                                   function(x) {
                                     signal <- as.numeric(matrix(t(x[, 1:10]), ncol = 1))
-                                    signal <- my_loess(signal, span_sec = 30)
+                                    signal <- my_loess(signal, span_sec = 34)
                                     phase <- hilbert_phase_custom(signal)
                                     phase_num <- match(phase, c("Rise", "Peak", "Fall", "Trough"))
                                     x$Phase <- sapply(1:nrow(x), function(i) paste(phase_num[((i-1)*10+1):(i*10)], collapse = ""))
@@ -42,7 +42,7 @@ for (Duration in c(10, 20, 30, 40)) {
   eeg_data <- as.data.frame(matrix(t(eeg_data), ncol = 16, byrow = T))
   eeg_data$Phase <- strsplit(paste(NR_sigma_example$Phase, collapse = ""), "")[[1]]
   eeg_data$Sigma <- as.numeric(matrix(t(NR_sigma_example[, 1:10]), ncol = 1))
-  eeg_data$Smooth <- my_loess(eeg_data$Sigma, span_sec = 30)
+  eeg_data$Smooth <- my_loess(eeg_data$Sigma, span_sec = 34)
   eeg_data$Time <- 1 : (10 * Duration)
   eeg_data$data.ID <- unique(NR_sigma_example$data.ID)
   eeg_data$episode <- unique(NR_sigma_example$episode)
@@ -59,7 +59,7 @@ write.csv(example_df, paste0("data/figure/", script_prefix, "_example_EEGs.csv")
 BO_NR <- readRDS(paste0("data/processed/s1_3_NR_sigma_simulated_bayesian_optimization.rds"))
 duration_df <- read.csv(paste0("data/figure/s1_3_NREM_duration_distribution.csv"))
 
-param <- BO_NR[["seed_46"]][["Best_Par"]]
+param <- BO_NR[["seed_29"]][["Best_Par"]]
 simu_list <- list()
 comb <- data.frame(
   Tim = duration_df$Duration[duration_df$Type == "Simulated"],
@@ -82,7 +82,7 @@ for (i in 1 : nrow(comb)) {
   res_df$Group <- i
   res_df$Event_true <- hilbert_phase_custom(res_df$y_true)
   res_df$Group <- i
-  res_df$Smooth <- my_loess(res_df$y_obs, span_sec = 30)
+  res_df$Smooth <- my_loess(res_df$y_obs, span_sec = 34)
   res_df$Event_pred <- hilbert_phase_custom(res_df$Smooth)
   simu_list[[i]] <- res_df
 }

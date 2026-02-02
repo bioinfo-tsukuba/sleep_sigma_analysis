@@ -14,9 +14,9 @@ N2_sigma <- read.csv(paste0("data/figure/", script_prefix, "_N2_mean_phase_propo
 N2_pred <- read.csv(paste0("data/figure/", script_prefix, "_N2_predicted_mean_phase_duration_with_age.csv"))
 models <- readRDS(paste0("data/stat/", script_prefix, "_N2_mean_phase_proportion_with_metadata_duration_glmm_id.rds"))
 model_sum <- do.call(rbind, lapply(models, function(x) {y <- as.data.frame(coefficients(summary(x))$cond); y$Parameter <- rownames(y); y}))
+model_sum$Phase <- rep(names(models), each = unique(table(model_sum$Parameter)))
 model_sum$p.value.adjusted <- model_sum$`Pr(>|z|)` * unique(table(model_sum$Parameter))
 model_sum$sig.lvl <- ifelse(model_sum$p.value.adjusted < 0.05, ifelse(model_sum$p.value.adjusted < 0.01, ifelse(model_sum$p.value.adjusted < 0.001, "***", "**"), "*"), "")
-model_sum$Phase <- rep(names(models), each = unique(table(model_sum$Parameter)))
 model_sum$ci.low <- model_sum$Estimate - 1.96 * model_sum$`Std. Error`
 model_sum$ci.high <- model_sum$Estimate + 1.96 * model_sum$`Std. Error`
 

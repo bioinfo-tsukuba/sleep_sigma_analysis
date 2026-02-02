@@ -172,7 +172,7 @@ model_list <- list()
 
 for (ph in unique(sigma_duration_ratio$Phase)) {
   df <- sigma_duration_ratio %>% filter(Phase == ph)
-  model <- glmmTMB(Duration ~ Time_bin * Age + (1 | data.ID + Study), data = df, family = gaussian())
+  model <- glmmTMB(Duration ~ Time_bin * Age + (1 | data.ID + Study), data = df)
   model_list[[ph]] <- model
   pr <- ggpredict(
     model,

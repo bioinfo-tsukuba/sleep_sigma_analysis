@@ -740,6 +740,23 @@ get_metrics <- function(smooth_simu_df) {
 }
 
 
+pareto_front_min <- function(df, x = KL, y = km) {
+  x <- rlang::enquo(x); y <- rlang::enquo(y)
+  
+  df2 <- df %>%
+    mutate(.x = !!x, .y = !!y) %>%
+    arrange(.x, .y) %>%
+    mutate(
+      # x昇順に見たとき、これまでの最小yより小さければ非支配
+      .best_y_so_far = cummin(.y),
+      pareto = (.y == .best_y_so_far)
+    ) %>%
+    dplyr::select(-.best_y_so_far)
+  
+  df2
+}
+
+
 count_transitions <- function(phase, all_phases) {
   x <- strsplit(phase, "")[[1]]
   x <- factor(x, levels = all_phases)
@@ -1307,6 +1324,87 @@ simulate_time_age_power_fluctuation <- function(prob_rise = 0.75, prob_peak = 0.
 }
 
 
+
+
+simulate_time_age_power_fluctuation_two_phases <- function(prob_rise = 0.75, prob_peak = 0.5, prob_fall = 0.75, prob_trough = 0.9, 
+                                                           slope = 0.5, offset = 0.2, comb_row,
+                                                           phase_1 = "Peak", intercept_1 = 0.2, time_e_1 = 0.001, age_e_1 = 0.001, mix_e_1 = 0.001,
+                                                           phase_2 = "Trough", intercept_2 = 0.2, time_e_2 = 0.001, age_e_2 = 0.001, mix_e_2 = 0.001) {
+  
+  Tim <- comb_row$Tim
+  age <- comb_row$Age
+  seed <- comb_row$seed
+  
+  prob_mat <- matrix(c(prob_rise, 1 - prob_rise,0,0,
+                       0,prob_peak, 1 - prob_peak,0,
+                       0,0,prob_fall, 1 - prob_fall,
+                       1 - prob_trough, 0,0, prob_trough), 
+                     byrow = T, ncol = 4)
+  rownames(prob_mat) <- c("Rise", "Peak", "Fall", "Trough")
+  effe_mat <- matrix(c(1,-1,0,0,
+                       0,1,-1,0,
+                       0,0,1,-1,
+                       -1, 0,0,1), 
+                     byrow = T, ncol = 4)
+  rownames(effe_mat) <- c("Rise", "Peak", "Fall", "Trough")
+  effe_mat_1 <- effe_mat
+  effe_mat_1[rownames(effe_mat_1) != phase_1, ] <- 0
+  prob_mat_list <- lapply(1:Tim, function(tim){
+    p <- prob_mat + effe_mat_1 * (intercept_1 + time_e_1 * (tim / Tim * 2 - 1) + age_e_1 * age + mix_e_1 * (tim / Tim * 2 - 1) * age)
+    p[p < 0] <- 0.0001
+    p[p > 1] <- 0.9999
+    p
+  })
+  effe_mat_2 <- effe_mat
+  effe_mat_2[rownames(effe_mat_2) != phase_2, ] <- 0
+  prob_mat_list <- lapply(1:Tim, function(tim){
+    p <- prob_mat_list[[tim]] + effe_mat_2 * (intercept_2 + time_e_2 * (tim / Tim * 2 - 1) + age_e_2 * age + mix_e_2 * (tim / Tim * 2 - 1) * age)
+    p[p < 0] <- 0.0001
+    p[p > 1] <- 0.9999
+    p
+  })
+  
+  states <- c("Trough")
+  
+  set.seed(seed)
+  for (i in 1 : (Tim - 1)) {
+    states <- c(states, c("Rise", "Peak", "Fall", "Trough")[sample(4,1,prob = prob_mat_list[[i]][states[i],])])
+  }
+  events <- data.frame(time = 1:Tim, label = states)
+  if (length(unique(states)) == 1) {
+    res_df <- data.frame(Time = 1 : Tim, y_true = c(1, -1)[match(states, c("Peak", "Trough"))])
+  } else {
+    res <- reconstruct_from_events(events)
+    res_df <- data.frame(Time = res$t_out, y_true = res$x_out)
+  }
+  
+  mu <- 1 + (res_df$y_true + 1) / 2   # [-1,1] -> [1,2]
+  sdlog <- offset + slope * (res_df$y_true + 1) / 2
+  obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
+  
+  smooth <- suppressWarnings({
+    my_loess(scale(obs)[,1], span_sec = 10)
+  })
+  phase <- hilbert_phase_custom(smooth)
+  phase_num <- as.numeric(factor(phase, c("Rise", "Peak", "Fall", "Trough")))
+  r <- rle(phase_num)
+  l <- r$lengths
+  time <- (cumsum(l) + cumsum(c(0, l[-length(l)]))) / 2 / sum(l)
+  
+  df <- data.frame(Duration = l, Phase = r$values, Time = time)
+  df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
+  
+  df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = 0))
+  
+  df$seed <- comb_row$seed
+  df$L <- comb_row$Tim
+  df$Age <- comb_row$Age
+  df$data.ID <- comb_row$data.ID
+  df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(df$Phase, 1:4)]
+  
+  df
+}
 
 
 
