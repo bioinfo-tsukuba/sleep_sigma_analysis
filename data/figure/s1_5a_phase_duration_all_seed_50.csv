@@ -1,0 +1,13 @@
+"","Type","Phase","ymin","ymax","Duration"
+"1","Observed","Fall",1,23,8.57356515236493
+"2","Observed","Peak",1,23,9.40537587412587
+"3","Observed","Rise",1,27,10.6851288293772
+"4","Observed","Trough",1,36,11.9053064141504
+"5","Simulated","Fall",1,28,9.88825044580939
+"6","Simulated","Peak",1,25,9.76186213070725
+"7","Simulated","Rise",1,29,11.0131863380891
+"8","Simulated","Trough",1,41,13.1691973969631
+"9","Simulated_true","Fall",1,23,8.13233435638202
+"10","Simulated_true","Peak",1,34,10.4648445649906
+"11","Simulated_true","Rise",1,24,9.25437713825719
+"12","Simulated_true","Trough",1,44,12.8695811903012

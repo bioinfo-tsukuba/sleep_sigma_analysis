@@ -1,0 +1,30 @@
+ Time_bin contrast             estimate     SE  df z.ratio p.value Phase  p.value.adjusted sig.lvl
+ 1        Observed - Simulated -0.01284 0.0800 Inf  -0.160  0.8725 Rise           1.00e+00        
+ 2        Observed - Simulated -0.00796 0.0774 Inf  -0.103  0.9180 Rise           1.00e+00        
+ 3        Observed - Simulated -0.05074 0.0472 Inf  -1.076  0.2821 Rise           1.00e+00        
+ 4        Observed - Simulated -0.11158 0.0369 Inf  -3.024  0.0025 Rise           6.99e-02        
+ 5        Observed - Simulated  0.16233 0.0327 Inf   4.966 <0.0001 Rise           1.91e-05 ***    
+ 6        Observed - Simulated  0.11395 0.0816 Inf   1.397  0.1623 Rise           1.00e+00        
+ 7        Observed - Simulated -0.21788 0.0410 Inf  -5.319 <0.0001 Rise           2.90e-06 ***    
+ 1        Observed - Simulated -0.13493 0.0525 Inf  -2.569  0.0102 Peak           2.86e-01        
+ 2        Observed - Simulated  0.06350 0.0748 Inf   0.848  0.3962 Peak           1.00e+00        
+ 3        Observed - Simulated  0.05226 0.0414 Inf   1.261  0.2071 Peak           1.00e+00        
+ 4        Observed - Simulated -0.00872 0.0486 Inf  -0.179  0.8577 Peak           1.00e+00        
+ 5        Observed - Simulated -0.04354 0.0487 Inf  -0.894  0.3716 Peak           1.00e+00        
+ 6        Observed - Simulated  0.15250 0.0715 Inf   2.132  0.0330 Peak           9.24e-01        
+ 7        Observed - Simulated  0.38067 0.0506 Inf   7.523 <0.0001 Peak           0.00e+00 ***    
+ 1        Observed - Simulated -0.08133 0.0447 Inf  -1.818  0.0691 Fall           1.00e+00        
+ 2        Observed - Simulated -0.06577 0.0508 Inf  -1.295  0.1954 Fall           1.00e+00        
+ 3        Observed - Simulated  0.09416 0.0628 Inf   1.500  0.1336 Fall           1.00e+00        
+ 4        Observed - Simulated -0.02343 0.0697 Inf  -0.336  0.7368 Fall           1.00e+00        
+ 5        Observed - Simulated -0.07073 0.0493 Inf  -1.434  0.1514 Fall           1.00e+00        
+ 6        Observed - Simulated -0.21330 0.0485 Inf  -4.394 <0.0001 Fall           3.12e-04 ***    
+ 7        Observed - Simulated  0.53609 0.0503 Inf  10.661 <0.0001 Fall           0.00e+00 ***    
+ 1        Observed - Simulated  0.20182 0.0694 Inf   2.908  0.0036 Trough         1.02e-01        
+ 2        Observed - Simulated -0.13888 0.0469 Inf  -2.959  0.0031 Trough         8.63e-02        
+ 3        Observed - Simulated -0.09267 0.0480 Inf  -1.929  0.0538 Trough         1.00e+00        
+ 4        Observed - Simulated  0.11384 0.0376 Inf   3.024  0.0025 Trough         7.00e-02        
+ 5        Observed - Simulated -0.02117 0.0437 Inf  -0.485  0.6280 Trough         1.00e+00        
+ 6        Observed - Simulated -0.15940 0.0587 Inf  -2.713  0.0067 Trough         1.86e-01        
+ 7        Observed - Simulated -0.31955 0.0484 Inf  -6.606 <0.0001 Trough         0.00e+00 ***    
+

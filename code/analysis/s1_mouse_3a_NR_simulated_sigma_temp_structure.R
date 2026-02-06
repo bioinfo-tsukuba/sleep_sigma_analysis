@@ -189,3 +189,15 @@ ggplot(subset(out_df_sum, seed %in% c("seed_1-50", out_sum_pf$seed[out_sum_pf$pa
   geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL))
 
 
+
+
+BO_NR_sub <- as.data.frame(do.call(rbind, lapply(BO_NR[c(11,29,37,48,50)], function(x) x[["Best_Par"]])))
+BO_NR_sub$prob_trough <- inv_logit(BO_NR_sub$prob_trough)
+BO_NR_sub$prob_peak <- BO_NR_sub$prob_trough - inv_logit(BO_NR_sub$prob_peak_delta)
+BO_NR_sub$prob_mid <- BO_NR_sub$prob_trough - inv_logit(BO_NR_sub$prob_mid_delta)
+BO_NR_sub$Seed <- c(11,29,37,48,50)
+
+BO_NR_sub <- BO_NR_sub %>% pivot_longer(c(prob_trough, prob_mid, prob_peak, slope), names_to = "Parameter", values_to = "Value")
+
+write.csv(BO_NR_sub, paste0("data/figure/", script_prefix, "_5_pareto_parameters.csv"))
+
