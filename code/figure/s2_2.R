@@ -4,152 +4,259 @@ library(ggplot2)
 library(ggrepel)
 library(patchwork)
 
+# https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+col8 <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+
 setwd("~/Projects/Sigma_state_space/")
 script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
 
-simu_dist <- read.csv(paste0("data/figure/", script_prefix, "_N2_sigma_simulated_at_best_parameter_v2.csv"))
-
-best_sub <- read.csv(paste0("data/figure/", script_prefix, "_N2_N2_v2_sigma_best_parameter.csv"))
-best_sub_mouse <- read.csv(paste0("data/figure/s1_3_NR_W_sigma_best_parameter.csv"))
+simu_dist <- read.csv(paste0("data/figure/", script_prefix, "_N2_sigma_simulated_at_best_parameter_v2_seed_6.csv"))
 
 
 g1 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), 1 + Power, fill = Type)) + 
   geom_boxplot(outlier.size = 0.1, linewidth = 0.25) +
   theme_minimal(base_size = 12) + ylab(paste0("1 + Power (a.u.; log scale)")) +
   scale_x_discrete(label = c(0,rep("",5),30,rep("",5),60,rep("",5),90,rep("",2)), name = "mHz") +
-  scale_y_continuous(trans = "log10") + theme(legend.position = "top") +
-  scale_fill_manual(values = c("orange", "lightblue"), name = "",
-                    labels = c("Observed\n(n = 247; 4,496 bouts)", "Simulated\n(1,200 bouts)"))
+  scale_y_continuous(trans = "log10") + 
+  scale_fill_manual(values = c("orange", "lightblue"), name = "", guide = guide_legend(nrow = 1),
+                    labels = c("Observed\n(n = 247; 4,496 bouts)", "Simulated\n(1,200 bouts)")) +
+  theme(legend.position = c(0.5, 1), legend.justification = c(0.5,0.5))
 
 
-best_sub_prob <- best_sub %>% 
-  group_by(Stage, Seed) %>%
-  dplyr::filter(Value == max(Value)) %>% 
-  group_by(Stage) %>%
-  mutate(Rank = rank(-Value)) %>%
-  ungroup() %>%
-  pivot_longer(c(5,6,10,11), names_to = "Parameter", values_to = "val") %>%
-  dplyr::filter(Rank < 6, Stage == "N2_v2") %>% mutate(Stage = "Human\nN2")
-best_sub_prob_mouse <- best_sub_mouse %>% 
-  group_by(Stage, Seed) %>%
-  dplyr::filter(Value == max(Value)) %>% 
-  group_by(Stage) %>%
-  mutate(Rank = rank(-Value)) %>%
-  ungroup() %>%
-  pivot_longer(c(5,6,10,11), names_to = "Parameter", values_to = "val") %>%
-  dplyr::filter(Rank < 6, Stage == "NREM") %>% mutate(Stage = "Mouse\nNREM")
-best_sub_prob <- rbind(best_sub_prob, best_sub_prob_mouse)
 
-best_sub_prob$Parameter <- factor(best_sub_prob$Parameter, levels = c("prob_peak", "prob_mid", "prob_trough", "slope"))
-best_sub_prob <- rbind(subset(best_sub_prob, Rank != 1), subset(best_sub_prob, Rank == 1))
+pareto <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto.csv"))
+pareto_sum <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto_summary.csv"))
+pareto_param <- read.csv(paste0("data/figure/", script_prefix, "_5_pareto_parameters.csv"))
+pareto_param$Parameter <- factor(pareto_param$Parameter, levels = c("prob_peak", "prob_mid", "prob_trough", "slope"))
+
+g9 <- ggplot(mapping = aes(KL, km)) +
+  geom_point(data = dplyr::filter(pareto, !pareto), alpha = 0.35) +
+  geom_point(aes(color = seed), dplyr::filter(pareto, pareto), size = 2.5) +
+  geom_step(
+    data = dplyr::filter(pareto, pareto) %>% arrange(KL, km),
+    aes(KL, km),
+    inherit.aes = FALSE
+  ) + theme_minimal(base_size = 12) + theme(legend.position = "") +
+  scale_color_manual(
+    values = col8[c(1,2,4,5,8)],
+    name = "Seed",
+    breaks = c("seed_6", "seed_8", "seed_33", "seed_42", "seed_44"),
+    labels = c(6, 8, 33, 42, 44)
+  ) +
+  labs(
+    x = "Mean wsKL",
+    y = expression(paste("Mean of |log"[2], "(", frac(N[obs], N[sim]), ")| avg."))
+  )
+
+g10 <- ggplot(mapping = aes(KL, km, color = seed)) + 
+  geom_text_repel(aes(label = "Bootstrap null by\nobserved data\n(50 generations)"), 
+                  subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", size = 3, nudge_x = 0.003, nudge_y = 0.03) +
+  geom_point(data = subset(pareto_sum, seed %in% pareto$seed[pareto$pareto])) +
+  geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), width = 0) +
+  geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), height = 0) + 
+  scale_color_manual(
+    values = col8[c(1,2,4,5,8)],
+    name = "Seed",
+    breaks = c("seed_6", "seed_8", "seed_33", "seed_42", "seed_44"),
+    labels = c(6, 8, 33, 42, 44)
+  ) +
+  geom_point(data = subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10") +
+  geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", width = 0) +
+  geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", height = 0) +
+  theme_minimal(base_size = 12) +
+  labs(y = expression("Mean" %+-% "s.d."), x = expression("Mean" %+-% "s.d."))
+
 param_labeller <- as_labeller(c(
   prob_peak   = "italic(p)[plain(peak)]",
   prob_mid    = "italic(p)[plain(mid)]",
   prob_trough = "italic(p)[plain(trough)]",
   slope      = "italic(s)"
 ), default = label_parsed)
-g2 <- ggplot(best_sub_prob, aes(Stage, val, color = Rank != 1)) +
-  facet_wrap(~Parameter, scales = "free", nrow = 1, labeller = param_labeller) +
-  scale_color_manual(values = c("red", "gray30"), name = "",
-                     labels = c("wsKL Rank 1 (minimum)", "wsKL Rank 2–5")) +
+g11 <- ggplot(pareto_param, aes(1, Value, color = factor(Seed))) + geom_point() +
+  facet_wrap(~Parameter, scales = "free", nrow = 1, labeller = param_labeller) + theme_minimal(base_size = 12) +
+  scale_color_manual(
+    values = col8[c(1,2,4,5,8)],
+    name = "Seed",
+    breaks = c("6", "8", "33", "42", "44"),
+    labels = c(6, 8, 33, 42, 44)
+  ) +
+  theme(panel.grid.minor.x = element_blank(), panel.grid.major.x = element_blank(),
+        axis.text.x = element_blank(), axis.title.x = element_blank()) +
+  scale_y_continuous(expand = expansion(mult = c(0.15,0.2)))
+
+
+out_df <- read.csv("data/figure/s2_2a_loess_vs_baseline_pareto_seed.csv")
+out_df$linetype <- ifelse(grepl("rule", out_df$Type), "solid", "none")
+out_df$Method <- gsub(" \\+ rule", "", out_df$Type)
+g2 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6), 
+       aes(Type, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) +
+  geom_bar(stat = "identity") + facet_grid(~Metric) +
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
+                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
   theme_minimal(base_size = 12) +
-  geom_text_repel(aes(label = round(val, 3)), subset(best_sub_prob, Rank == 1), 
-                  color = "black", size = 3, 
-                  nudge_x = ifelse(subset(best_sub_prob, Rank == 1)$Stage == "Human\nN2", 0.75, -0.75),
-                  nudge_y = ifelse(subset(best_sub_prob, Rank == 1)$Parameter == "prob_trough", -0.01, -0.05),
-                  segment.curvature = -0.1,
-                  segment.ncp = 1,
-                  segment.angle = 20) +
-  geom_point() + ylab("Value") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1), panel.grid.minor = element_blank(),
-        axis.title.x = element_blank(), legend.position = "top",
-        legend.margin = margin(b = -5), legend.box.margin = margin(b = -5))
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
+  ylab(expression("Mean" %+-% "s.d."))
 
 
-out_df <- read.csv(paste0("data/figure/", script_prefix, "_loess_vs_butter.csv"))
-smooth_simu_df <- read.csv(paste0("data/figure/", script_prefix, "_smooth_fit_loess_vs_butter.csv"))
-out_df$Type[out_df$Type == "Butter"] <- "Butterworth"
-df <- data.frame(y = c(smooth_simu_df$y_obs[seq(1,400,2)], smooth_simu_df$y_true_scaled[seq(1,400,2)],
-                       smooth_simu_df$Smooth[seq(1,400,2)], smooth_simu_df$Smooth[seq(2,400,2)]),
-                 Type = rep(c("y_sim", "y_true", "Loess", "Butter"), each = 200),
-                 Time = rep(1:200, 4))
-df$Type <- factor(df$Type, levels = c("y_sim", "y_true", "Loess", "Butter"))
-g3 <- ggplot(df, aes(Time / 60, y, color = Type, linewidth = Type)) + 
-  geom_line() + theme_minimal(base_size = 12) + labs(x = "Time (min)", y = "Value", color = "") +
-  scale_color_manual(values = c("gray80", "gray30", "pink", "skyblue"),
-                     labels = c(
-                       expression(italic(y)[sim]),
-                       expression(italic(y)[true]),
-                       "Loess",
-                       "Butterworth")) +
-  coord_cartesian(ylim = c(-1, 4.5)) +
-  scale_linewidth_manual(values = c(0.25, 0.5, 1, 1)) + guides(linewidth = "none") +
-  theme(panel.grid.minor.y = element_blank(), legend.text = element_text(hjust = 0))
 
-g4 <- ggplot(subset(out_df, Metric != "Delta phi"), aes(Type, Value)) + geom_bar(stat = "summary") + geom_errorbar(stat = "summary", width = 0.1) + 
-  facet_grid(~ factor(Metric, levels = c("F1", "Accuracy", "Precision", "Recall"))) + 
-  theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
-  xlab("Smoothing method") + theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  ylab(expression("Mean" %+-% "sem"))
+df <- subset(out_df, Metric == "Delta phi" & seed == 6)
+df$Metric_lab <- "Delta*phi"
 
-g5 <- ggplot(subset(out_df, Metric == "Delta phi"), aes(Type, Value)) + geom_bar(stat = "summary") + geom_errorbar(stat = "summary", width = 0.1) + 
-  facet_grid(~ factor(Metric, levels = "Delta phi")) + 
-  theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
-  xlab("") + theme(axis.text.x = element_text(angle = 45, hjust = 1)) + ylab(expression("Mean" %+-% "sem"))
+g3 <- ggplot(df,
+             aes(1, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) + 
+  geom_bar(stat = "identity", position = position_dodge()) + 
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  facet_grid(~ Metric_lab, labeller = label_parsed) + 
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(breaks = seq(0, 1, 0.1),
+                     expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
+        panel.grid.minor = element_blank()) +
+  ylab(expression("Mean" %+-% "s.d.")) +
+  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+                    labels = c("No smoothing", "Loess"))
 
 
-p <- (((wrap_elements(full = g1) | wrap_elements(full = g2)) + plot_layout(widths = c(1,1.75))) /
-        ((g3 | g4 | g5) + plot_layout(widths = c(5,4,1)))) +
-  plot_layout(heights = c(1.5,1)) +
+p2 <- g9 | g10
+
+p <- ((g1 | wrap_elements(full = p2)) + plot_layout(widths = c(1,1.75))) / 
+  ((g11 | g3 | g2) + plot_layout(widths = c(4,0.5,4)))
+
+p <- p + plot_annotation(tag_levels = "a") + plot_layout(heights = c(1,0.75)) &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+ggsave(paste0("figure/", script_prefix, "_1_BO_and_loess_vs_baseline_summary.png"),
+       plot = p, width = 11, height = 5)
+
+
+
+
+
+
+
+unique(out_df$seed)
+
+SEED <- 8
+g4 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6), 
+             aes(Type, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) +
+  geom_bar(stat = "identity") + facet_grid(~Metric) +
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
+                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "") +
+  ylab(expression("Mean" %+-% "s.d.")) + ggtitle(paste0("Seed: ", SEED))
+df <- subset(out_df, Metric == "Delta phi" & seed == SEED)
+df$Metric_lab <- "Delta*phi"
+g5 <- ggplot(df,
+             aes(1, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) + 
+  geom_bar(stat = "identity", position = position_dodge()) + 
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  facet_grid(~ Metric_lab, labeller = label_parsed) + 
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(breaks = seq(0, 1, 0.1),
+                     expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
+        panel.grid.minor = element_blank()) +
+  ylab(expression("Mean" %+-% "s.d.")) +
+  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+                    labels = c("No smoothing", "Loess"))
+p2 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
+
+
+
+SEED <- 33
+g4 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6), 
+             aes(Type, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) +
+  geom_bar(stat = "identity") + facet_grid(~Metric) +
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
+                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
+  ylab(expression("Mean" %+-% "s.d.")) + ggtitle(paste0("Seed: ", SEED))
+df <- subset(out_df, Metric == "Delta phi" & seed == SEED)
+df$Metric_lab <- "Delta*phi"
+g5 <- ggplot(df,
+             aes(1, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) + 
+  geom_bar(stat = "identity", position = position_dodge()) + 
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  facet_grid(~ Metric_lab, labeller = label_parsed) + 
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(breaks = seq(0, 1, 0.1),
+                     expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
+        panel.grid.minor = element_blank()) +
+  ylab(expression("Mean" %+-% "s.d.")) +
+  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+                    labels = c("No smoothing", "Loess"))
+p3 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
+
+
+SEED <- 42
+g4 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6), 
+             aes(Type, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) +
+  geom_bar(stat = "identity") + facet_grid(~Metric) +
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
+                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "") +
+  ylab(expression("Mean" %+-% "s.d.")) + ggtitle(paste0("Seed: ", SEED))
+df <- subset(out_df, Metric == "Delta phi" & seed == SEED)
+df$Metric_lab <- "Delta*phi"
+g5 <- ggplot(df,
+             aes(1, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) + 
+  geom_bar(stat = "identity", position = position_dodge()) + 
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  facet_grid(~ Metric_lab, labeller = label_parsed) + 
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(breaks = seq(0, 1, 0.1),
+                     expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
+        panel.grid.minor = element_blank()) +
+  ylab(expression("Mean" %+-% "s.d.")) +
+  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+                    labels = c("No smoothing", "Loess"))
+p4 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
+
+
+SEED <- 44
+g4 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6), 
+             aes(Type, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) +
+  geom_bar(stat = "identity") + facet_grid(~Metric) +
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
+                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
+  ylab(expression("Mean" %+-% "s.d.")) + ggtitle(paste0("Seed: ", SEED))
+df <- subset(out_df, Metric == "Delta phi" & seed == SEED)
+df$Metric_lab <- "Delta*phi"
+g5 <- ggplot(df,
+             aes(1, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) + 
+  geom_bar(stat = "identity", position = position_dodge()) + 
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  facet_grid(~ Metric_lab, labeller = label_parsed) + 
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(breaks = seq(0, 1, 0.1),
+                     expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
+        panel.grid.minor = element_blank()) +
+  ylab(expression("Mean" %+-% "s.d.")) +
+  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+                    labels = c("No smoothing", "Loess"))
+p5 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
+
+p6 <- (((p2 | p3) + plot_layout(widths = c(1,1.35))) / 
+         ((p4 | p5) + plot_layout(widths = c(1,1.35)))) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
+ggsave(paste0("figure/", script_prefix, "_2_loess_vs_butter_other_seed.png"),
+       plot = p6, width = 11, height = 4)
 
-ggsave(paste0("figure/", script_prefix, "_1_BO_process.png"), plot = p,
-       width = 11, height = 6)
-
-
-
-
-
-
-duration_df <- rbind(read.csv(paste0("data/figure/", script_prefix, "_NREM_duration_distribution.csv")),
-                     read.csv(paste0("data/figure/", script_prefix, "_Wake_duration_distribution.csv")))
-weight_df <- rbind(read.csv(paste0("data/figure/", script_prefix, "_NREM_KL_weight.csv")),
-                   read.csv(paste0("data/figure/", script_prefix, "_Wake_KL_weight.csv")))
-weight_df$Stage <- rep(c("NREM", "Wake"), each = 20)
-simu_dist <- read.csv(paste0("data/figure/", script_prefix, "_W_sigma_simulated_at_best_parameter.csv"))
-
-g13 <- ggplot(duration_df, aes(Duration / 60)) +
-  geom_histogram(aes(fill = Type), position = position_dodge()) +
-  geom_density(aes(y = after_stat(density) * rep(c(750, 3000), each = 1024), color = Type), linewidth = 1) +
-  facet_wrap( ~ Stage, scales = "free") +
-  scale_fill_manual(values = c("orange", "lightblue"), name = "") +
-  scale_color_manual(values = c("orange", "lightblue"), name = "") +
-  theme_minimal(base_size = 12) + labs(x = "Duration (min)", y = "Count") +
-  theme(legend.position = c(1,1), legend.justification = c(1,0.7))
-
-scales::hue_pal()(3) # "#F8766D" "#00BA38" "#619CFF"
-
-g14 <- ggplot(weight_df, aes(mHz, Weight, color = Stage)) + geom_line(linewidth = 1.5) +
-  scale_color_manual(values = c("#F8766D", "#619CFF")) +
-  theme_minimal(base_size = 12) +
-  theme(legend.position = c(1,1), legend.justification = c(1,1)) +
-  ggtitle("")
-
-g16 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), Power, fill = Type)) + 
-  geom_boxplot(outlier.size = 0.1, linewidth = 0.25) +
-  theme_minimal(base_size = 12) + ylab(paste0("\nPower (a.u.)")) +
-  scale_x_discrete(label = c(0,rep("",5),30,rep("",5),60,rep("",5),90,rep("",2)), name = "mHz") +
-  coord_cartesian(ylim = c(0, 40)) +
-  theme(legend.position = c(1,1), legend.justification = c(1,0.7)) +
-  scale_fill_manual(values = c("orange", "lightblue"), name = "",
-                    labels = c("Observed\n(n=9; 252 bouts)", "Simulated\n(250 bouts)")) +
-  theme(plot.title = element_text(size = 10, hjust = 0.5)) +
-  ggtitle("")
-
-(wrap_elements(full = g13) | wrap_elements(full = g14) | wrap_elements(full = g16)) + 
-  plot_layout(widths = c(1.5,0.75,1)) +
-  plot_annotation(tag_levels = "a") &
-  theme(plot.tag = element_text(face = 'bold', size = 20))
-
-ggsave(paste0("figure/", script_prefix, "_2_BO_process_Wake.png"), width = 11, height = 2.3)

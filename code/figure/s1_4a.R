@@ -33,7 +33,7 @@ g2 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 29),
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
   facet_grid(~ factor(Metric, levels = c("F1", "Accuracy", "Precision", "Recall"))) + 
   theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
-  theme(legend.position = "", axis.text.x = element_blank(), axis.title = element_blank()) +
+  theme(legend.position = "", axis.text.x = element_blank(), axis.title.x = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"))
 
@@ -49,16 +49,15 @@ g3 <- ggplot(df,
   scale_y_continuous(breaks = seq(0, 1, 0.1),
                      expand = expansion(mult = c(0, 0.05))) +
   theme(axis.text.x = element_blank(), axis.title = element_blank()) +
-  ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
                     labels = c("No smoothing", "Butterworth", "Loess"))
 
 
-p1 <- (g1 | g2 | g3) + plot_layout(widths = c(5,4,1)) +
+p1 <- (g1 | g2 | g3) + plot_layout(widths = c(4.5,4,1)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 ggsave(paste0("figure/", script_prefix, "_1_loess_vs_butter.png"),
-       plot = p1, width = 11, height = 3)
+       plot = p1, width = 11, height = 2.5)
 
 
 unique(out_df$seed)
@@ -70,7 +69,7 @@ g4 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == SEED),
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
   facet_grid(~ factor(Metric, levels = c("F1", "Accuracy", "Precision", "Recall"))) + 
   theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
-  theme(legend.position = "", axis.text.x = element_blank(), axis.title = element_blank()) +
+  theme(legend.position = "", axis.text.x = element_blank(), axis.title.x = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink")) + ggtitle(paste0("Seed: ", SEED))
 df <- subset(out_df, Metric == "Delta phi" & seed == SEED)
@@ -83,7 +82,7 @@ g5 <- ggplot(df,
   theme_minimal(base_size = 12) +
   scale_y_continuous(breaks = seq(0, 1, 0.1),
                      expand = expansion(mult = c(0, 0.05))) +
-  theme(axis.text.x = element_blank(), axis.title = element_blank(), legend.position = "") +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "") +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
                     labels = c("No smoothing", "Butterworth", "Loess"))
@@ -98,7 +97,7 @@ g6 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == SEED),
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
   facet_grid(~ factor(Metric, levels = c("F1", "Accuracy", "Precision", "Recall"))) + 
   theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
-  theme(legend.position = "", axis.text.x = element_blank(), axis.title = element_blank()) +
+  theme(legend.position = "", axis.text.x = element_blank(), axis.title.x = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink")) + ggtitle(paste0("Seed: ", SEED))
 df <- subset(out_df, Metric == "Delta phi" & seed == SEED)
@@ -111,7 +110,7 @@ g7 <- ggplot(df,
   theme_minimal(base_size = 12) +
   scale_y_continuous(breaks = seq(0, 1, 0.1),
                      expand = expansion(mult = c(0, 0.05))) +
-  theme(axis.text.x = element_blank(), axis.title = element_blank()) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
                     labels = c("No smoothing", "Butterworth", "Loess"))
@@ -126,7 +125,7 @@ g8 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == SEED),
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
   facet_grid(~ factor(Metric, levels = c("F1", "Accuracy", "Precision", "Recall"))) + 
   theme_minimal(base_size = 12) + scale_y_continuous(breaks = seq(0, 1, 0.1), expand = expansion(mult = c(0, 0.05))) +
-  theme(legend.position = "", axis.text.x = element_blank(), axis.title = element_blank()) +
+  theme(legend.position = "", axis.text.x = element_blank(), axis.title.x = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink")) + ggtitle(paste0("Seed: ", SEED))
 df <- subset(out_df, Metric == "Delta phi" & seed == SEED)
@@ -139,7 +138,7 @@ g9 <- ggplot(df,
   theme_minimal(base_size = 12) +
   scale_y_continuous(breaks = seq(0, 1, 0.1),
                      expand = expansion(mult = c(0, 0.05))) +
-  theme(axis.text.x = element_blank(), axis.title = element_blank(), legend.position = "") +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "") +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
                     labels = c("No smoothing", "Butterworth", "Loess"))
@@ -167,7 +166,7 @@ g11 <- ggplot(df,
   theme_minimal(base_size = 12) +
   scale_y_continuous(breaks = seq(0, 1, 0.1),
                      expand = expansion(mult = c(0, 0.05))) +
-  theme(axis.text.x = element_blank(), axis.title = element_blank()) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
                     labels = c("No smoothing", "Butterworth", "Loess"))

@@ -217,6 +217,18 @@ ggplot(subset(out_df_sum, seed %in% c("seed_1-50", out_sum_pf$seed[out_sum_pf$pa
 
 
 
+BO_NR_sub <- as.data.frame(do.call(rbind, lapply(BO_N2_v2[c(6,8,33,42,44)], function(x) x[["Best_Par"]])))
+BO_NR_sub$prob_trough <- inv_logit(BO_NR_sub$prob_trough)
+BO_NR_sub$prob_peak <- BO_NR_sub$prob_trough - inv_logit(BO_NR_sub$prob_peak_delta)
+BO_NR_sub$prob_mid <- BO_NR_sub$prob_trough - inv_logit(BO_NR_sub$prob_mid_delta)
+BO_NR_sub$Seed <- c(6,8,33,42,44)
+
+BO_NR_sub <- BO_NR_sub %>% pivot_longer(c(prob_trough, prob_mid, prob_peak, slope), names_to = "Parameter", values_to = "Value")
+
+write.csv(BO_NR_sub, paste0("data/figure/", script_prefix, "_5_pareto_parameters.csv"))
+
+
+
 param <- BO_N2_v2[["seed_33"]][["Best_Par"]]
 simu_list <- list()
 duration_df <- read.csv(paste0("data/figure/", script_prefix, "_N2_duration_distribution_v2.csv"))

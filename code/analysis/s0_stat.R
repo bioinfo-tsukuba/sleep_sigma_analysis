@@ -324,6 +324,36 @@ saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
 
 
 
+#######################
+script_prefix <- "s1_6a"
+
+for (SEED in c(11,37,48,50)) {
+  file_name <- paste0("mean_duration_within_epoch_seed_", SEED)
+  sigma_duration_ratio <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+  
+  sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
+  
+  emm_df <- data.frame()
+  results <- list()
+  for (ph in unique(sigma_duration_ratio$Phase)) {
+    df <- sigma_duration_ratio %>% filter(Phase == ph)
+    df$Time_bin <- as.factor(df$Time_bin)
+    
+    model <- glmmTMB(Ratio ~ Time_bin * Type + (1 | data.ID), data = df, dispformula = ~ Time_bin)
+    results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+    emm <- emmeans(model, ~ Type | Time_bin)
+    emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+    emm_res$Phase <- ph
+    emm_df <- rbind(emm_df, emm_res)
+  }
+  
+  emm_df$p.value.adjusted <- p.adjust(emm_df$p.value, method = "bonf")
+  emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+  results$EMM_post_hoc <- emm_df
+  sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
+  saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+}
+
 
 #######################
 script_prefix <- "s2_1"
