@@ -5,6 +5,7 @@ library(patchwork)
 library(purrr)
 library(stringr)
 library(tibble)
+library(data.table)
 
 # install.packages("rBayesianOptimization") # ver 1.2.1
 library(rBayesianOptimization)
@@ -88,24 +89,24 @@ for (seed_n in names(BO_N2_v2)) {
       f <- FFT(res_df$y_obs) / nrow(res_df)
       Hz <- seq(0.5, length(f), 1) / diff(range(res_df$Time))
       keep <- Hz < 0.1
-      
+
       fft_list[[i]] <- data.frame(Tim = Tim, seed = seed, Hz = Hz[keep], Power = f[keep])
       res_df$Group <- i
       simu_list[[i]] <- res_df
     }
-    
+
     # KL divergence for frequency_df
     frequency_df <- do.call(rbind, fft_list)
     frequency_df <- frequency_df[, c("Hz", "Power")]
     frequency_df$Hz_bin <- seq(2.5, 100, 5)[cut(frequency_df$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)]
-    
-    kl_pq <- compute_kl_by_bin(reference_frequency, frequency_df, n_bins = 30, pseudocount = 1e-6)
-    kl_qp <- compute_kl_by_bin(frequency_df, reference_frequency, n_bins = 30, pseudocount = 1e-6)
+
+    kl_pq <- compute_kl_by_bin(reference_frequency %>% dplyr::select("Hz", "Power", "Hz_bin"), frequency_df, n_bins = 30, pseudocount = 1e-6)
+    kl_qp <- compute_kl_by_bin(frequency_df, reference_frequency %>% dplyr::select("Hz", "Power", "Hz_bin"), n_bins = 30, pseudocount = 1e-6)
     kl_pq$KL_QP <- kl_qp$KL_PQ
     kl_pq$sKL <- (kl_pq$KL_PQ + kl_pq$KL_QP) / 2
     KL_score <- sum(kl_pq$sKL * Weight)
-    
-    
+
+
     simu_df <- do.call(rbind, simu_list)
     simu_sigma_100 <- do.call(rbind, lapply(split(simu_df, simu_df$Group), function(x) {
       signal <- scale(x$y_obs)[,1]
@@ -115,14 +116,14 @@ for (seed_n in names(BO_N2_v2)) {
       signal_df
     }))
     simu_sigma_100$Type <- "Simulated"
-    
+
     df <- rbind(NR_sigma_100, simu_sigma_100)
-    
+
     set.seed(42)
     k <- kmeans(df[,1:100], centers = 20, iter.max = 100)
-    
+
     df$Cluster <- k$cluster
-    
+
     ratio_theory <- (sum(df$Type == "Observed") + 1e-12) / (sum(df$Type == "Simulated") + 1e-12)
     df_ratio <- df %>%
       count(Cluster, Type) %>%
@@ -132,19 +133,72 @@ for (seed_n in names(BO_N2_v2)) {
         values_fill = 0
       ) %>%
       mutate(ratio = (Observed + 1e-12) / (Simulated + 1e-12))
-    
+
     km_score <- mean(abs(log2(df_ratio$ratio) - log2(ratio_theory)))
-    
-    out_df <- rbind(out_df, data.frame(seed = seed_n, KL = KL_score, km = km_score, Iteration = iter))
+
+    out_df <- rbind(out_df, data.frame(seed = seed_n, KL = KL_score, km = km_score, Iteration = iter, Type = "Obs vs Sim"))
   }
+  
+  # check null
+  reference_frequency <- target_range_oscillation %>% dplyr::select("Hz", "Power", "Hz_bin", "data.ID", "episode")
+  reference_frequency$Hz_bin <- seq(2.5, 100, 5)[cut(reference_frequency$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)]
+  
+  reference_frequency$key <- paste0(reference_frequency$data.ID, "_", reference_frequency$episode)
+  idx_by_key <- split(seq_len(nrow(reference_frequency)), reference_frequency$key)
+  keys <- names(idx_by_key)
+  
+  set.seed(as.numeric(strsplit(seed_n, "_")[[1]][2]))
+  g1_keys <- keys
+  g2_keys <- sample(keys, 1200, replace = TRUE)
+  g1_idx <- unlist(idx_by_key[g1_keys], use.names = FALSE)
+  g2_idx <- unlist(idx_by_key[g2_keys], use.names = FALSE)
+  
+  kl_pq <- compute_kl_by_bin(reference_frequency[g1_idx, 1:3], reference_frequency[g2_idx, 1:3], 
+                             n_bins = 30, pseudocount = 1e-6)
+  kl_qp <- compute_kl_by_bin(reference_frequency[g2_idx, 1:3], reference_frequency[g1_idx, 1:3], 
+                             n_bins = 30, pseudocount = 1e-6)
+  kl_pq$KL_QP <- kl_qp$KL_PQ
+  kl_pq$sKL <- (kl_pq$KL_PQ + kl_pq$KL_QP) / 2
+  KL_score <- sum(kl_pq$sKL * Weight)
+  
+  df <- NR_sigma_100
+  df$key <- paste0(df$data.ID, "_", df$episode)
+  idx_by_key <- split(seq_len(nrow(df)), df$key)
+  g1_idx <- unlist(idx_by_key[g1_keys], use.names = FALSE)
+  g2_idx <- unlist(idx_by_key[g2_keys], use.names = FALSE)
+  df <- rbind(df[g1_idx, ], df[g2_idx, ])
+  df$Type <- rep(c("Observed", "Simulated"), c(length(g1_idx), length(g2_idx)))
+  set.seed(as.numeric(strsplit(seed_n, "_")[[1]][2]))
+  k <- kmeans(df[,1:100], centers = 20, iter.max = 100)
+  
+  df$Cluster <- k$cluster
+  
+  ratio_theory <- (sum(df$Type == "Observed") + 1e-12) / (sum(df$Type == "Simulated") + 1e-12)
+  df_ratio <- df %>%
+    count(Cluster, Type) %>%
+    tidyr::pivot_wider(
+      names_from = Type,
+      values_from = n,
+      values_fill = 0
+    ) %>%
+    mutate(ratio = (Observed + 1e-12) / (Simulated + 1e-12))
+  
+  km_score <- mean(abs(log2(df_ratio$ratio) - log2(ratio_theory)))
+  out_df <- rbind(out_df, data.frame(seed = seed_n, KL = KL_score, km = km_score, Iteration = iter, Type = "Obs vs Obs"))
 }
 
 write.csv(out_df, paste0("data/processed/", script_prefix, "_KL_km.csv"))
+out_df <- read.csv(paste0("data/processed/", script_prefix, "_KL_km.csv"))
 
-out_df_sum <- out_df %>% group_by(seed) %>% summarise(sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
-out_sum_pf <- pareto_front_min(out_df_sum, KL, km)
+out_df_sum_obs <- out_df %>% dplyr::filter(Type == "Obs vs Obs") %>% summarise(Type = "Obs vs Obs", seed = "seed_1-50", sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
+out_df_sum_sim <- out_df %>% dplyr::filter(Type != "Obs vs Obs") %>% group_by(Type, seed) %>%summarise(sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
+out_df_sum <- rbind(out_df_sum_obs, out_df_sum_sim)
+out_sum_pf <- pareto_front_min(out_df_sum_sim, KL, km)
 
+write.csv(out_df_sum, paste0("data/figure/", script_prefix, "_KL_km_pareto_summary.csv"))
 write.csv(out_sum_pf, paste0("data/figure/", script_prefix, "_KL_km_pareto.csv"))
+out_sum_pf <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto.csv"))
+
 
 ggplot(mapping = aes(KL, km)) +
   geom_point(data = dplyr::filter(out_sum_pf, !pareto), alpha = 0.35) +
@@ -155,19 +209,15 @@ ggplot(mapping = aes(KL, km)) +
     inherit.aes = FALSE
   )
 
-ggplot(subset(out_df_sum, seed %in% out_sum_pf$seed[out_sum_pf$pareto]), aes(KL, km, color = seed)) + 
+ggplot(subset(out_df_sum, seed %in% c("seed_1-50", out_sum_pf$seed[out_sum_pf$pareto])), 
+       aes(KL, km, color = seed)) + 
   geom_point() +
   geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km)) +
   geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL))
 
 
 
-
-
-
-
-
-param <- BO_N2_v2[["seed_44"]][["Best_Par"]]
+param <- BO_N2_v2[["seed_33"]][["Best_Par"]]
 simu_list <- list()
 duration_df <- read.csv(paste0("data/figure/", script_prefix, "_N2_duration_distribution_v2.csv"))
 comb <- data.frame(
@@ -203,9 +253,13 @@ target_range_oscillation <- read.csv(paste0("data/processed/", script_prefix, "_
 target_range_oscillation$Hz_bin <- seq(2.5, 100, 5)[cut(target_range_oscillation$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = F)]
 original_df <- target_range_oscillation[, c("Hz_bin", "Power")] %>% mutate(Type = "Actual")
 out_df <- rbind(original_df, simu_df)
-write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_sigma_simulated_at_best_parameter_v2.csv"), row.names = F)
+write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_sigma_simulated_at_best_parameter_v2_seed_33.csv"), row.names = F)
 
 
+comb <- data.frame(
+  Tim = duration_df$Duration[duration_df$Type == "Simulated"],
+  seed = 1:12000
+)
 simu_list <- list()
 for (i in 1 : nrow(comb)) {
   Tim <- comb$Tim[i]
@@ -222,6 +276,8 @@ for (i in 1 : nrow(comb)) {
 }
 simu_df <- do.call(rbind, simu_list)
 simu_df <- simu_df %>% group_by(Group) %>% mutate(Event_true = hilbert_phase_custom(y_true), Phase_true = hilbert_phase_custom(y_true, return.phi = T))
+simu_df$Seed_group <- ceiling(simu_df$Group / 1200)
+
 
 # using loess smoothing
 out_df_loess <- data.frame()
@@ -229,24 +285,210 @@ for (span in seq(5, 30, 1)) {
   print(span)
   smooth_simu_df <- simu_df %>% group_by(Group) %>% 
     mutate(Smooth = my_loess(y_obs, span_sec = span), Event_pred = hilbert_phase_custom(Smooth))
+  smooth_simu_df_fixed <- fill_with_trough(smooth_simu_df)
   smooth_simu_df$Group <- NULL
-  metric <- get_metrics(smooth_simu_df)
-  out_df_loess <- rbind(out_df_loess, data.frame(Span = span, Value = metric, Metric = c("Precision", "Recall", "F1", "Accuracy")))
+  metric <- lapply(split(smooth_simu_df, smooth_simu_df$Seed_group), get_metrics)
+  out_df_loess <- rbind(out_df_loess, data.frame(Span = span, 
+                                                 Value = unlist(metric), 
+                                                 Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                 Seed_group = rep(1:10, 4), Type = "Original"))
+  smooth_simu_df_fixed$Group <- NULL
+  metric <- lapply(split(smooth_simu_df_fixed, smooth_simu_df_fixed$Seed_group), get_metrics)
+  out_df_loess <- rbind(out_df_loess, data.frame(Span = span, 
+                                                 Value = unlist(metric), 
+                                                 Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                 Seed_group = rep(1:10, 4), Type = "Fixed"))
 }
+out_df_loess_summary <- out_df_loess %>% group_by(Type, Span, Metric) %>% summarise(mean = mean(Value), sd = sd(Value))
+
 
 out_df_butter <- data.frame()
 for (l in seq(0.001, 0.01, 0.001)) {
   print(l)
   for (h in seq(0.1, 0.3, 0.01)) {
     smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_butter(y_obs, low = l, high = h), Event_pred = hilbert_phase_custom(Smooth))
+    smooth_simu_df_fixed <- fill_with_trough(smooth_simu_df)
     smooth_simu_df$Group <- NULL
-    metric <- get_metrics(smooth_simu_df)
-    out_df_butter <- rbind(out_df_butter, data.frame(Low = l, High = h, Value = metric, Metric = c("Precision", "Recall", "F1", "Accuracy")))
+    metric <- lapply(split(smooth_simu_df, smooth_simu_df$Seed_group), get_metrics)
+    out_df_butter <- rbind(out_df_butter, data.frame(Low = l, High = h, 
+                                                     Value = unlist(metric), 
+                                                     Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                     Seed_group = rep(1:10, 4), Type = "Original"))
+    smooth_simu_df_fixed$Group <- NULL
+    metric <- lapply(split(smooth_simu_df_fixed, smooth_simu_df_fixed$Seed_group), get_metrics)
+    out_df_butter <- rbind(out_df_butter, data.frame(Low = l, High = h, 
+                                                   Value = unlist(metric), 
+                                                   Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                   Seed_group = rep(1:10, 4), Type = "Fixed"))
   }
 }
+out_df_butter_summary <- out_df_butter %>% group_by(Type, Low, High, Metric) %>% summarise(mean = mean(Value), sd = sd(Value))
 
-saveRDS(list(Loess = out_df_loess, Butter = out_df_butter), paste0("data/processed/", script_prefix, "_simulated_sigma_metrics.rds"))
 
+smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Event_pred = hilbert_phase_custom(y_obs))
+smooth_simu_df_fixed <- fill_with_trough(smooth_simu_df)
+smooth_simu_df$Group <- NULL
+metric <- lapply(split(smooth_simu_df, smooth_simu_df$Seed_group), get_metrics)
+smooth_simu_df_fixed$Group <- NULL
+metric_fixed <- lapply(split(smooth_simu_df_fixed, smooth_simu_df_fixed$Seed_group), get_metrics)
+out_df_baseline <- rbind(data.frame(Value = unlist(metric), 
+                                    Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                    Seed_group = rep(1:10, 4), Type = "Original"),
+                         data.frame(Value = unlist(metric_fixed), 
+                                    Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                    Seed_group = rep(1:10, 4), Type = "Fixed"))
+out_df_baseline_summary <- out_df_baseline %>% group_by(Type, Metric) %>% summarise(mean = mean(Value), sd = sd(Value))
+
+
+saveRDS(list(Loess = out_df_loess, Butter = out_df_butter, Baseline = out_df_baseline), 
+        paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_seed_33.rds"))
+saveRDS(list(Loess = out_df_loess_summary, Butter = out_df_butter_summary, Baseline = out_df_baseline_summary), 
+        paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_summary_seed_33.rds"))
+
+
+
+
+param <- BO_N2_v2[["seed_6"]][["Best_Par"]]
+simu_list <- list()
+duration_df <- read.csv(paste0("data/figure/", script_prefix, "_N2_duration_distribution_v2.csv"))
+comb <- data.frame(
+  Tim = duration_df$Duration[duration_df$Type == "Simulated"],
+  seed = 1:1200
+)
+prob_trough <- inv_logit(param[["prob_trough"]])
+prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
+prob_mid <- prob_trough - inv_logit(param[["prob_mid_delta"]])
+slope <- param[["slope"]]
+for (i in 1 : nrow(comb)) {
+  Tim <- comb$Tim[i]
+  seed <- comb$seed[i]
+  set.seed(seed)
+  res_df <- simulate_power_fluctuation(prob_peak = prob_peak,
+                                       prob_mid = prob_mid,
+                                       prob_trough = prob_trough,
+                                       slope = slope,
+                                       offset = 0.2,
+                                       Tim = Tim)
+  # FFT
+  f <- FFT(res_df$y_obs) / nrow(res_df)
+  Hz <- seq(0.5, length(f), 1) / diff(range(res_df$Time))
+  keep <- Hz < 0.1
+  
+  simu_list[[i]] <- data.frame(Tim = Tim, seed = seed, Hz = Hz[keep], Power = f[keep])
+}
+simu_df <- do.call(rbind, simu_list)
+simu_df$Hz_bin <- seq(2.5, 100, 5)[cut(simu_df$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)]
+simu_df <- simu_df[, c("Hz_bin", "Power")] %>% mutate(Type = "Simulated best")
+
+target_range_oscillation <- read.csv(paste0("data/processed/", script_prefix, "_N2_sigma_frequency.csv"))
+target_range_oscillation$Hz_bin <- seq(2.5, 100, 5)[cut(target_range_oscillation$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = F)]
+original_df <- target_range_oscillation[, c("Hz_bin", "Power")] %>% mutate(Type = "Actual")
+out_df <- rbind(original_df, simu_df)
+write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_sigma_simulated_at_best_parameter_v2_seed_6.csv"), row.names = F)
+
+
+comb <- data.frame(
+  Tim = duration_df$Duration[duration_df$Type == "Simulated"],
+  seed = 1:12000
+)
+simu_list <- list()
+for (i in 1 : nrow(comb)) {
+  Tim <- comb$Tim[i]
+  seed <- comb$seed[i]
+  set.seed(seed)
+  res_df <- simulate_power_fluctuation(prob_peak = prob_peak,
+                                       prob_mid = prob_mid,
+                                       prob_trough = prob_trough,
+                                       slope = slope,
+                                       offset = 0.2,
+                                       Tim = Tim)
+  res_df$Group <- i
+  simu_list[[i]] <- res_df
+}
+simu_df <- do.call(rbind, simu_list)
+simu_df <- simu_df %>% group_by(Group) %>% mutate(Event_true = hilbert_phase_custom(y_true), Phase_true = hilbert_phase_custom(y_true, return.phi = T))
+simu_df$Seed_group <- ceiling(simu_df$Group / 1200)
+
+
+
+# using loess smoothing
+out_df_loess <- data.frame()
+for (span in seq(5, 30, 1)) {
+  print(span)
+  smooth_simu_df <- simu_df %>% group_by(Group) %>% 
+    mutate(Smooth = my_loess(y_obs, span_sec = span), Event_pred = hilbert_phase_custom(Smooth))
+  smooth_simu_df_fixed <- fill_with_trough(smooth_simu_df)
+  smooth_simu_df$Group <- NULL
+  metric <- lapply(split(smooth_simu_df, smooth_simu_df$Seed_group), get_metrics)
+  out_df_loess <- rbind(out_df_loess, data.frame(Span = span, 
+                                                 Value = unlist(metric), 
+                                                 Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                 Seed_group = rep(1:10, 4), Type = "Original"))
+  smooth_simu_df_fixed$Group <- NULL
+  metric <- lapply(split(smooth_simu_df_fixed, smooth_simu_df_fixed$Seed_group), get_metrics)
+  out_df_loess <- rbind(out_df_loess, data.frame(Span = span, 
+                                                 Value = unlist(metric), 
+                                                 Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                 Seed_group = rep(1:10, 4), Type = "Fixed"))
+}
+out_df_loess_summary <- out_df_loess %>% group_by(Type, Span, Metric) %>% summarise(mean = mean(Value), sd = sd(Value))
+
+
+out_df_butter <- data.frame()
+for (l in seq(0.001, 0.01, 0.001)) {
+  print(l)
+  for (h in seq(0.1, 0.3, 0.01)) {
+    smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_butter(y_obs, low = l, high = h), Event_pred = hilbert_phase_custom(Smooth))
+    smooth_simu_df_fixed <- fill_with_trough(smooth_simu_df)
+    smooth_simu_df$Group <- NULL
+    metric <- lapply(split(smooth_simu_df, smooth_simu_df$Seed_group), get_metrics)
+    out_df_butter <- rbind(out_df_butter, data.frame(Low = l, High = h, 
+                                                     Value = unlist(metric), 
+                                                     Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                     Seed_group = rep(1:10, 4), Type = "Original"))
+    smooth_simu_df_fixed$Group <- NULL
+    metric <- lapply(split(smooth_simu_df_fixed, smooth_simu_df_fixed$Seed_group), get_metrics)
+    out_df_butter <- rbind(out_df_butter, data.frame(Low = l, High = h, 
+                                                   Value = unlist(metric), 
+                                                   Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                   Seed_group = rep(1:10, 4), Type = "Fixed"))
+  }
+}
+out_df_butter_summary <- out_df_butter %>% group_by(Type, Low, High, Metric) %>% summarise(mean = mean(Value), sd = sd(Value))
+
+
+smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Event_pred = hilbert_phase_custom(y_obs))
+smooth_simu_df_fixed <- fill_with_trough(smooth_simu_df)
+smooth_simu_df$Group <- NULL
+metric <- lapply(split(smooth_simu_df, smooth_simu_df$Seed_group), get_metrics)
+smooth_simu_df_fixed$Group <- NULL
+metric_fixed <- lapply(split(smooth_simu_df_fixed, smooth_simu_df_fixed$Seed_group), get_metrics)
+out_df_baseline <- rbind(data.frame(Value = unlist(metric), 
+                                    Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                    Seed_group = rep(1:10, 4), Type = "Original"),
+                         data.frame(Value = unlist(metric_fixed), 
+                                    Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                    Seed_group = rep(1:10, 4), Type = "Fixed"))
+out_df_baseline_summary <- out_df_baseline %>% group_by(Type, Metric) %>% summarise(mean = mean(Value), sd = sd(Value))
+
+
+saveRDS(list(Loess = out_df_loess, Butter = out_df_butter, Baseline = out_df_baseline), 
+        paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_seed_6.rds"))
+saveRDS(list(Loess = out_df_loess_summary, Butter = out_df_butter_summary, Baseline = out_df_baseline_summary), 
+        paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_summary_seed_6.rds"))
+
+
+
+l1 <- readRDS(paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_summary_seed_6.rds"))
+l2 <- readRDS(paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_summary_seed_33.rds"))
+
+
+d1 <- rbind(subset(l1$Loess, Span == 10 & Type == "Original")[,-2], 
+            subset(l1$Baseline, Type == "Original"), 
+            subset(l1$Butter, Low == 0.001 & High == 0.14 & Type == "Original")[, -2:-3],
+            subset(l2$Loess, Span == 12)[,-2], l2$Baseline, subset(l2$Butter, Low == 0.001 & High == 0.14)[, -2:-3])
+d1$Method <- rep(rep(c("Loess", "Baseline", "Butter"), each = 8), 2)
+d1$Seed <- rep(c("6", "33"), each = 24)
 
 
 
@@ -257,7 +499,7 @@ for (k in 1: 10) {
   simu_list <- list()
   comb <- data.frame(
     Tim = duration_df$Duration[duration_df$Type == "Simulated"],
-    seed = (1:1200) + k * 1200
+    seed = (1:1200) + (k-1) * 1200
   )
   prob_trough <- inv_logit(param[["prob_trough"]])
   prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
@@ -280,7 +522,7 @@ for (k in 1: 10) {
   simu_df <- do.call(rbind, simu_list)
   simu_df <- simu_df %>% group_by(Group) %>% mutate(Event_true = hilbert_phase_custom(y_true), Phase_true = hilbert_phase_custom(y_true, return.phi = T))
   
-  for (span in 10) {
+  for (span in 12) {
     smooth_simu_df <- simu_df %>% group_by(Group) %>% 
       mutate(Smooth = my_loess(y_obs, span_sec = span), Event_pred = hilbert_phase_custom(Smooth), Phase_pred = hilbert_phase_custom(Smooth, T))
     smooth_simu_df$Group <- NULL
@@ -298,7 +540,7 @@ for (k in 1: 10) {
                                                    Type = "Loess"))
   }
   for (l in 0.001) {
-    for (h in 0.15) {
+    for (h in 0.14) {
       smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_butter(y_obs, low = l, high = h), 
                                                                Event_pred = hilbert_phase_custom(Smooth),
                                                                Phase_pred = hilbert_phase_custom(Smooth, T))
@@ -320,7 +562,10 @@ for (k in 1: 10) {
 
 
 out_df <- rbind(out_df_loess, out_df_butter)
-write.csv(out_df, paste0("data/figure/", script_prefix, "_loess_vs_butter.csv"))
+write.csv(out_df, paste0("data/figure/", script_prefix, "_loess_vs_butter_seed_6.csv"))
+
+
+
 
 
 smooth_simu_df <- simu_df %>% dplyr::filter(Group == 5) %>% group_by(Group) %>% 
@@ -411,6 +656,81 @@ smooth_simu_df <- simu_df %>% dplyr::filter(Group == 5) %>% group_by(Group) %>%
 
 write.csv(smooth_simu_df, paste0("data/figure/", script_prefix, "_smooth_fit_loess_vs_butter_mouse_parameter.csv"))
 
+
+
+
+
+out_df_loess <- data.frame()
+out_df_butter <- data.frame()
+for (k in 1: 10) {
+  print(k)
+  simu_list <- list()
+  comb <- data.frame(
+    Tim = duration_df$Duration[duration_df$Type == "Simulated"],
+    seed = (1:1200) + (k-1) * 1200
+  )
+  prob_trough <- inv_logit(param[["prob_trough"]])
+  prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
+  prob_mid <- prob_trough - inv_logit(param[["prob_mid_delta"]])
+  slope <- param[["slope"]]
+  for (i in 1 : nrow(comb)) {
+    Tim <- comb$Tim[i]
+    seed <- comb$seed[i]
+    set.seed(seed)
+    res_df <- simulate_power_fluctuation(prob_peak = prob_peak,
+                                         prob_mid = prob_mid,
+                                         prob_trough = prob_trough,
+                                         slope = slope,
+                                         offset = 0.2,
+                                         Tim = Tim)
+    res_df$Group <- i
+    simu_list[[i]] <- res_df
+  }
+  
+  simu_df <- do.call(rbind, simu_list)
+  simu_df <- simu_df %>% group_by(Group) %>% mutate(Event_true = hilbert_phase_custom(y_true), Phase_true = hilbert_phase_custom(y_true, return.phi = T))
+  
+  for (span in 12) {
+    smooth_simu_df <- simu_df %>% group_by(Group) %>% 
+      mutate(Smooth = my_loess(y_obs, span_sec = span), Event_pred = hilbert_phase_custom(Smooth), Phase_pred = hilbert_phase_custom(Smooth, T))
+    smooth_simu_df$Group <- NULL
+    metric <- get_metrics(smooth_simu_df)
+    smooth_simu_df <- smooth_simu_df %>%
+      mutate(
+        dphi = atan2(
+          sin(Phase_pred - Phase_true),
+          cos(Phase_pred - Phase_true)
+        ),
+        abs_dphi = abs(dphi)
+      )
+    out_df_loess <- rbind(out_df_loess, data.frame(Group = k, Value = c(metric, mean(smooth_simu_df$abs_dphi)), 
+                                                   Metric = c("Precision", "Recall", "F1", "Accuracy", "Delta phi"),
+                                                   Type = "Loess"))
+  }
+  for (l in 0.001) {
+    for (h in 0.14) {
+      smooth_simu_df <- simu_df %>% group_by(Group) %>% mutate(Smooth = my_butter(y_obs, low = l, high = h), 
+                                                               Event_pred = hilbert_phase_custom(Smooth),
+                                                               Phase_pred = hilbert_phase_custom(Smooth, T))
+      smooth_simu_df$Group <- NULL
+      metric <- get_metrics(smooth_simu_df)
+      smooth_simu_df <- smooth_simu_df %>%
+        mutate(
+          dphi = atan2(
+            sin(Phase_pred - Phase_true),
+            cos(Phase_pred - Phase_true)
+          ),
+          abs_dphi = abs(dphi)
+        )
+      out_df_butter <- rbind(out_df_butter, data.frame(Group = k, Value = c(metric, mean(smooth_simu_df$abs_dphi)), 
+                                                       Metric = c("Precision", "Recall", "F1", "Accuracy", "Delta phi"), Type = "Butter"))
+    }
+  }
+}
+
+
+out_df <- rbind(out_df_loess, out_df_butter)
+write.csv(out_df, paste0("data/figure/", script_prefix, "_loess_vs_butter_seed_33.csv"))
 
 
 

@@ -141,7 +141,7 @@ duration_df <- read.csv(paste0("data/figure/s2_2_N2_duration_distribution_v2.csv
 # Observed Simulated 
 # 4496      1200 
 
-param <- BO_NR[["seed_44"]][["Best_Par"]]
+param <- BO_NR[["seed_6"]][["Best_Par"]]
 simu_list <- list()
 comb <- data.frame(
   Tim = duration_df$Duration[duration_df$Type == "Simulated"],

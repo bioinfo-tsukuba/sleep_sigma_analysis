@@ -1464,3 +1464,28 @@ mediation_analysis_simu <- function(df_wide) {
   
   res_by_time_interaction
 }
+
+fill_with_trough <- function(smooth_simu_df) {
+  process_tail <- FALSE
+  dt <- as.data.table(smooth_simu_df)
+  setorder(dt, Group, Time)
+  map <- c(Rise = 1L, Peak = 2L, Fall = 3L, Trough = 4L)
+  dt[, event_code := map[as.character(Event_pred)]]
+  dt[, after_first_trough := cumsum(event_code == 4L) > 0L, by = Group]
+  dt[, trough_block := cumsum(event_code == 4L), by = Group]
+  dt[, closed_block := trough_block < max(trough_block), by = Group]
+  if (process_tail) {
+    dt[, closed_block := TRUE]  # 末尾も処理対象にする
+  }
+  dt[after_first_trough == TRUE & closed_block == TRUE,
+     complete_cycle := (any(event_code == 1L) &&
+                          any(event_code == 2L) &&
+                          any(event_code == 3L)),
+     by = .(Group, trough_block)]
+  dt[after_first_trough == TRUE & closed_block == TRUE & complete_cycle == FALSE,
+     event_code := 4L]
+  revmap <- c("Rise", "Peak", "Fall", "Trough")
+  dt[, Event_pred := revmap[event_code]]
+  dt[, c("event_code", "after_first_trough", "trough_block", "closed_block", "complete_cycle") := NULL]
+  dt
+}

@@ -61,24 +61,24 @@ for (seed_n in names(best_seed)) {
       f <- FFT(res_df$y_obs) / nrow(res_df)
       Hz <- seq(0.5, length(f), 1) / diff(range(res_df$Time))
       keep <- Hz < 0.1
-      
+
       fft_list[[i]] <- data.frame(Tim = Tim, seed = seed, Hz = Hz[keep], Power = f[keep])
       res_df$Group <- i
       simu_list[[i]] <- res_df
     }
-    
+
     # KL divergence for frequency_df
     frequency_df <- do.call(rbind, fft_list)
     frequency_df <- frequency_df[, c("Hz", "Power")]
     frequency_df$Hz_bin <- seq(2.5, 100, 5)[cut(frequency_df$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)]
-    
-    kl_pq <- compute_kl_by_bin(reference_frequency, frequency_df, n_bins = 30, pseudocount = 1e-6)
-    kl_qp <- compute_kl_by_bin(frequency_df, reference_frequency, n_bins = 30, pseudocount = 1e-6)
+
+    kl_pq <- compute_kl_by_bin(reference_frequency %>% dplyr::select("Hz", "Power", "Hz_bin"), frequency_df, n_bins = 30, pseudocount = 1e-6)
+    kl_qp <- compute_kl_by_bin(frequency_df, reference_frequency %>% dplyr::select("Hz", "Power", "Hz_bin"), n_bins = 30, pseudocount = 1e-6)
     kl_pq$KL_QP <- kl_qp$KL_PQ
     kl_pq$sKL <- (kl_pq$KL_PQ + kl_pq$KL_QP) / 2
     KL_score <- sum(kl_pq$sKL * Weight)
-    
-    
+
+
     simu_df <- do.call(rbind, simu_list)
     simu_sigma_100 <- do.call(rbind, lapply(split(simu_df, simu_df$Group), function(x) {
       signal <- scale(x$y_obs)[,1]
@@ -88,14 +88,14 @@ for (seed_n in names(best_seed)) {
       signal_df
     }))
     simu_sigma_100$Type <- "Simulated"
-    
+
     df <- rbind(NR_sigma_100, simu_sigma_100)
-    
+
     set.seed(42)
     k <- kmeans(df[,1:100], centers = 20, iter.max = 100)
-    
+
     df$Cluster <- k$cluster
-    
+
     ratio_theory <- (sum(df$Type == "Observed") + 1e-12) / (sum(df$Type == "Simulated") + 1e-12)
     df_ratio <- df %>%
       count(Cluster, Type) %>%
@@ -105,19 +105,72 @@ for (seed_n in names(best_seed)) {
         values_fill = 0
       ) %>%
       mutate(ratio = (Observed + 1e-12) / (Simulated + 1e-12))
-    
+
     km_score <- mean(abs(log2(df_ratio$ratio) - log2(ratio_theory)))
-    
-    out_df <- rbind(out_df, data.frame(seed = seed_n, KL = KL_score, km = km_score, Iteration = iter))
+
+    out_df <- rbind(out_df, data.frame(seed = seed_n, KL = KL_score, km = km_score, Iteration = iter, Type = "Obs vs Sim"))
   }
+
+  
+  # check null
+  reference_frequency <- target_range_oscillation %>% dplyr::select("Hz", "Power", "Hz_bin", "data.ID", "episode")
+  reference_frequency$Hz_bin <- seq(2.5, 100, 5)[cut(reference_frequency$Hz, breaks = seq(0, 0.1, 0.005), include.lowest = TRUE, labels = FALSE)]
+  
+  reference_frequency$key <- paste0(reference_frequency$data.ID, "_", reference_frequency$episode)
+  idx_by_key <- split(seq_len(nrow(reference_frequency)), reference_frequency$key)
+  keys <- names(idx_by_key)
+  
+  set.seed(as.numeric(strsplit(seed_n, "_")[[1]][2]))
+  g1_keys <- keys
+  g2_keys <- sample(keys, 1200, replace = TRUE)
+  g1_idx <- unlist(idx_by_key[g1_keys], use.names = FALSE)
+  g2_idx <- unlist(idx_by_key[g2_keys], use.names = FALSE)
+  
+  kl_pq <- compute_kl_by_bin(reference_frequency[g1_idx, 1:3], reference_frequency[g2_idx, 1:3], 
+                             n_bins = 30, pseudocount = 1e-6)
+  kl_qp <- compute_kl_by_bin(reference_frequency[g2_idx, 1:3], reference_frequency[g1_idx, 1:3], 
+                             n_bins = 30, pseudocount = 1e-6)
+  kl_pq$KL_QP <- kl_qp$KL_PQ
+  kl_pq$sKL <- (kl_pq$KL_PQ + kl_pq$KL_QP) / 2
+  KL_score <- sum(kl_pq$sKL * Weight)
+  
+  df <- NR_sigma_100
+  df$key <- paste0(df$data.ID, "_", df$episode)
+  idx_by_key <- split(seq_len(nrow(df)), df$key)
+  g1_idx <- unlist(idx_by_key[g1_keys], use.names = FALSE)
+  g2_idx <- unlist(idx_by_key[g2_keys], use.names = FALSE)
+  df <- rbind(df[g1_idx, ], df[g2_idx, ])
+  df$Type <- rep(c("Observed", "Simulated"), c(length(g1_idx), length(g2_idx)))
+  set.seed(as.numeric(strsplit(seed_n, "_")[[1]][2]))
+  k <- kmeans(df[,1:100], centers = 20, iter.max = 100)
+  
+  df$Cluster <- k$cluster
+  
+  ratio_theory <- (sum(df$Type == "Observed") + 1e-12) / (sum(df$Type == "Simulated") + 1e-12)
+  df_ratio <- df %>%
+    count(Cluster, Type) %>%
+    tidyr::pivot_wider(
+      names_from = Type,
+      values_from = n,
+      values_fill = 0
+    ) %>%
+    mutate(ratio = (Observed + 1e-12) / (Simulated + 1e-12))
+  
+  km_score <- mean(abs(log2(df_ratio$ratio) - log2(ratio_theory)))
+  out_df <- rbind(out_df, data.frame(seed = seed_n, KL = KL_score, km = km_score, Iteration = iter, Type = "Obs vs Obs"))
 }
 
 write.csv(out_df, paste0("data/processed/", script_prefix, "_KL_km.csv"))
+out_df <- read.csv(paste0("data/processed/", script_prefix, "_KL_km.csv"))
 
-out_df_sum <- out_df %>% group_by(seed) %>% summarise(sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
-out_sum_pf <- pareto_front_min(out_df_sum, KL, km)
+out_df_sum_obs <- out_df %>% dplyr::filter(Type == "Obs vs Obs") %>% summarise(Type = "Obs vs Obs", seed = "seed_1-50", sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
+out_df_sum_sim <- out_df %>% dplyr::filter(Type != "Obs vs Obs") %>% group_by(Type, seed) %>%summarise(sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
+out_df_sum <- rbind(out_df_sum_obs, out_df_sum_sim)
+out_sum_pf <- pareto_front_min(out_df_sum_sim, KL, km)
 
+write.csv(out_df_sum, paste0("data/figure/", script_prefix, "_KL_km_pareto_summary.csv"))
 write.csv(out_sum_pf, paste0("data/figure/", script_prefix, "_KL_km_pareto.csv"))
+
 
 ggplot(mapping = aes(KL, km)) +
   geom_point(data = dplyr::filter(out_sum_pf, !pareto), alpha = 0.35) +
@@ -128,7 +181,9 @@ ggplot(mapping = aes(KL, km)) +
     inherit.aes = FALSE
   )
 
-ggplot(subset(out_df_sum, seed %in% out_sum_pf$seed[out_sum_pf$pareto]), aes(KL, km, color = seed)) + 
+
+ggplot(subset(out_df_sum, seed %in% c("seed_1-50", out_sum_pf$seed[out_sum_pf$pareto])), 
+       aes(KL, km, color = seed)) + 
   geom_point() +
   geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km)) +
   geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL))
