@@ -49,8 +49,10 @@ for (idx in idx : nrow(metadata)) {
                                 f <- apply(x, 1, FFT)
                                 band_power <- do.call(rbind, lapply(band_list, function(band) {
                                   spectrum_signal <- scale(apply(f[unique(floor(band / 10))[-1], ], 2, sum))[,1]
-                                  smooth <- my_loess(spectrum_signal, span_sec = 10)
-                                  phase <- as.numeric(factor(hilbert_phase_custom(smooth), levels = c("Rise", "Peak", "Fall", "Trough")))
+                                  smooth <- my_loess(spectrum_signal, span_sec = 8)
+                                  phase <- hilbert_phase_custom(smooth)
+                                  tmp <- fill_with_trough(data.frame(Group = 1, Time = seq_len(length(phase)), Event_pred = phase))
+                                  phase <- as.numeric(factor(tmp$Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")))
                                   cbind(matrix(spectrum_signal, ncol = 10, byrow = T),
                                         matrix(smooth, ncol = 10, byrow = T),
                                         sapply(1 : (length(phase) / 10), function(i) sum(phase[((i-1)*10+1):(i*10)] * 10^(9:0))))
@@ -164,8 +166,9 @@ for (i in 1 : nrow(comb)) {
   res_df$Group <- i
   res_df$Event_true <- hilbert_phase_custom(res_df$y_true)
   res_df$Group <- i
-  res_df$Smooth <- my_loess(res_df$y_obs, span_sec = 10)
+  res_df$Smooth <- my_loess(res_df$y_obs, span_sec = 8)
   res_df$Event_pred <- hilbert_phase_custom(res_df$Smooth)
+  res_df <- fill_with_trough(res_df)
   simu_list[[i]] <- res_df
 }
 

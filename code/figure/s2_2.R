@@ -115,7 +115,7 @@ g3 <- ggplot(df,
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
-  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+  scale_fill_manual(values = c("gray70", "#CC9AA2"), name = "Smoothing method",
                     labels = c("No smoothing", "Loess"))
 
 
@@ -161,7 +161,7 @@ g5 <- ggplot(df,
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
-  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+  scale_fill_manual(values = c("gray70", "#CC9AA2"), name = "Smoothing method",
                     labels = c("No smoothing", "Loess"))
 p2 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
 
@@ -191,7 +191,7 @@ g5 <- ggplot(df,
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
-  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+  scale_fill_manual(values = c("gray70", "#CC9AA2"), name = "Smoothing method",
                     labels = c("No smoothing", "Loess"))
 p3 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
 
@@ -220,7 +220,7 @@ g5 <- ggplot(df,
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
-  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+  scale_fill_manual(values = c("gray70", "#CC9AA2"), name = "Smoothing method",
                     labels = c("No smoothing", "Loess"))
 p4 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
 
@@ -249,7 +249,7 @@ g5 <- ggplot(df,
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "",
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
-  scale_fill_manual(values = c("gray70", "pink"), name = "Smoothing method",
+  scale_fill_manual(values = c("gray70", "#CC9AA2"), name = "Smoothing method",
                     labels = c("No smoothing", "Loess"))
 p5 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
 

@@ -382,37 +382,6 @@ write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_peak_trough_duratio
 
 
 
-test_df$Previous <- (model_df$n / model_df$total)[match(test_df$data.ID, model_df$data.ID)]
-
-df_dur <- mediation_analysis(df_wide_dur)
-df_dur_sum <- df_dur %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                       Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
-
-df_wide_cnt <- sigma_duration_ratio %>%
-  dplyr::filter(Phase %in% c("Peak", "Trough")) %>%
-  dplyr::select(data.ID, Time_bin, Age, Sex, Study, Channel, Phase, Count) %>%
-  pivot_wider(names_from = Phase, values_from = Count)
-df_cnt <- mediation_analysis(df_wide_cnt)
-df_cnt_sum <- df_cnt %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                       Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
-
-write.csv(df_dur_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation.csv"))
-write.csv(df_cnt_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation.csv"))
-
-
-df_dur <- mediation_analysis_study_fix(df_wide_dur)
-df_dur_sum <- df_dur %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                       Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
-df_cnt <- mediation_analysis_study_fix(df_wide_cnt)
-df_cnt_sum <- df_cnt %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                       Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
-
-write.csv(df_dur_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation_study_fix.csv"))
-write.csv(df_cnt_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation_study_fix.csv"))
-
-
-
-
 NR_sigma_ratio <- do.call(rbind, apply(NR_sigma, 1, function(x) {
   r <- rle(strsplit(x["Phase"], "")[[1]])
   l <- r$lengths

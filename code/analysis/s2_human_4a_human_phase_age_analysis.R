@@ -23,7 +23,41 @@ source(paste0("code/analysis/s0_functions.R"))
 metadata <- read.csv("data/original/0_human_metadata_ver2.csv")
 
 
-simu_sigma <- read.csv("data/processed/s2_3a_simulated_sigma_v2.csv", row.names = 1)
+
+BO_NR <- readRDS(paste0("data/processed/s2_2_N2_sigma_simulated_bayesian_optimization_v2.rds"))
+duration_df <- read.csv(paste0("data/figure/s2_2_N2_duration_distribution_v2.csv"))
+SEED <- 6
+param <- BO_NR[[paste0("seed_", SEED)]][["Best_Par"]]
+simu_list <- list()
+comb <- data.frame(
+  Tim = duration_df$Duration[duration_df$Type == "Simulated"],
+  seed = 1:1200
+)
+prob_trough <- inv_logit(param[["prob_trough"]])
+prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
+prob_mid <- prob_trough - inv_logit(param[["prob_mid_delta"]])
+slope <- param[["slope"]]
+for (i in 1 : nrow(comb)) {
+  Tim <- comb$Tim[i]
+  seed <- comb$seed[i]
+  set.seed(seed)
+  res_df <- simulate_power_fluctuation(prob_peak = prob_peak,
+                                       prob_mid = prob_mid,
+                                       prob_trough = prob_trough,
+                                       slope = slope,
+                                       offset = 0.2,
+                                       Tim = Tim)
+  res_df$Group <- i
+  res_df$Event_true <- hilbert_phase_custom(res_df$y_true)
+  res_df$Group <- i
+  res_df$Smooth <- my_loess(res_df$y_obs, span_sec = 10)
+  res_df$Event_pred <- hilbert_phase_custom(res_df$Smooth)
+  simu_list[[i]] <- res_df
+}
+
+simu_df_original <- do.call(rbind, simu_list)
+simu_sigma <- simu_df_original
+
 
 simu_sigma$Phase <- as.numeric(factor(simu_sigma$Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")))
 simu_sigma <- simu_sigma %>% group_by(Group) %>% summarise(Phase = paste(Phase, collapse = ""))
@@ -32,27 +66,6 @@ simu_sigma <- simu_sigma %>% group_by(Group) %>% summarise(Phase = paste(Phase, 
 infraslow_df <- read.csv("data/processed/s2_3a_N2_sigma_power_phase.csv", row.names = 1)
 infraslow_df$Next[infraslow_df$Next %in% c("MT", "Unknown")] <- "W"
 infraslow_df$Previous[infraslow_df$Previous %in% c("MT", "Unknown")] <- "W"
-
-
-states <- c("N3", "W", "N1", "R")
-infraslow_df_sum <- infraslow_df %>% group_by(Study, data.ID, Age, Episode) %>% 
-  summarise(State = unique(Previous)) %>% group_by(Study, data.ID, Age) %>% count(State)
-infraslow_df_sum <- infraslow_df_sum %>%
-  group_by(Study, data.ID, Age) %>% complete(State = states, fill = list(n = 0))
-infraslow_df_sum <- infraslow_df_sum %>% group_by(data.ID) %>% mutate(total = sum(n))
-
-write.csv(infraslow_df_sum, paste0("data/stat/", script_prefix, "_previous_state.csv"))
-write.csv(infraslow_df_sum, paste0("data/figure/", script_prefix, "_previous_state.csv"))
-
-
-infraslow_df_sum <- infraslow_df %>% group_by(Study, data.ID, Age, Episode) %>% 
-  summarise(State = unique(Next)) %>% group_by(Study, data.ID, Age) %>% count(State)
-infraslow_df_sum <- infraslow_df_sum %>%
-  group_by(Study, data.ID, Age) %>% complete(State = states, fill = list(n = 0))
-infraslow_df_sum <- infraslow_df_sum %>% group_by(data.ID) %>% mutate(total = sum(n))
-
-write.csv(infraslow_df_sum, paste0("data/stat/", script_prefix, "_next_state.csv"))
-write.csv(infraslow_df_sum, paste0("data/figure/", script_prefix, "_next_state.csv"))
 
 
 
@@ -245,7 +258,7 @@ model_sum$sig.lvl <- ifelse(model_sum$p_adj < 0.05, ifelse(model_sum$p_adj < 0.0
 write.csv(model_sum, paste0("data/figure/", script_prefix, "_N2_predicted_mean_phase_count_with_age_effect_size_summary.csv"))
 
 
-infraslow_df_sum <- read.csv(paste0("data/stat/", script_prefix, "_previous_state.csv"))
+infraslow_df_sum <- read.csv(paste0("data/stat/s2_4_previous_state.csv"))
 NR_sigma_ratio <- read.csv(paste0("data/stat/", script_prefix, "_N2_mean_phase_proportion_with_metadata.csv"), row.names = 1)
 sigma_duration_ratio <- NR_sigma_ratio
 sigma_duration_ratio$Age <- (sigma_duration_ratio$Age - 50) / 10
@@ -315,7 +328,7 @@ for (state in unique(infraslow_df_sum$State)) {
 write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_by_previous_stage.csv"))
 
 
-infraslow_df_sum <- read.csv(paste0("data/stat/", script_prefix, "_next_state.csv"))
+infraslow_df_sum <- read.csv(paste0("data/stat/s2_4_next_state.csv"))
 df_wide_dur <- sigma_duration_ratio %>%
   dplyr::filter(Phase %in% c("Peak", "Trough"), Time_bin == 7) %>%
   dplyr::select(data.ID, Time_bin, Age, Sex, Study, Channel, Phase, Duration) %>%
@@ -382,37 +395,6 @@ write.csv(out_df, paste0("data/figure/", script_prefix, "_N2_peak_trough_duratio
 
 
 
-test_df$Previous <- (model_df$n / model_df$total)[match(test_df$data.ID, model_df$data.ID)]
-
-df_dur <- mediation_analysis(df_wide_dur)
-df_dur_sum <- df_dur %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                       Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
-
-df_wide_cnt <- sigma_duration_ratio %>%
-  dplyr::filter(Phase %in% c("Peak", "Trough")) %>%
-  dplyr::select(data.ID, Time_bin, Age, Sex, Study, Channel, Phase, Count) %>%
-  pivot_wider(names_from = Phase, values_from = Count)
-df_cnt <- mediation_analysis(df_wide_cnt)
-df_cnt_sum <- df_cnt %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                       Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
-
-write.csv(df_dur_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation.csv"))
-write.csv(df_cnt_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation.csv"))
-
-
-df_dur <- mediation_analysis_study_fix(df_wide_dur)
-df_dur_sum <- df_dur %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                       Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
-df_cnt <- mediation_analysis_study_fix(df_wide_cnt)
-df_cnt_sum <- df_cnt %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                       Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
-
-write.csv(df_dur_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_duration_mediation_study_fix.csv"))
-write.csv(df_cnt_sum, paste0("data/figure/", script_prefix, "_N2_peak_trough_count_mediation_study_fix.csv"))
-
-
-
-
 NR_sigma_ratio <- do.call(rbind, apply(NR_sigma, 1, function(x) {
   r <- rle(strsplit(x["Phase"], "")[[1]])
   l <- r$lengths
@@ -435,10 +417,10 @@ df_long$Study <- metadata$Author[match(df_long$data.ID, metadata$Data_ID)]
 df_long$Age <- (df_long$Age - 50) / 10
 res_peak <- mediation_analysis_duration_study_fix(subset(df_long, Phase == "2"))
 res_peak_sum <- res_peak %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                       Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
+                                           Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
 res_trough <- mediation_analysis_duration_study_fix(subset(df_long, Phase == "4"))
 res_trough_sum <- res_trough %>% dplyr::select(Time_bin, a, a_p_adj, b, b_p, ACME, ACME_p_adj, ADE, ADE_p_adj, 
-                                           Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
+                                               Total, Total_p_adj, Prop_med, Prop_med_p_adj, direct_dominance) |> as_tibble()
 
 write.csv(res_peak_sum, paste0("data/figure/", script_prefix, "_N2_peak_duration_mediation_by_bout_length.csv"))
 write.csv(res_trough_sum, paste0("data/figure/", script_prefix, "_N2_trough_duration_mediation_by_bout_length.csv"))
@@ -510,13 +492,5 @@ simu_sigma_ratio_age$data.ID <- as.character(simu_sigma_ratio_age$data.ID)
 dur_df <- rbind(NR_sigma_ratio, simu_sigma_ratio_age)
 
 write.csv(dur_df, paste0("data/figure/", script_prefix, "_simu_obs_duration_vs_bout_length.csv"))
-
-
-duration_df <- NR_sigma %>% group_by(data.ID) %>% summarise(Duration = mean(nchar(Phase)))
-duration_df$Age <- metadata$Age[match(duration_df$data.ID, metadata$Data_ID)]
-
-write.csv(duration_df, paste0("data/figure/", script_prefix, "_N2_mean_duration.csv"))
-write.csv(duration_df, paste0("data/stat/", script_prefix, "_N2_mean_duration.csv"))
-
 
 
