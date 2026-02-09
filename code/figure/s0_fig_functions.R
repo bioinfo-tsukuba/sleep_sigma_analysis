@@ -422,3 +422,54 @@ plot_double_time_bin_ma <- function(ma_df, obj, bins, scale = 1.5) {
     theme_void() + ggtitle(paste0("Solid: time bin ", edge_de$Time_bin[1], "; dash: time bin ", edge_de$Time_bin[2])) + 
     theme(plot.title = element_text(size = 10, hjust = 0.5))
 }
+
+
+
+plot_peak_trough_blend <- function(df, model_row, base,
+                                   qcap = 0.99,
+                                   invert_trough = FALSE,
+                                   pt_size = 2,
+                                   orange_green_weight = 0.5) {
+  xcol <- paste0("Peak_", base)
+  ycol <- paste0("Trough_", base)
+  pcol <- paste0("Original_", base, "_peak")
+  tcol <- paste0("Original_", base, "_trough")
+  
+  # raw signed values (geometry)
+  p_raw <- df[[pcol]]
+  t_raw <- df[[tcol]]
+  if (invert_trough) t_raw <- -t_raw
+  
+  # magnitude for color = distance from zero
+  p_mag <- abs(p_raw)
+  t_mag <- abs(t_raw)
+  
+  # outlier cap + rescale
+  p_cap <- stats::quantile(p_mag, qcap, na.rm = TRUE)
+  t_cap <- stats::quantile(t_mag, qcap, na.rm = TRUE)
+  
+  p <- scales::rescale(pmin(p_mag, p_cap), to = c(0, 1))
+  t <- scales::rescale(pmin(t_mag, t_cap), to = c(0, 1))
+  
+  # color blend
+  df$blend_col <- rgb(
+    red   = t,
+    green = t * orange_green_weight,
+    blue  = p
+  )
+  
+  ggplot(df, aes(.data[[xcol]], .data[[ycol]])) +
+    geom_point(color = df$blend_col, size = pt_size) +
+    geom_point(
+      data = model_row,
+      aes(.data[[xcol]], .data[[ycol]]),
+      alpha = 0.5,
+      size = 5, shape = 21,
+      fill = "white", color = "black", stroke = 1
+    ) +
+    theme_classic() +
+    labs(title = base,
+         x = xcol,
+         y = ycol,
+         subtitle = "Color = distance from 0 (|value|)")
+}

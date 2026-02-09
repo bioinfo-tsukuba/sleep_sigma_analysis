@@ -1,0 +1,160 @@
+ Time_bin contrast              estimate     SE  df z.ratio p.value Phase  p.value.adjusted sig.lvl
+ 1        Observed - Simulated -0.213812 0.0211 Inf -10.129 <0.0001 Rise             0.0000 ***    
+ 2        Observed - Simulated -0.025536 0.0184 Inf  -1.388  0.1652 Rise             1.0000        
+ 3        Observed - Simulated  0.003297 0.0119 Inf   0.276  0.7826 Rise             1.0000        
+ 4        Observed - Simulated -0.009225 0.0135 Inf  -0.686  0.4930 Rise             1.0000        
+ 5        Observed - Simulated  0.005928 0.0133 Inf   0.444  0.6569 Rise             1.0000        
+ 6        Observed - Simulated -0.020537 0.0184 Inf  -1.113  0.2656 Rise             1.0000        
+ 7        Observed - Simulated -0.213384 0.0205 Inf -10.424 <0.0001 Rise             0.0000 ***    
+ 1        Observed - Simulated -0.272858 0.0251 Inf -10.867 <0.0001 Peak             0.0000 ***    
+ 2        Observed - Simulated -0.039140 0.0238 Inf  -1.646  0.0997 Peak             1.0000        
+ 3        Observed - Simulated  0.001185 0.0153 Inf   0.077  0.9382 Peak             1.0000        
+ 4        Observed - Simulated -0.008864 0.0157 Inf  -0.566  0.5712 Peak             1.0000        
+ 5        Observed - Simulated  0.007679 0.0160 Inf   0.481  0.6304 Peak             1.0000        
+ 6        Observed - Simulated -0.002402 0.0221 Inf  -0.109  0.9136 Peak             1.0000        
+ 7        Observed - Simulated -0.178177 0.0260 Inf  -6.854 <0.0001 Peak             0.0000 ***    
+ 1        Observed - Simulated -0.220567 0.0219 Inf -10.053 <0.0001 Fall             0.0000 ***    
+ 2        Observed - Simulated -0.024980 0.0191 Inf  -1.305  0.1920 Fall             1.0000        
+ 3        Observed - Simulated -0.017427 0.0137 Inf  -1.269  0.2043 Fall             1.0000        
+ 4        Observed - Simulated  0.008937 0.0136 Inf   0.655  0.5122 Fall             1.0000        
+ 5        Observed - Simulated  0.008491 0.0140 Inf   0.607  0.5439 Fall             1.0000        
+ 6        Observed - Simulated  0.026402 0.0191 Inf   1.383  0.1666 Fall             1.0000        
+ 7        Observed - Simulated -0.069739 0.0204 Inf  -3.411  0.0006 Fall             0.0182 *      
+ 1        Observed - Simulated -0.154792 0.0166 Inf  -9.335 <0.0001 Trough           0.0000 ***    
+ 2        Observed - Simulated  0.000026 0.0154 Inf   0.002  0.9987 Trough           1.0000        
+ 3        Observed - Simulated -0.009269 0.0109 Inf  -0.853  0.3934 Trough           1.0000        
+ 4        Observed - Simulated  0.005568 0.0114 Inf   0.489  0.6250 Trough           1.0000        
+ 5        Observed - Simulated  0.003701 0.0108 Inf   0.342  0.7326 Trough           1.0000        
+ 6        Observed - Simulated  0.001042 0.0137 Inf   0.076  0.9393 Trough           1.0000        
+ 7        Observed - Simulated -0.129402 0.0163 Inf  -7.942 <0.0001 Trough           0.0000 ***    
+
+
+
+Rise
+
+ Family: gaussian  ( identity )
+Formula:          Duration ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   6055.1    6104.2   -3018.5    6037.1      1720 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 2.960e-01 5.441e-01
+ Study    (Intercept) 5.000e-02 2.236e-01
+ Sex      (Intercept) 1.881e-09 4.337e-05
+ Channel  (Intercept) 1.304e-09 3.611e-05
+ Residual             1.708e+00 1.307e+00
+Number of obs: 1729, groups:  data.ID, 247; Study, 7; Sex, 2; Channel, 2
+
+Dispersion estimate for gaussian family (sigma^2): 1.71 
+
+Conditional model:
+              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   3.483067   0.129046  26.991  < 2e-16 ***
+Time_bin      0.112985   0.016638   6.791 1.11e-11 ***
+Age          -0.082759   0.041039  -2.017  0.04374 *  
+Time_bin:Age  0.024316   0.007759   3.134  0.00173 ** 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Peak
+
+ Family: gaussian  ( identity )
+Formula:          Duration ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   1658.7    1707.8    -820.3    1640.7      1720 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 1.621e-02 1.273e-01
+ Study    (Intercept) 4.649e-03 6.819e-02
+ Sex      (Intercept) 1.231e-10 1.110e-05
+ Channel  (Intercept) 1.175e-10 1.084e-05
+ Residual             1.380e-01 3.715e-01
+Number of obs: 1729, groups:  data.ID, 247; Study, 7; Sex, 2; Channel, 2
+
+Dispersion estimate for gaussian family (sigma^2): 0.138 
+
+Conditional model:
+              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   2.508946   0.038178   65.72  < 2e-16 ***
+Time_bin      0.069368   0.004729   14.67  < 2e-16 ***
+Age           0.046971   0.011339    4.14 3.44e-05 ***
+Time_bin:Age -0.010676   0.002205   -4.84 1.30e-06 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Fall
+
+ Family: gaussian  ( identity )
+Formula:          Duration ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+   5994.8    6043.9   -2988.4    5976.8      1720 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 1.210e-01 3.479e-01
+ Study    (Intercept) 6.595e-02 2.568e-01
+ Sex      (Intercept) 9.041e-10 3.007e-05
+ Channel  (Intercept) 2.520e-09 5.020e-05
+ Residual             1.743e+00 1.320e+00
+Number of obs: 1729, groups:  data.ID, 247; Study, 7; Sex, 2; Channel, 2
+
+Dispersion estimate for gaussian family (sigma^2): 1.74 
+
+Conditional model:
+              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   3.716735   0.133508  27.839  < 2e-16 ***
+Time_bin      0.021946   0.016806   1.306 0.191624    
+Age           0.121033   0.038623   3.134 0.001726 ** 
+Time_bin:Age -0.026959   0.007838  -3.440 0.000583 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Trough
+
+ Family: gaussian  ( identity )
+Formula:          Duration ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+       NA        NA        NA        NA      1720 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev.
+ data.ID  (Intercept) 2.793e-01 0.528508
+ Study    (Intercept) 1.064e-01 0.326121
+ Sex      (Intercept) 7.542e-05 0.008685
+ Channel  (Intercept) 5.184e-06 0.002277
+ Residual             3.136e+00 1.770882
+Number of obs: 1729, groups:  data.ID, 247; Study, 7; Sex, 2; Channel, 2
+
+Dispersion estimate for gaussian family (sigma^2): 3.14 
+
+Conditional model:
+             Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   5.98045    0.17487   34.20  < 2e-16 ***
+Time_bin     -0.13216    0.02254   -5.86 4.57e-09 ***
+Age          -0.22998    0.05248   -4.38 1.18e-05 ***
+Time_bin:Age  0.03887    0.01051    3.70 0.000218 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+

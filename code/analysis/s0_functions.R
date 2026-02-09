@@ -1254,7 +1254,7 @@ mediation_analysis_duration_study_fix <- function(df_wide) {
 
 
 simulate_time_age_power_fluctuation <- function(prob_rise = 0.75, prob_peak = 0.5, prob_fall = 0.75, prob_trough = 0.9, 
-                                                slope = 0.5, offset = 0.2, comb_row,
+                                                slope = 0.5, offset = 0.2, comb_row, fill_trough = F,
                                                 phase = "Peak", intercept = 0.2, time_e = 0.001, age_e = 0.001, mix_e = 0.001) {
   
   Tim <- comb_row$Tim
@@ -1303,6 +1303,10 @@ simulate_time_age_power_fluctuation <- function(prob_rise = 0.75, prob_peak = 0.
     my_loess(scale(obs)[,1], span_sec = 10)
   })
   phase <- hilbert_phase_custom(smooth)
+  if (fill_trough) {
+    tmp <- fill_with_trough(data.frame(Group = 1, Time = seq_len(length(phase)), Event_pred = phase))
+    phase <- tmp$Event_pred
+  }
   phase_num <- as.numeric(factor(phase, c("Rise", "Peak", "Fall", "Trough")))
   r <- rle(phase_num)
   l <- r$lengths
@@ -1327,7 +1331,7 @@ simulate_time_age_power_fluctuation <- function(prob_rise = 0.75, prob_peak = 0.
 
 
 simulate_time_age_power_fluctuation_two_phases <- function(prob_rise = 0.75, prob_peak = 0.5, prob_fall = 0.75, prob_trough = 0.9, 
-                                                           slope = 0.5, offset = 0.2, comb_row,
+                                                           slope = 0.5, offset = 0.2, comb_row, fill_trough = F,
                                                            phase_1 = "Peak", intercept_1 = 0.2, time_e_1 = 0.001, age_e_1 = 0.001, mix_e_1 = 0.001,
                                                            phase_2 = "Trough", intercept_2 = 0.2, time_e_2 = 0.001, age_e_2 = 0.001, mix_e_2 = 0.001) {
   
@@ -1386,6 +1390,10 @@ simulate_time_age_power_fluctuation_two_phases <- function(prob_rise = 0.75, pro
     my_loess(scale(obs)[,1], span_sec = 10)
   })
   phase <- hilbert_phase_custom(smooth)
+  if (fill_trough) {
+    tmp <- fill_with_trough(data.frame(Group = 1, Time = seq_len(length(phase)), Event_pred = phase))
+    phase <- tmp$Event_pred
+  }
   phase_num <- as.numeric(factor(phase, c("Rise", "Peak", "Fall", "Trough")))
   r <- rle(phase_num)
   l <- r$lengths

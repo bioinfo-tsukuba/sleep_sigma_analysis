@@ -9,7 +9,7 @@ script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), "
 
 col3 <- c("#1B1F3B", "#00C2D1", "#B000B5")
 plot_list <- list()
-for (SEED in c(8,33,42,44)) {
+for (SEED in c(6,8,33,42,44)) {
   sigma_power_phase <- read.csv(paste0("data/figure/", script_prefix, "_sigma_power_by_phase_seed_", SEED, ".csv"))
   sigma_power_phase$Phase <- factor(sigma_power_phase$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
   phase_duration <- read.csv(paste0("data/figure/", script_prefix, "_phase_duration_seed_", SEED, ".csv"))
@@ -67,7 +67,7 @@ ggsave(paste0("figure/", script_prefix, "_1_phase_characteristics.png"), plot = 
 
 # plot for individual distribution
 plot_list <- list()
-for (SEED in c(8,33,42,44)) {
+for (SEED in c(6,8,33,42,44)) {
   sigma_power_phase <- read.csv(paste0("data/figure/", script_prefix, "_sigma_power_by_phase_all_seed_", SEED, ".csv"))
   sigma_power_phase$Phase <- factor(sigma_power_phase$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
   phase_duration <- read.csv(paste0("data/figure/", script_prefix, "_phase_duration_all_seed_", SEED, ".csv"))
@@ -83,7 +83,7 @@ for (SEED in c(8,33,42,44)) {
     geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
     scale_color_manual(values = col3) +
     theme_minimal(base_size = 12) + theme(legend.position = "") + 
-    ylab(expression(atop("1-sec z-score " * sigma * "  power (mean;", "central 95% of distribution; a.u.)"))) +
+    ylab(expression("1 s z-score " * sigma * "  power")) +
     ggtitle(paste0("    Seed: ", SEED, "\nObs.: 744,448 1-sec epochs on avg.\nSimu.: 190,490 1-sec epochs on avg.")) +
     theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
           axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
@@ -94,7 +94,7 @@ for (SEED in c(8,33,42,44)) {
     geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
     scale_color_manual(values = col3) +
     theme_minimal(base_size = 12) + theme(legend.position = "") +
-    ylab(expression(atop("Phase-bout duration (mean;", "central 95% of distribution; sec)"))) +
+    ylab("Phase-bout duration (sec)") +
     ggtitle(paste0("    Seed: ", SEED, "\nObs.: 183,692 bouts on avg.\nSimu.: 37,936 bouts on avg.")) +
     theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
           axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
@@ -106,7 +106,7 @@ for (SEED in c(8,33,42,44)) {
     scale_color_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent"), name = expression(sigma * "  power")) +
     scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
     theme_minimal(base_size = 12) +
-    ylab(expression(atop("Phase proportion (mean;", "central 95% of distribution)"))) +
+    ylab("Phase proportion") +
     ggtitle(paste0("    Seed: ", SEED, "\nObs.: 4,496 NREM sleep bouts\nSimu.: 1,200 simulated bouts")) +
     theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
           axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
@@ -117,7 +117,7 @@ for (SEED in c(8,33,42,44)) {
     geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
     scale_color_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
     theme_minimal(base_size = 12) +
-    ylab(expression(atop("Phase bout # / min (mean;", "central 95% of distribution)"))) +
+    ylab("Phase bout # / min") +
     ggtitle(paste0("    Seed: ", SEED, "\nObs.: 4,496 NREM sleep bouts\nSimu.: 1,200 simulated bouts")) +
     theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
           axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),

@@ -760,16 +760,117 @@ saveRDS(glmm_list, paste0("data/stat/", script_prefix, "_", file_name, "_count_g
 
 
 
-file_name <- "simu_mean_phase_duration_with_bout_length"
+
+#######################
+script_prefix <- "s2_4a"
+
+file_name <- "mean_phase_proportion_within_epoch"
+sigma_duration_ratio <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
+sigma_duration_ratio
+
+emm_df <- data.frame()
+results <- list()
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  df <- sigma_duration_ratio %>% filter(Phase == ph)
+  df$Time_bin <- as.factor(df$Time_bin)
+  
+  model <- glmmTMB(Ratio ~ Time_bin * Type + (1 | data.ID), data = df, dispformula = ~ Time_bin)
+  results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+  emm <- emmeans(model, ~ Type | Time_bin)
+  emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+  emm_res$Phase <- ph
+  emm_df <- rbind(emm_df, emm_res)
+}
+
+emm_df$p.value.adjusted <- p.adjust(emm_df$p.value, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+file_name <- "mean_phase_duration_within_epoch"
+sigma_duration_ratio <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
+
+emm_df <- data.frame()
+results <- list()
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  df <- sigma_duration_ratio %>% filter(Phase == ph)
+  df$Time_bin <- as.factor(df$Time_bin)
+  
+  model <- glmmTMB(Ratio ~ Time_bin * Type + (1 | data.ID), data = df, dispformula = ~ Time_bin)
+  results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+  emm <- emmeans(model, ~ Type | Time_bin)
+  emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+  emm_res$Phase <- ph
+  emm_df <- rbind(emm_df, emm_res)
+}
+
+emm_df$p.value.adjusted <- p.adjust(emm_df$p.value, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+file_name <- "mean_phase_count_within_epoch"
+sigma_duration_ratio <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
+
+emm_df <- data.frame()
+results <- list()
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  df <- sigma_duration_ratio %>% filter(Phase == ph)
+  df$Time_bin <- as.factor(df$Time_bin)
+  
+  model <- glmmTMB(Ratio ~ Time_bin * Type + (1 | data.ID), data = df, dispformula = ~ Time_bin)
+  results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+  emm <- emmeans(model, ~ Type | Time_bin)
+  emm_res <- as.data.frame(pairs(emm, adjust = "none"))
+  emm_res$Phase <- ph
+  emm_df <- rbind(emm_df, emm_res)
+}
+
+emm_df$p.value.adjusted <- p.adjust(emm_df$p.value, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+
+file_name <- "N2_mean_phase_proportion_with_metadata"
 NR_sigma_ratio <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
 
 sigma_duration_ratio <- NR_sigma_ratio
-sigma_duration_ratio$L_scaled <- scale(sigma_duration_ratio$L)[,1]
+sigma_duration_ratio$Age <- (sigma_duration_ratio$Age - 50) / 10
+
+glmm_list <- list()
+
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  df <- sigma_duration_ratio %>% filter(Phase == ph)
+  model <- glmmTMB(Duration ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel), data = df, family = gaussian())
+  glmm_list[[ph]] <- model
+}
+sink(paste0("data/stat/", script_prefix, "_", file_name, "_duration_glmm_many_metadata.txt"))
+print(emm_df)
+cat("\n\nRise\n\n"); print(summary(glmm_list[["Rise"]])); cat("\n\n")
+cat("Peak\n\n"); print(summary(glmm_list[["Peak"]])); cat("\n\n")
+cat("Fall\n\n"); print(summary(glmm_list[["Fall"]])); cat("\n\n")
+cat("Trough\n\n"); print(summary(glmm_list[["Trough"]])); cat("\n\n")
+sink()
+saveRDS(glmm_list, paste0("data/stat/", script_prefix, "_", file_name, "_duration_glmm_many_metadata.rds"))
+
 glmm_list <- list()
 emm_df <- data.frame()
 for (ph in unique(sigma_duration_ratio$Phase)) {
   df <- sigma_duration_ratio %>% filter(Phase == ph)
-  model <- glmmTMB(Duration ~ Time_bin * L_scaled + (1 | data.ID), data = df, family = gaussian())
+  model <- glmmTMB(Duration ~ Time_bin * Age + (1 | data.ID + Study), data = df, family = gaussian())
   glmm_list[[ph]] <- model
   
   res_df <- coefficients(summary(model))$cond |> as.data.frame()
@@ -779,24 +880,51 @@ for (ph in unique(sigma_duration_ratio$Phase)) {
 }
 emm_df$p.value.adjusted <- emm_df$`Pr(>|z|)` * unique(table(emm_df$Parameter))
 emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
-sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt"))
+sink(paste0("data/stat/", script_prefix, "_", file_name, "_duration_glmm_id.txt"))
 print(emm_df)
 cat("\n\nRise\n\n"); print(summary(glmm_list[["Rise"]])); cat("\n\n")
 cat("Peak\n\n"); print(summary(glmm_list[["Peak"]])); cat("\n\n")
 cat("Fall\n\n"); print(summary(glmm_list[["Fall"]])); cat("\n\n")
 cat("Trough\n\n"); print(summary(glmm_list[["Trough"]])); cat("\n\n")
 sink()
-saveRDS(glmm_list, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+saveRDS(glmm_list, paste0("data/stat/", script_prefix, "_", file_name, "_duration_glmm_id.rds"))
 
 
+glmm_list <- list()
 
-file_name <- "N2_mean_duration"
-duration_df <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
-
-sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt"))
-cor.test(duration_df$Age, duration_df$Duration, method = "pearson")
-cor.test(duration_df$Age, duration_df$Duration, method = "spearman");cat("\n\nGLMM\n")
-summary(glmmTMB(Duration ~ Age, duration_df))
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  df <- sigma_duration_ratio %>% filter(Phase == ph)
+  model <- glmmTMB(Count ~ Time_bin * Age + (1 | data.ID + Study + Sex + Channel), data = df, family = gaussian())
+  glmm_list[[ph]] <- model
+}
+sink(paste0("data/stat/", script_prefix, "_", file_name, "_count_glmm_many_metadata.txt"))
+print(emm_df)
+cat("\n\nRise\n\n"); print(summary(glmm_list[["Rise"]])); cat("\n\n")
+cat("Peak\n\n"); print(summary(glmm_list[["Peak"]])); cat("\n\n")
+cat("Fall\n\n"); print(summary(glmm_list[["Fall"]])); cat("\n\n")
+cat("Trough\n\n"); print(summary(glmm_list[["Trough"]])); cat("\n\n")
 sink()
+saveRDS(glmm_list, paste0("data/stat/", script_prefix, "_", file_name, "_count_glmm_many_metadata.rds"))
 
-
+glmm_list <- list()
+emm_df <- data.frame()
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  df <- sigma_duration_ratio %>% filter(Phase == ph)
+  model <- glmmTMB(Count ~ Time_bin * Age + (1 | data.ID + Study), data = df, family = gaussian())
+  glmm_list[[ph]] <- model
+  
+  res_df <- coefficients(summary(model))$cond |> as.data.frame()
+  res_df$Phase <- ph
+  res_df$Parameter <- rownames(res_df)
+  emm_df <- rbind(emm_df, res_df)
+}
+emm_df$p.value.adjusted <- emm_df$`Pr(>|z|)` * unique(table(emm_df$Parameter))
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+sink(paste0("data/stat/", script_prefix, "_", file_name, "_count_glmm_id.txt"))
+print(emm_df)
+cat("\n\nRise\n\n"); print(summary(glmm_list[["Rise"]])); cat("\n\n")
+cat("Peak\n\n"); print(summary(glmm_list[["Peak"]])); cat("\n\n")
+cat("Fall\n\n"); print(summary(glmm_list[["Fall"]])); cat("\n\n")
+cat("Trough\n\n"); print(summary(glmm_list[["Trough"]])); cat("\n\n")
+sink()
+saveRDS(glmm_list, paste0("data/stat/", script_prefix, "_", file_name, "_count_glmm_id.rds"))
