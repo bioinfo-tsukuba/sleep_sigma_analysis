@@ -428,7 +428,7 @@ plot_double_time_bin_ma <- function(ma_df, obj, bins, scale = 1.5) {
 plot_peak_trough_blend <- function(df, model_row, base,
                                    qcap = 0.99,
                                    invert_trough = FALSE,
-                                   pt_size = 2,
+                                   pt_size = 0.5,
                                    orange_green_weight = 0.5) {
   xcol <- paste0("Peak_", base)
   ycol <- paste0("Trough_", base)
@@ -458,7 +458,7 @@ plot_peak_trough_blend <- function(df, model_row, base,
     blue  = p
   )
   
-  ggplot(df, aes(.data[[xcol]], .data[[ycol]])) +
+  g <- ggplot(df, aes(.data[[xcol]], .data[[ycol]])) +
     geom_point(color = df$blend_col, size = pt_size) +
     geom_point(
       data = model_row,
@@ -467,9 +467,11 @@ plot_peak_trough_blend <- function(df, model_row, base,
       size = 5, shape = 21,
       fill = "white", color = "black", stroke = 1
     ) +
-    theme_classic() +
-    labs(title = base,
+    theme_minimal(base_size = 12) +
+    labs(subtitle = "Perturbation on both",
          x = xcol,
-         y = ycol,
-         subtitle = "Color = distance from 0 (|value|)")
+         y = ycol) +
+    theme(plot.subtitle = element_text(hjust = 0.5, size = 10))
+  
+  g
 }
