@@ -1,0 +1,184 @@
+=============================================================
+HUMAN N2 SLEEP DATA (SEED 6) - DISTANCE METRICS
+Generated: 2026-02-15 23:41:28 
+=============================================================
+
+===== 1. SIGMA POWER AMPLITUDE =====
+
+Data read:
+             Type  Phase       Sigma         sd
+1        Observed   Rise -0.10282157 0.02864349
+2       Simulated   Rise -0.05648462 0.01728332
+3  Simulated_true   Rise  0.38088179 0.06657980
+4        Observed   Peak  1.30462742 0.11469983
+5       Simulated   Peak  1.52473876 0.08349326
+6  Simulated_true   Peak  1.74272655 0.19509797
+7        Observed   Fall -0.09969584 0.03091367
+8       Simulated   Fall -0.05706611 0.01944328
+9  Simulated_true   Fall  0.40878403 0.07203844
+10       Observed Trough -0.35703935 0.05301822
+11      Simulated Trough -0.30401406 0.01866114
+12 Simulated_true Trough -0.25628064 0.01484707
+
+--- Peak-Trough Contrasts ---
+Observed: 1.662 
+Simulated: 1.829 
+Simulated_true: 1.999 
+Relative error (sim vs true): 8.52 %
+
+--- Distance Metrics ---
+Observed vs Simulated:
+  RMSE: 0.1175 
+  Euclidean distance: 0.235 
+  Max absolute difference: 0.2201 
+
+Simulated vs Ground Truth:
+  RMSE: 0.3384 
+  Euclidean distance: 0.6768 
+  Max absolute difference: 0.4659 
+
+
+===== 2. PHASE DURATION =====
+
+Data read:
+             Type  Phase  Duration         sd
+1        Observed   Fall  3.459872 0.47812275
+2        Observed   Peak  2.544053 0.15681430
+3        Observed   Rise  3.484119 0.46835941
+4        Observed Trough  9.165275 1.87502108
+5       Simulated   Fall  5.001278 0.39073002
+6       Simulated   Peak  2.775308 0.13163672
+7       Simulated   Rise  5.081743 0.37474404
+8       Simulated Trough 14.269185 1.26384213
+9  Simulated_true   Fall  3.578238 0.20047586
+10 Simulated_true   Peak  1.437252 0.09188204
+11 Simulated_true   Rise  3.526761 0.18850215
+12 Simulated_true Trough 19.901302 1.85487390
+
+--- Distance Metrics ---
+Observed vs Simulated:
+  RMSE: 2.785 sec
+  Max absolute difference: 5.104 sec
+  Largest deviation in phase: Trough 
+
+Simulated vs Ground Truth:
+  RMSE: 3.08 sec
+  Max absolute difference: 5.632 sec
+
+
+===== 3. PHASE PROPORTION PER BOUT =====
+
+Data read:
+             Type  Phase      Ratio          sd
+1        Observed   Fall 0.19603182 0.007741917
+2        Observed   Peak 0.15505304 0.016431994
+3        Observed   Rise 0.19653509 0.008487679
+4        Observed Trough 0.45238005 0.023192590
+5       Simulated   Fall 0.19467381 0.011480967
+6       Simulated   Peak 0.11498633 0.008313089
+7       Simulated   Rise 0.19540388 0.011483507
+8       Simulated Trough 0.49493598 0.018187349
+9  Simulated_true   Fall 0.12251551 0.008760045
+10 Simulated_true   Peak 0.04854799 0.007123233
+11 Simulated_true   Rise 0.11896795 0.008556242
+12 Simulated_true Trough 0.70996855 0.022988781
+
+--- Distance Metrics ---
+Observed vs Simulated:
+  RMSE: 0.0292 
+  Max absolute difference: 0.0426 ( 4.26 % absolute)
+  Largest deviation in phase: Trough 
+    Observed: 0.4524 ( 45.2 %)
+    Simulated: 0.4949 ( 49.5 %)
+
+Simulated vs Ground Truth:
+  RMSE: 0.1242 
+  Max absolute difference: 0.215 
+
+
+===== 4. PHASE COUNT PER MINUTE (EVENT RATE) =====
+
+Data read:
+             Type  Phase    Count        sd
+1        Observed   Fall 3.472964 0.4091219
+2        Observed   Peak 3.676980 0.4239558
+3        Observed   Rise 3.463839 0.4018028
+4        Observed Trough 3.111482 0.3789980
+5       Simulated   Fall 2.438665 0.2096532
+6       Simulated   Peak 2.552970 0.2164888
+7       Simulated   Rise 2.403712 0.2104180
+8       Simulated Trough 2.199447 0.1926452
+9  Simulated_true   Fall 2.128537 0.2336715
+10 Simulated_true   Peak 2.027549 0.2193333
+11 Simulated_true   Rise 2.074919 0.2271898
+12 Simulated_true Trough 2.214163 0.2210532
+
+--- Distance Metrics ---
+Observed vs Simulated:
+  RMSE: 1.035 counts/min
+  Max absolute difference: 1.124 counts/min
+  Largest deviation in phase: Peak 
+
+Simulated vs Ground Truth:
+  RMSE: 0.347 counts/min
+  Max absolute difference: 0.525 counts/min
+
+
+===== 5. PHASE TRANSITION PATTERNS =====
+
+Data read (first 20 rows):
+        Type From To Direction   Pattern        Ratio
+1   Observed    1  1      1->1      Loop 0.7054961469
+2   Observed    1  2      1->2 Canonical 0.2930067363
+3   Observed    1  3      1->3      Skip 0.0008040297
+4   Observed    1  4      1->4   Reverse 0.0006930871
+5   Observed    2  1      2->1   Reverse 0.0270182756
+6   Observed    2  2      2->2      Loop 0.6030602096
+7   Observed    2  3      2->3 Canonical 0.3693570988
+8   Observed    2  4      2->4      Skip 0.0005644160
+9   Observed    3  1      3->1      Skip 0.0118766624
+10  Observed    3  2      3->2   Reverse 0.0199457570
+11  Observed    3  3      3->3      Loop 0.7061779472
+12  Observed    3  4      3->4 Canonical 0.2619996334
+13  Observed    4  1      4->1 Canonical 0.1157687151
+14  Observed    4  2      4->2      Skip 0.0002466416
+15  Observed    4  3      4->3   Reverse 0.0003992694
+16  Observed    4  4      4->4      Loop 0.8835853739
+17 Simulated    1  1      1->1      Loop 0.7950336163
+18 Simulated    1  2      1->2 Canonical 0.2032621818
+19 Simulated    1  3      1->3      Skip 0.0008599674
+20 Simulated    1  4      1->4   Reverse 0.0008442345
+
+--- Transition Pattern Summary ---
+
+Loop transitions:
+  Observed: mean = 72.46%, range = [60.31 - 88.36%]
+  Simulated: mean = 78.66%, range = [63.32 - 92.59%]
+
+Canonical transitions:
+  Observed: mean = 26%, range = [11.58 - 36.94%]
+  Simulated: mean = 20.18%, range = [7.35 - 34.4%]
+
+Skip transitions:
+  Observed: mean = 0.34%, range = [0.02 - 1.19%]
+  Simulated: mean = 0.21%, range = [0.02 - 0.66%]
+
+Reverse transitions:
+  Observed: mean = 1.2%, range = [0.04 - 2.7%]
+  Simulated: mean = 0.95%, range = [0.04 - 2.22%]
+
+--- Transition Matrix Distance Metrics ---
+Observed vs Simulated:
+  Euclidean distance: 0.1853 
+  RMSE: 0.0463 
+  Max absolute difference: 0.0897 
+
+Simulated vs Ground Truth:
+  Euclidean distance: 0.549 
+  RMSE: 0.1372 
+  Max absolute difference: 0.3796 
+
+=============================================================
+CALCULATION COMPLETE
+Report saved to: data/stat/s0_3_human_phase_metrics_report_20260215_234127.txt 
+=============================================================
