@@ -321,14 +321,14 @@ g17 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "
   labs(x = "Hilbert transform using smoothened curve", y = "Hilbert transform using\ntrue curve") + guides(color = "none")
 
 g15 <- ggplot(subset(d1, Metric == "F1"), aes(Span, mean, fill = mean == max(mean))) + 
-  geom_bar(stat = "identity") + geom_errorbar(aes(ymin = mean - sd, ymax = mean + sd)) +
+  geom_bar(stat = "identity") + 
   scale_fill_manual(values = c("gray10", "red")) + 
   scale_y_continuous(breaks = seq(0,0.6,0.1),limits = c(0,0.6)) +
   guides(fill = "none") + labs(y = "F1 score") + ggtitle("Loess + fill with trough") + 
   theme_minimal(base_size = 12) + theme(plot.title = element_text(size = 10))
 
 g16 <- ggplot(subset(d2, Metric == "F1"), aes(Span, mean, fill = mean == max(mean))) + 
-  geom_bar(stat = "identity") + geom_errorbar(aes(ymin = mean - sd, ymax = mean + sd)) +
+  geom_bar(stat = "identity") + 
   scale_fill_manual(values = c("gray10", "red")) + 
   scale_y_continuous(breaks = seq(0,0.6,0.1),limits = c(0,0.6)) +
   guides(fill = "none") + labs(y = "F1 score") + ggtitle("Loess") + theme_minimal(base_size = 12) +
