@@ -14,9 +14,9 @@ sigma_duration <- read.csv(paste0("data/figure/", script_prefix, "_mean_phase_pr
 sigma_duration$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration$Phase, 1:4)]
 sigma_duration$Phase <- factor(sigma_duration$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 
+col3 <- c("#1B1F3B", "#00C2D1", "#B000B5")
 
-
-g1 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
+g5 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
   theme_minimal(base_size = 12) +
   geom_path(aes(x,y), data.frame(x=3.5,y=c(1.3,1.1),Type="Observed"), arrow = arrow(length = unit(0.2, "lines"), type = "closed"), color="gray30") +
   geom_label(aes(3.5, ifelse(Type == "Observed", 1.375, 1.65), 
@@ -46,7 +46,7 @@ g1 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1
         axis.title.x = element_blank())
 
 
-g2 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1), Ratio, color = Next)) + 
+g6 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1), Ratio, color = Next)) + 
   geom_line(linewidth = 1) + 
   theme_minimal(base_size = 12) +
   geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
@@ -64,13 +64,6 @@ g2 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1)
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
 
-p1 <- (g1 / g2) +
-  plot_annotation(tag_levels = "a") &
-  theme(plot.tag = element_text(face = 'bold', size = 20))
-
-ggsave(paste0("figure/", script_prefix, "_1_phase_proportion.png"), plot = p1, width = 11, height = 5)
-
-
 
 
 sigma_duration_ratio <- read.csv(paste0("data/figure/", script_prefix, "_mean_duration_within_epoch.csv"))
@@ -87,7 +80,7 @@ sigma_count <- read.csv(paste0("data/figure/", script_prefix, "_mean_count_withi
 sigma_count$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_count$Phase, 1:4)]
 sigma_count$Phase <- factor(sigma_count$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 
-col3 <- c("#1B1F3B", "#00C2D1", "#B000B5")
+
 
 g1 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1), Ratio, color = Type)) + 
   theme_minimal(base_size = 12) +
@@ -183,11 +176,21 @@ g4 <- ggplot(sigma_count, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1), C
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
 
-p2 <- (g1 / g3 / g2 / g4) +
+
+
+p1 <- (g5 / g2 / g4 / g6) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_2_phase_durations.png"), plot = p2,  width = 11, height = 10)
+ggsave(paste0("figure/", script_prefix, "_1_phase_proportion.png"), plot = p1, width = 11, height = 10)
+
+
+
+p2 <- (g1 / g3) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+
+ggsave(paste0("figure/", script_prefix, "_2_phase_durations.png"), plot = p2,  width = 11, height = 5)
 
 
 
