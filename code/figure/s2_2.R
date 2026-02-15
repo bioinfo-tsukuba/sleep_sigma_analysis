@@ -260,3 +260,84 @@ p6 <- (((p2 | p3) + plot_layout(widths = c(1,1.35))) /
 ggsave(paste0("figure/", script_prefix, "_2_loess_vs_butter_other_seed.png"),
        plot = p6, width = 11, height = 4)
 
+
+
+
+human_duration <- read.csv("data/figure/s2_2_N2_duration_distribution_v2.csv")
+mouse_duration <- read.csv("data/figure/s1_3_NREM_duration_distribution.csv")
+weight_df <- rbind(read.csv("data/figure/s1_3_NREM_KL_weight.csv"),
+                   read.csv("data/figure/s2_2_N2_KL_weight_v2.csv")[,-2])
+weight_df$Stage <- rep(c("Mouse NREM", "Human N2"), each = 20)
+
+g12 <- ggplot(human_duration, aes(Duration / 60)) +
+  geom_histogram(aes(fill = Type), position = position_dodge()) +
+  geom_density(aes(y = after_stat(density) * 25000, color = Type), linewidth = 1) +
+  scale_fill_manual(values = c("orange", "lightblue"), name = "Human N2 sleep bout", labels = c("Observed (4,496 bouts)", "Simulated (1,200 bouts)")) +
+  scale_color_manual(values = c("orange", "lightblue"), name = "Human N2 sleep bout", labels = c("Observed (4,496 bouts)", "Simulated (1,200 bouts)")) +
+  theme_minimal(base_size = 12) + labs(x = "Duration (min)", y = "Count") +
+  theme(legend.position = c(1,1), legend.justification = c(1,1))
+
+g13 <- ggplot(mouse_duration, aes(Duration / 60)) +
+  geom_histogram(aes(fill = Type), position = position_dodge()) +
+  geom_density(aes(y = after_stat(density) * 750, color = Type), linewidth = 1) +
+  scale_fill_manual(values = c("orange", "lightblue"), name = "Mouse NREM sleep bout", labels = c("Observed (1,183 bouts)", "Simulated (1,200 bouts)")) +
+  scale_color_manual(values = c("orange", "lightblue"), name = "Mouse NREM sleep bout", labels = c("Observed (1,183 bouts)", "Simulated (1,200 bouts)")) +
+  theme_minimal(base_size = 12) + labs(x = "Duration (min)", y = "Count") +
+  theme(legend.position = c(1,1), legend.justification = c(1,1))
+
+g14 <- ggplot(weight_df, aes(mHz, Weight, color = Stage)) + geom_line(linewidth = 1.5) +
+  scale_color_manual(values = c("#F8766D", "#619CFF")) +
+  theme_minimal(base_size = 12) + ylab("Weight for sKL divergence") +
+  theme(legend.position = c(1,1), legend.justification = c(1,1))
+
+
+p7 <- (g13 | g12 | g14) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+ggsave(paste0("figure/", script_prefix, "_3_bout_distribution_KL_weight.png"),
+       plot = p7, width = 11, height = 2.5)
+
+
+
+
+d <- readRDS(paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_summary_seed_6.rds"))
+cm_df <- read.csv(paste0("data/figure/", script_prefix, "_loess_confusion_matrix_seed_6.csv"))
+cm_df$Type <- ifelse(cm_df$Type == "Original", "Loess", "Loess + fill with trough")
+cm_df$Type <- factor(cm_df$Type, levels = c("Loess", "Loess + fill with trough"))
+d1 <- subset(d[["Loess"]], Type == "Fixed")
+d2 <- subset(d[["Loess"]], Type == "Original")
+
+g17 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")), 
+                  factor(Event_true, levels = c("Rise", "Peak", "Fall", "Trough")[4:1]), 
+                  fill = mean)) + 
+  geom_tile() + 
+  scale_fill_viridis_c(option = "E", label = scales::label_percent(accuracy = 1), name = "Mean density") +
+  geom_text(aes(label = round(100 * mean, 2), color = mean), size = 3,
+            color = ifelse(cm_df$Event_true == "Trough" & 
+                             cm_df$Event_pred == "Trough",
+                           "gray10", "gray95")) + 
+  theme_minimal(base_size = 12) +
+  facet_wrap(~Type, nrow = 1) +
+  labs(x = "Hilbert transform using smoothened curve", y = "Hilbert transform using\ntrue curve") + guides(color = "none")
+
+g15 <- ggplot(subset(d1, Metric == "F1"), aes(Span, mean, fill = mean == max(mean))) + 
+  geom_bar(stat = "identity") + geom_errorbar(aes(ymin = mean - sd, ymax = mean + sd)) +
+  scale_fill_manual(values = c("gray10", "red")) + 
+  scale_y_continuous(breaks = seq(0,0.6,0.1),limits = c(0,0.6)) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle("Loess + fill with trough") + 
+  theme_minimal(base_size = 12) + theme(plot.title = element_text(size = 10))
+
+g16 <- ggplot(subset(d2, Metric == "F1"), aes(Span, mean, fill = mean == max(mean))) + 
+  geom_bar(stat = "identity") + geom_errorbar(aes(ymin = mean - sd, ymax = mean + sd)) +
+  scale_fill_manual(values = c("gray10", "red")) + 
+  scale_y_continuous(breaks = seq(0,0.6,0.1),limits = c(0,0.6)) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle("Loess") + theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(size = 10))
+
+
+p8 <- (g17 | wrap_elements(full = (g15 | g16))) +
+  plot_layout(widths = c(1,1.5)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+ggsave(paste0("figure/", script_prefix, "_4_confusion_matrix.png"),
+       plot = p8, width = 11, height = 2.5)
