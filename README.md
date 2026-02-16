@@ -214,3 +214,101 @@ At present, however, a unified framework that enables such comparisons remains l
 In the present study, we treated sigma power fluctuation as an observed time series and defined a smooth latent temporal structure in terms of canonical motifs—rise, peak, fall, and trough—so that these motifs could be estimated and compared as discrete features across individuals, groups, and within-bout progression. We constructed a generative model that explicitly incorporates this motif structure, enabling quantitative benchmarking of estimation accuracy and methodological validity using simulated data. The Hilbert transform was used solely as a computational tool to extract motifs from smoothed time series according to consistent rules, without attributing physiological meaning to instantaneous phase; thus, periodicity was not assumed.
 
 We then applied the resulting procedure to observed data and found that, in both humans and mice, peak duration increased whereas trough duration decreased from the beginning to the end of NREM sleep bouts. In humans, these within-bout temporal changes further exhibited age dependence. Finally, simulations in which transition probabilities were systematically varied showed that reproducing the observed age-related effect sizes required age- and time-dependent modulation of transition probabilities associated with both peak and trough states, serving as an internal consistency check on the robustness of the interpretation. Together, these results provide a computational framework for estimating and validating temporal organization underlying sigma power fluctuation across entire NREM sleep bouts.
+
+
+
+
+# Paper title, abstract, and discussion template
+
+## Paper title (candidates)
+
+1. **Estimating phase motifs reveals age- and time-dependent reorganization of infraslow sigma-power fluctuations during NREM sleep**
+2. **A phase-motif framework for quantifying infraslow sigma-power dynamics across NREM sleep bouts in mice and humans**
+3. **Discrete phase motifs uncover within-bout and age-dependent modulation of infraslow sigma-power structure in human N2 sleep**
+4. **From spectra to structure: phase-motif estimation and simulation-based validation of infraslow sigma fluctuations**
+5. **Phase-motif estimation with simulation-grounded validation quantifies infraslow sigma dynamics across sleep-bout progression**
+
+(Short, general option: **“Phase motifs quantify infraslow sigma dynamics across NREM sleep bouts”**.)
+
+---
+
+## Paper abstract (draft)
+
+Sleep EEG contains nested temporal organization spanning seconds to minutes. Infraslow fluctuations of sigma-band power (~10–15 Hz) during NREM sleep have been reported in mice and humans and have been linked to arousability and autonomic/neuromodulatory signatures, yet the temporal organization of these fluctuations across sleep bouts remains difficult to quantify without assuming strict periodicity. Here we introduce a phase-motif framework that treats sigma-power fluctuations as an observed time series generated from an underlying latent modulation, and defines latent temporal structure as canonical phase motifs (Rise, Peak, Fall, Trough) extracted from a smoothed time series using the Hilbert transform as a computational tool rather than as evidence of a physiological oscillator.
+
+We developed a generative model that produces quasi-cyclic sigma-power dynamics via an ordered four-state Markov scaffold with state-specific dwell times and a log-normal observation model, and tuned model parameters by Bayesian optimization to match observed infraslow spectral properties. Using simulated data with known latent structure, we benchmarked multiple phase-extraction pipelines and found that loess smoothing followed by Hilbert-phase discretization most accurately recovered motif labels and continuous phase trajectories. We then quantified motif-dependent amplitude, occupancy (duration, event rate, proportion), and transition structure in both observed and simulated data.
+
+Applying this framework to mouse NREM sleep and human N2 sleep, we found that motif properties were broadly conserved between observed and simulated data, with strongest agreement in motif-dependent amplitude ordering and transition structure. Across bout progression, Peak duration increased while Trough duration decreased from onset to offset in both species. In humans, these within-bout changes exhibited age dependence, yielding opposite-sign coefficients for Peak versus Trough in mixed-effects models. To test whether this sign opposition could arise from analytical artifacts, we performed Monte Carlo simulations imposing age/time/interaction perturbations selectively on Peak and/or Trough transition probabilities and evaluated whether real-data coefficients overlapped the simulated coefficient distributions. Real-data age coefficients overlapped simulations primarily when both Peak and Trough were perturbed, whereas time and interaction effects could overlap under Peak-only perturbations; results were qualitatively unchanged without trough-filling correction. Together, these findings provide a validated computational framework for comparing infraslow sigma temporal structure across individuals, groups, and bout progression, and suggest phase-specific biological modulation of sigma dynamics that cannot be explained by single-state perturbations alone.
+
+---
+
+## Discussion template (outline with placeholders)
+
+### 1. Summary of main contributions
+
+* **Framework:** Phase-motif estimation to quantify latent temporal structure of infraslow sigma-power fluctuations without assuming periodicity.
+* **Validation:** Simulation + Bayesian optimization + ground-truth benchmarking to validate motif estimation.
+* **Cross-species finding:** Conserved bout-progression pattern (Peak duration increases; Trough duration decreases toward bout end) in mouse NREM and human N2.
+* **Human age dependence:** Age-dependent modulation of within-bout structure, including opposite-sign Peak vs Trough effects in GLMM.
+* **Artifact control:** Monte Carlo perturbation study indicates observed age effects are unlikely to be generated solely by the analytical pipeline.
+
+### 2. Interpretation: what the phase motifs capture biologically
+
+* Motifs as **computational descriptors** of smoothed sigma-power structure (not proof of an intrinsic oscillator).
+* Candidate physiological correlates:
+
+  * spindle propensity / thalamocortical excitability,
+  * arousal threshold and microarousal susceptibility,
+  * neuromodulatory tone (e.g., LC-related signatures),
+  * coupling to autonomic variables (pupil, HR).
+
+### 3. Bout-progression effects shared across species
+
+* Restate observation (Peak↑, Trough↓ across bout time bins).
+* Mechanistic interpretations to discuss:
+
+  * systematic changes in NREM microarchitecture across bout progression,
+  * coordination with upcoming transitions (NREM→REM or wake),
+  * potential functional role of alternating high/low sigma phases.
+
+### 4. Human age dependence and implications
+
+* Describe how within-bout effects change with age and what “opposite-sign” implies.
+* Potential mechanisms:
+
+  * age-related changes in spindle generation circuitry,
+  * altered neuromodulatory/arousal systems,
+  * fragmentation and N2 stability changes with age.
+* Emphasize distinction: minimal age effects on spectral summaries vs clear age effects on **temporal structure**.
+
+### 5. Why the artifact analysis matters (and what it suggests)
+
+* Core empirical pattern to state:
+
+  * **Age:** real-data coefficient location overlaps simulated distributions mainly under **dual-phase (Peak+Trough) perturbations**; single-phase perturbations tend to shift both estimated Peak and Trough coefficients in the same direction.
+  * **Time/interaction:** overlap can occur under Peak-only perturbations.
+  * **Robustness:** similar results without trough-filling.
+* Interpretation:
+
+  * sign-opposition is unlikely to be a trivial byproduct of phase estimation,
+  * suggests coordinated modulation of transition dynamics linked to both Peak and Trough.
+
+### 6. Methodological considerations and limitations
+
+* Hilbert phase used as a computational device; smoothing choice and noise sensitivity (especially in human data).
+* Trough-filling as pragmatic correction; note robustness check without it.
+* Model mismatch focused in occupancy metrics (especially event rate): what features might be missing (nonstationarity, bout-edge effects, drift, heteroskedasticity).
+* Simplifying assumptions of the generative scaffold (ordered four-state Markov; linear time dependence); alternatives (semi-Markov, hierarchical HMM, continuous latent processes).
+* Multi-center heterogeneity and QC/anomaly detection considerations.
+
+### 7. Future directions
+
+* Extend motifs to other bands and cross-frequency interactions.
+* Link motifs to physiology where available (pupil/HR/LC proxies) and to state-transition outcomes.
+* Improve generative model (bout-edge priors, time-varying transitions beyond linear, subject-level random effects).
+* Apply to clinical or pharmacological datasets.
+
+### 8. Concluding paragraph (template)
+
+* Re-state: a structure-aware framework for comparing infraslow sigma dynamics across bouts, species, and age.
+* Close: results support phase-specific biological modulation beyond spectral summaries, and provide a validated basis for future mechanistic and translational studies.
