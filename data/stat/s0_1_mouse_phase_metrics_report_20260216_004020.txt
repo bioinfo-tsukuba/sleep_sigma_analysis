@@ -1,6 +1,6 @@
 =============================================================
 MOUSE NREM SLEEP DATA - DISTANCE METRICS
-Generated: 2026-02-15 23:41:52 
+Generated: 2026-02-16 00:40:20 
 =============================================================
 
 ===== 1. SIGMA POWER AMPLITUDE =====
@@ -37,6 +37,30 @@ Simulated vs Ground Truth:
   Euclidean distance: 0.2267 
   Max absolute difference: 0.218 
 
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 0.0124 
+  RMSE(sim,true): 0.1134 
+  Error ratio (obs-sim / sim-true): 0.109 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 21.29% 
+    sim-true: 194.94% 
+  %RMSE (relative to range):
+    obs-sim: 1.08% 
+    sim-true: 9.85% 
+  %MaxDiff (relative to mean):
+    obs-sim: 25.28% 
+
+Standardized differences (z-scores):
+  z = (obs - sim) / sqrt(sd_obs^2 + sd_sim^2)
+    Fall: -0.329
+    Peak: -0.276
+    Rise: 1.585
+    Trough: 0.605
+  Max |z|: 1.585 in phase: Rise 
+
 
 ===== 2. PHASE DURATION =====
 
@@ -64,6 +88,30 @@ Observed vs Simulated:
 Simulated vs Ground Truth:
   RMSE: 1.242 sec
   Max absolute difference: 1.517 sec
+
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 0.8364 
+  RMSE(sim,true): 1.2421 
+  Error ratio (obs-sim / sim-true): 0.673 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 8.28% 
+    sim-true: 12.3% 
+  %RMSE (relative to range):
+    obs-sim: 25.32% 
+    sim-true: 37.6% 
+  %MaxDiff (relative to mean):
+    obs-sim: 12.98% 
+
+Standardized differences (z-scores):
+  z = (obs - sim) / sqrt(sd_obs^2 + sd_sim^2)
+    Fall: -1.86
+    Peak: -0.959
+    Rise: -0.97
+    Trough: -0.962
+  Max |z|: 1.86 in phase: Fall 
 
 
 ===== 3. PHASE PROPORTION PER BOUT =====
@@ -95,6 +143,30 @@ Simulated vs Ground Truth:
   RMSE: 0.0251 
   Max absolute difference: 0.0434 
 
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 0.0093 
+  RMSE(sim,true): 0.0251 
+  Error ratio (obs-sim / sim-true): 0.369 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 3.7% 
+    sim-true: 10.03% 
+  %RMSE (relative to range):
+    obs-sim: 8.83% 
+    sim-true: 23.9% 
+  %MaxDiff (relative to mean):
+    obs-sim: 6.13% 
+
+Standardized differences (z-scores):
+  z = (obs - sim) / sqrt(sd_obs^2 + sd_sim^2)
+    Fall: -1.911
+    Peak: 0.098
+    Rise: 1.661
+    Trough: 0.553
+  Max |z|: 1.911 in phase: Fall 
+
 
 ===== 4. PHASE COUNT PER MINUTE (EVENT RATE) =====
 
@@ -122,6 +194,30 @@ Observed vs Simulated:
 Simulated vs Ground Truth:
   RMSE: 0.076 counts/min
   Max absolute difference: 0.114 counts/min
+
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 0.1087 
+  RMSE(sim,true): 0.0764 
+  Error ratio (obs-sim / sim-true): 1.424 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 7.18% 
+    sim-true: 5.04% 
+  %RMSE (relative to range):
+    obs-sim: 34.55% 
+    sim-true: 24.27% 
+  %MaxDiff (relative to mean):
+    obs-sim: 9.28% 
+
+Standardized differences (z-scores):
+  z = (obs - sim) / sqrt(sd_obs^2 + sd_sim^2)
+    Fall: 0.957
+    Peak: 0.778
+    Rise: 1.62
+    Trough: 2.072
+  Max |z|: 2.072 in phase: Trough 
 
 
 ===== 5. PHASE TRANSITION PATTERNS =====
@@ -178,7 +274,23 @@ Simulated vs Ground Truth:
   RMSE: 0.0087 
   Max absolute difference: 0.0162 
 
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 0.0061 
+  RMSE(sim,true): 0.0087 
+  Error ratio (obs-sim / sim-true): 0.699 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 2.44% 
+    sim-true: 3.49% 
+  %RMSE (relative to range):
+    obs-sim: 0.67% 
+    sim-true: 0.95% 
+  %MaxDiff (relative to mean):
+    obs-sim: 5.83% 
+
 =============================================================
 CALCULATION COMPLETE
-Report saved to: data/stat/s0_1_mouse_phase_metrics_report_20260215_234152.txt 
+Report saved to: s0_1_mouse_phase_metrics_report_20260216_004020.txt 
 =============================================================

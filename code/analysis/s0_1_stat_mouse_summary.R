@@ -4,6 +4,87 @@
 
 setwd("~/Projects/Sigma_state_space/")
 
+
+# Calculate RMSE
+calc_rmse <- function(x, y) {
+  sqrt(mean((x - y)^2))
+}
+
+# Calculate standardized error metrics
+calc_error_scale_metrics <- function(obs, sim, true, sd_obs = NULL, sd_sim = NULL, phases = NULL) {
+  result <- list()
+  
+  # Basic RMSE
+  rmse_obs_sim <- calc_rmse(obs, sim)
+  rmse_sim_true <- calc_rmse(sim, true)
+  result$rmse_obs_sim <- rmse_obs_sim
+  result$rmse_sim_true <- rmse_sim_true
+  
+  # Error ratio
+  result$error_ratio <- if (rmse_sim_true > 1e-10) rmse_obs_sim / rmse_sim_true else NA
+  
+  # Unitless metrics (using obs as baseline)
+  mean_obs <- mean(obs)
+  range_obs <- max(obs) - min(obs)
+  max_diff_obs_sim <- max(abs(obs - sim))
+  
+  # % RMSE relative to mean
+  result$pct_rmse_mean <- if (abs(mean_obs) > 1e-10) (rmse_obs_sim / abs(mean_obs)) * 100 else NA
+  result$pct_rmse_mean_true <- if (abs(mean_obs) > 1e-10) (rmse_sim_true / abs(mean_obs)) * 100 else NA
+  
+  # % RMSE relative to range
+  result$pct_rmse_range <- if (range_obs > 1e-10) (rmse_obs_sim / range_obs) * 100 else NA
+  result$pct_rmse_range_true <- if (range_obs > 1e-10) (rmse_sim_true / range_obs) * 100 else NA
+  
+  # % Max diff relative to mean
+  result$pct_maxdiff_mean <- if (abs(mean_obs) > 1e-10) (max_diff_obs_sim / abs(mean_obs)) * 100 else NA
+  
+  # Z-scores (if sd provided)
+  if (!is.null(sd_obs) && !is.null(sd_sim)) {
+    pooled_sd <- sqrt(sd_obs^2 + sd_sim^2)
+    z_scores <- (obs - sim) / pooled_sd
+    z_scores[pooled_sd < 1e-10] <- NA  # Avoid division by zero
+    
+    result$z_scores <- z_scores
+    result$max_abs_z <- max(abs(z_scores), na.rm = TRUE)
+    result$max_z_phase <- if (!is.null(phases)) phases[which.max(abs(z_scores))] else which.max(abs(z_scores))
+  }
+  
+  return(result)
+}
+
+# Print error scale summary
+print_error_scale_summary <- function(metrics) {
+  cat("\n--- Error-scale Summaries (unitless / %) ---\n")
+  cat("Basic RMSE:\n")
+  cat("  RMSE(obs,sim):", round(metrics$rmse_obs_sim, 4), "\n")
+  cat("  RMSE(sim,true):", round(metrics$rmse_sim_true, 4), "\n")
+  cat("  Error ratio (obs-sim / sim-true):",
+      if (is.na(metrics$error_ratio)) "NA" else round(metrics$error_ratio, 3), "\n")
+  
+  cat("\nNormalized by observed data:\n")
+  cat("  %RMSE (relative to mean):\n")
+  cat("    obs-sim:", if (is.na(metrics$pct_rmse_mean)) "NA" else paste0(round(metrics$pct_rmse_mean, 2), "%"), "\n")
+  cat("    sim-true:", if (is.na(metrics$pct_rmse_mean_true)) "NA" else paste0(round(metrics$pct_rmse_mean_true, 2), "%"), "\n")
+  
+  cat("  %RMSE (relative to range):\n")
+  cat("    obs-sim:", if (is.na(metrics$pct_rmse_range)) "NA" else paste0(round(metrics$pct_rmse_range, 2), "%"), "\n")
+  cat("    sim-true:", if (is.na(metrics$pct_rmse_range_true)) "NA" else paste0(round(metrics$pct_rmse_range_true, 2), "%"), "\n")
+  
+  cat("  %MaxDiff (relative to mean):\n")
+  cat("    obs-sim:", if (is.na(metrics$pct_maxdiff_mean)) "NA" else paste0(round(metrics$pct_maxdiff_mean, 2), "%"), "\n")
+  
+  if (!is.null(metrics$z_scores)) {
+    cat("\nStandardized differences (z-scores):\n")
+    cat("  z = (obs - sim) / sqrt(sd_obs^2 + sd_sim^2)\n")
+    for (i in seq_along(metrics$z_scores)) {
+      phase_name <- if (!is.null(names(metrics$z_scores))) names(metrics$z_scores)[i] else paste0("Phase", i)
+      cat("    ", phase_name, ": ", round(metrics$z_scores[i], 3), "\n", sep="")
+    }
+    cat("  Max |z|:", round(metrics$max_abs_z, 3), "in phase:", metrics$max_z_phase, "\n")
+  }
+}
+
 # Set paths
 data_dir <- "data/figure"
 
@@ -70,6 +151,17 @@ cat("  RMSE:", round(rmse_sim_true, 4), "\n")
 cat("  Euclidean distance:", round(euclidean_sim_true, 4), "\n")
 cat("  Max absolute difference:", round(max_diff_sim_true, 4), "\n")
 
+# Calculate standardized metrics with SD
+sd_obs <- sigma_data$sd[sigma_data$Type == "Observed"]
+sd_sim <- sigma_data$sd[sigma_data$Type == "Simulated"]
+names_vec <- phases
+names(names_vec) <- phases
+
+error_metrics <- calc_error_scale_metrics(sigma_obs, sigma_sim, sigma_true,
+                                          sd_obs, sd_sim, phases)
+names(error_metrics$z_scores) <- phases
+print_error_scale_summary(error_metrics)
+
 # ===== 2. PHASE DURATION =====
 cat("\n\n===== 2. PHASE DURATION =====\n")
 duration_file <- file.path(data_dir, "s1_5_phase_duration.csv")
@@ -97,6 +189,14 @@ cat("  Largest deviation in phase:", phases_dur[max_diff_idx], "\n")
 cat("\nSimulated vs Ground Truth:\n")
 cat("  RMSE:", round(rmse_sim_true, 3), "sec\n")
 cat("  Max absolute difference:", round(max_diff_sim_true, 3), "sec\n")
+
+# Calculate standardized metrics with SD
+sd_obs_dur <- duration_data$sd[duration_data$Type == "Observed"]
+sd_sim_dur <- duration_data$sd[duration_data$Type == "Simulated"]
+error_metrics_dur <- calc_error_scale_metrics(duration_obs, duration_sim, duration_true,
+                                              sd_obs_dur, sd_sim_dur, phases_dur)
+names(error_metrics_dur$z_scores) <- phases_dur
+print_error_scale_summary(error_metrics_dur)
 
 # ===== 3. PHASE PROPORTION PER BOUT =====
 cat("\n\n===== 3. PHASE PROPORTION PER BOUT =====\n")
@@ -131,6 +231,14 @@ cat("\nSimulated vs Ground Truth:\n")
 cat("  RMSE:", round(rmse_sim_true, 4), "\n")
 cat("  Max absolute difference:", round(max_diff_sim_true, 4), "\n")
 
+# Calculate standardized metrics with SD
+sd_obs_prop <- proportion_data$sd[proportion_data$Type == "Observed"]
+sd_sim_prop <- proportion_data$sd[proportion_data$Type == "Simulated"]
+error_metrics_prop <- calc_error_scale_metrics(prop_obs, prop_sim, prop_true,
+                                               sd_obs_prop, sd_sim_prop, phases_prop)
+names(error_metrics_prop$z_scores) <- phases_prop
+print_error_scale_summary(error_metrics_prop)
+
 # ===== 4. PHASE COUNT PER MINUTE =====
 cat("\n\n===== 4. PHASE COUNT PER MINUTE (EVENT RATE) =====\n")
 count_file <- file.path(data_dir, "s1_5_phase_count_per_min_per_episode.csv")
@@ -158,6 +266,14 @@ cat("  Largest deviation in phase:", phases_count[max_diff_idx], "\n")
 cat("\nSimulated vs Ground Truth:\n")
 cat("  RMSE:", round(rmse_sim_true, 3), "counts/min\n")
 cat("  Max absolute difference:", round(max_diff_sim_true, 3), "counts/min\n")
+
+# Calculate standardized metrics with SD
+sd_obs_count <- count_data$sd[count_data$Type == "Observed"]
+sd_sim_count <- count_data$sd[count_data$Type == "Simulated"]
+error_metrics_count <- calc_error_scale_metrics(count_obs, count_sim, count_true,
+                                                sd_obs_count, sd_sim_count, phases_count)
+names(error_metrics_count$z_scores) <- phases_count
+print_error_scale_summary(error_metrics_count)
 
 # ===== 5. PHASE TRANSITIONS =====
 cat("\n\n===== 5. PHASE TRANSITION PATTERNS =====\n")
@@ -207,6 +323,11 @@ cat("\nSimulated vs Ground Truth:\n")
 cat("  Euclidean distance:", round(euclidean_sim_true, 4), "\n")
 cat("  RMSE:", round(rmse_sim_true, 4), "\n")
 cat("  Max absolute difference:", round(max_diff_sim_true, 4), "\n")
+
+# Calculate standardized metrics (no SD for transitions)
+error_metrics_trans <- calc_error_scale_metrics(trans_obs, trans_sim, trans_true,
+                                                sd_obs = NULL, sd_sim = NULL, phases = NULL)
+print_error_scale_summary(error_metrics_trans)
 
 cat("\n=============================================================\n")
 cat("CALCULATION COMPLETE\n")

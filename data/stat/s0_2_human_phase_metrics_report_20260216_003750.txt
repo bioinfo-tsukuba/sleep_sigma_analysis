@@ -1,6 +1,6 @@
 =============================================================
 HUMAN N2 SLEEP DATA (SEED 6) - DISTANCE METRICS
-Generated: 2026-02-15 23:42:06 
+Generated: 2026-02-16 00:37:50 
 =============================================================
 
 ===== 1. SIGMA POWER AMPLITUDE =====
@@ -37,6 +37,30 @@ Simulated vs Ground Truth:
   Euclidean distance: 0.7492 
   Max absolute difference: 0.4821 
 
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 0.1294 
+  RMSE(sim,true): 0.3746 
+  Error ratio (obs-sim / sim-true): 0.345 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 96.06% 
+    sim-true: 278.13% 
+  %RMSE (relative to range):
+    obs-sim: 8.1% 
+    sim-true: 23.46% 
+  %MaxDiff (relative to mean):
+    obs-sim: 182.02% 
+
+Standardized differences (z-scores):
+  z = (obs - sim) / sqrt(sd_obs^2 + sd_sim^2)
+    Rise: -0.804
+    Peak: -1.758
+    Fall: -0.76
+    Trough: -1.174
+  Max |z|: 1.758 in phase: Peak 
+
 
 ===== 2. PHASE DURATION =====
 
@@ -64,6 +88,30 @@ Observed vs Simulated:
 Simulated vs Ground Truth:
   RMSE: 6.716 sec
   Max absolute difference: 13.132 sec
+
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 1.1471 
+  RMSE(sim,true): 6.7163 
+  Error ratio (obs-sim / sim-true): 0.171 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 28.61% 
+    sim-true: 167.52% 
+  %RMSE (relative to range):
+    obs-sim: 50.46% 
+    sim-true: 295.42% 
+  %MaxDiff (relative to mean):
+    obs-sim: 38.42% 
+
+Standardized differences (z-scores):
+  z = (obs - sim) / sqrt(sd_obs^2 + sd_sim^2)
+    Fall: -2.177
+    Peak: -1.002
+    Rise: -2.096
+    Trough: -1.891
+  Max |z|: 2.177 in phase: Fall 
 
 
 ===== 3. PHASE PROPORTION PER BOUT =====
@@ -95,6 +143,30 @@ Simulated vs Ground Truth:
   RMSE: 0.1898 
   Max absolute difference: 0.3269 
 
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 0.0285 
+  RMSE(sim,true): 0.1898 
+  Error ratio (obs-sim / sim-true): 0.15 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 11.4% 
+    sim-true: 75.93% 
+  %RMSE (relative to range):
+    obs-sim: 15.87% 
+    sim-true: 105.72% 
+  %MaxDiff (relative to mean):
+    obs-sim: 17.9% 
+
+Standardized differences (z-scores):
+  z = (obs - sim) / sqrt(sd_obs^2 + sd_sim^2)
+    Fall: -0.794
+    Peak: 2.207
+    Rise: -0.07
+    Trough: -1.548
+  Max |z|: 2.207 in phase: Peak 
+
 
 ===== 4. PHASE COUNT PER MINUTE (EVENT RATE) =====
 
@@ -122,6 +194,30 @@ Observed vs Simulated:
 Simulated vs Ground Truth:
   RMSE: 0.906 counts/min
   Max absolute difference: 1.28 counts/min
+
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 0.8167 
+  RMSE(sim,true): 0.9065 
+  Error ratio (obs-sim / sim-true): 0.901 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 21.75% 
+    sim-true: 24.14% 
+  %RMSE (relative to range):
+    obs-sim: 138.55% 
+    sim-true: 153.78% 
+  %MaxDiff (relative to mean):
+    obs-sim: 28.16% 
+
+Standardized differences (z-scores):
+  z = (obs - sim) / sqrt(sd_obs^2 + sd_sim^2)
+    Fall: 1.739
+    Peak: 2.432
+    Rise: 2.046
+    Trough: 1.288
+  Max |z|: 2.432 in phase: Peak 
 
 
 ===== 5. PHASE TRANSITION PATTERNS =====
@@ -178,7 +274,23 @@ Simulated vs Ground Truth:
   RMSE: 0.1461 
   Max absolute difference: 0.3891 
 
+--- Error-scale Summaries (unitless / %) ---
+Basic RMSE:
+  RMSE(obs,sim): 0.032 
+  RMSE(sim,true): 0.1461 
+  Error ratio (obs-sim / sim-true): 0.219 
+
+Normalized by observed data:
+  %RMSE (relative to mean):
+    obs-sim: 12.81% 
+    sim-true: 58.43% 
+  %RMSE (relative to range):
+    obs-sim: 3.89% 
+    sim-true: 17.73% 
+  %MaxDiff (relative to mean):
+    obs-sim: 22.36% 
+
 =============================================================
 CALCULATION COMPLETE
-Report saved to: data/stat/s0_2_human_phase_metrics_report_20260215_234206.txt 
+Report saved to: data/stat/s0_2_human_phase_metrics_report_20260216_003750.txt 
 =============================================================
