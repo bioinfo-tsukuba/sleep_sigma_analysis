@@ -50,7 +50,7 @@ g3 <- ggplot(df,
                      expand = expansion(mult = c(0, 0.05))) +
   theme(axis.text.x = element_blank(), axis.title = element_blank()) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
-                    labels = c("No smoothing", "Butterworth", "Loess"))
+                    labels = c("Baseline", "Butterworth", "Loess"))
 
 
 p1 <- (g1 | g2 | g3) + plot_layout(widths = c(4.5,4,1)) +
@@ -85,7 +85,7 @@ g5 <- ggplot(df,
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "") +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
-                    labels = c("No smoothing", "Butterworth", "Loess"))
+                    labels = c("Baseline", "Butterworth", "Loess"))
 p2 <- wrap_elements(full = ((g4 | g5) + plot_layout(widths = c(4,1))))
 
 
@@ -113,7 +113,7 @@ g7 <- ggplot(df,
   theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
-                    labels = c("No smoothing", "Butterworth", "Loess"))
+                    labels = c("Baseline", "Butterworth", "Loess"))
 p3 <- wrap_elements(full = ((g6 | g7) + plot_layout(widths = c(4,1))))
 
 
@@ -141,7 +141,7 @@ g9 <- ggplot(df,
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "") +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
-                    labels = c("No smoothing", "Butterworth", "Loess"))
+                    labels = c("Baseline", "Butterworth", "Loess"))
 p4 <- wrap_elements(full = ((g8 | g9) + plot_layout(widths = c(4,1))))
 
 
@@ -169,7 +169,7 @@ g11 <- ggplot(df,
   theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray70", "skyblue", "pink"), name = "Smoothing method",
-                    labels = c("No smoothing", "Butterworth", "Loess"))
+                    labels = c("Baseline", "Butterworth", "Loess"))
 p5 <- wrap_elements(full = ((g10 | g11) + plot_layout(widths = c(4,1))))
 
 
