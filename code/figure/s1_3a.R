@@ -58,7 +58,7 @@ g3 <- ggplot(simulated_and_actual_signal, aes(Time, Event, group = 1)) + geom_st
     size = 3
   ) + theme(axis.title = element_blank(), axis.line = element_blank(), axis.ticks = element_blank(), axis.text.x = element_blank())
 g4 <- ggplot(simulated_and_actual_signal, aes(Time, y_true)) +
-  geom_line() + theme_classic(base_size = 12) + ylab(expression(italic(y)[plain(true)])) +
+  geom_line() + theme_classic(base_size = 12) + ylab(expression(italic(y)[plain(base)])) +
   geom_text(aes(y = 1.2, label = label), data.frame(Time = 75, label = "Spline interpolation"), size = 3) +
   theme(axis.title.x = element_blank(), axis.line = element_blank(), axis.ticks = element_blank(), axis.text.x = element_blank()) +
   scale_y_continuous(breaks = c(-1,1), labels = c(0,1))
@@ -71,7 +71,7 @@ g5 <- ggplot(simulated_and_actual_signal, aes(Time, y_obs)) +
     data = data.frame(Time = 75, y = 7.4),
     aes(Time, y, label =
           'italic(y)[sim](t) * " ~ " *
-          LogNormal(log(1 + italic(y)[true](t)), 0.2 + italic(s) * italic(y)[true](t))'
+          LogNormal(log(1 + italic(y)[base](t)), 0.2 + italic(s) * italic(y)[base](t))'
     ),
     size = 3, parse = TRUE
   ) +
@@ -94,7 +94,7 @@ g8 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), Power, fill = Type
   theme(legend.position = c(1,1), legend.justification = c(1,0.7)) +
   scale_fill_manual(values = c("orange", "lightblue"), name = "",
                     labels = c("Observed\n(n=9; 1,183 bouts)", "Simulated\n(1,200 bouts)")) +
-  ggtitle("Repeat state generation many times,\ncompare with observed distribution") +
+  ggtitle("Spectral power comparison with observed one") +
   theme(plot.title = element_text(size = 10, hjust = 0.5))
 
 
@@ -114,7 +114,7 @@ g9 <- ggplot(mapping = aes(KL, km)) +
   scale_color_manual(values = col8[c(1,2,4,5,8)]) +
   labs(
     x = "Mean wsKL",
-    y = expression(paste("Mean of |log"[2], "(", frac(N[obs], N[sim]), ")| avg."))
+    y = "Mean TSD"
   )
 
 
