@@ -20,7 +20,7 @@ g1 <- ggplot(df, aes(Time / 60, y, color = Type, linewidth = Type)) +
   scale_color_manual(values = c("gray70", "gray30", "pink", "skyblue"),
                      labels = c(
                        expression(italic(y)[sim]),
-                       expression(italic(y)[true]),
+                       expression(italic(y)[latent]),
                        "Loess",
                        "Butterworth")) +
   coord_cartesian(ylim = c(-1, 4.5)) +
