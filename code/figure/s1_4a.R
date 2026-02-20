@@ -19,8 +19,8 @@ g1 <- ggplot(df, aes(Time / 60, y, color = Type, linewidth = Type)) +
   geom_line() + theme_minimal(base_size = 12) + labs(x = "Time (min)", y = "Value", color = "") +
   scale_color_manual(values = c("gray70", "gray30", "pink", "skyblue"),
                      labels = c(
-                       expression(italic(y)[sim]),
-                       expression(italic(y)[latent]),
+                       expression(italic(sigma)[~~sim]),
+                       expression(italic(sigma)[~~ref]),
                        "Loess",
                        "Butterworth")) +
   coord_cartesian(ylim = c(-1, 4.5)) +

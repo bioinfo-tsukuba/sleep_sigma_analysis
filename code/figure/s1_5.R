@@ -48,7 +48,7 @@ g1 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-    theme_classic(base_size = 12) + ylab(expression(sigma * "  power (a.u.)")) + theme(legend.position = "")
+    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~obs])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g2 <- (
   example_df %>% dplyr::filter(data.ID == "M27904") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
@@ -64,7 +64,7 @@ g2 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-    theme_classic(base_size = 12) + ylab(expression(sigma * "  power (a.u.)")) + theme(legend.position = "")
+    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~obs])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g3 <- (
   example_df %>% dplyr::filter(data.ID == "M24355") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
@@ -124,7 +124,12 @@ g4 <- ggplot(phase_duration, aes(Phase, Duration, ymin = Duration - sd, ymax = D
 g5 <- ggplot(phase_ratio,  aes(Phase, Ratio, ymin = Ratio - sd, ymax = Ratio + sd, fill = Type)) + 
   geom_bar(stat = "identity", position = position_dodge(width = 0.9), alpha = 0.75) +
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
-  scale_fill_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
+  scale_fill_manual(values = col3, 
+                    labels = c(
+                      expression(italic(sigma)[~~obs]),
+                      expression(italic(sigma)[~~sim]),
+                      expression(italic(sigma)[~~ref])
+                    ), name = "Data of") +
   theme_minimal(base_size = 12) + 
   ggtitle(expression(atop("Mean phase proportion", "(mean" %+-% "sd)"))) +
   scale_y_continuous(breaks = seq(0,0.4,0.1), labels = scales::label_percent(accuracy = 1)) +
@@ -148,7 +153,12 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
                   fill = Type)) +
     geom_bar(stat = "identity", position = position_dodge(0.9), alpha = 0.75) +
     geom_errorbar(width = 0.05, position = position_dodge(0.9)) +
-    scale_fill_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
+    scale_fill_manual(values = col3, 
+                      labels = c(
+                        expression(italic(sigma)[~~obs]),
+                        expression(italic(sigma)[~~sim]),
+                        expression(italic(sigma)[~~ref])
+                      ), name = "Data of") +
     scale_y_continuous(labels = scales::label_percent()) +
     coord_cartesian(ylim = ylim_list[[p]]) +
     ggtitle(p) +
@@ -225,11 +235,16 @@ g4 <- ggplot(phase_duration, aes(Phase, Duration)) +
 g5 <- ggplot(phase_ratio, aes(Phase, Ratio)) + 
   geom_point(aes(color = Type), position = position_dodge(width = 0.75), size = 2) +
   geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-  scale_color_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
+  scale_color_manual(values = col3, name = "Data of", 
+                     labels = c(
+                       expression(italic(sigma)[~~obs]),
+                       expression(italic(sigma)[~~sim]),
+                       expression(italic(sigma)[~~ref])
+                     )) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
   theme_minimal(base_size = 12) +
   ylab(expression(atop("Phase proportion (mean;", "central 95% of distribution)"))) +
-  ggtitle("Obs.: 1,183 NREM sleep bouts\nSimu.: 1,200 simulated bouts") +
+  ggtitle("Obs.: 1,183 NREM sleep epi.\nSimu.: 1,200 simulated epi.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         axis.title.y = element_text(size = 10))
@@ -240,7 +255,7 @@ g6 <- ggplot(phase_count, aes(Phase, Count)) +
   scale_color_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
   theme_minimal(base_size = 12) +
   ylab(expression(atop("Phase bout # / min (mean;", "central 95% of distribution)"))) +
-  ggtitle("Obs.: 1,183 NREM sleep bouts\nSimu.: 1,200 simulated bouts") +
+  ggtitle("Obs.: 1,183 NREM sleep epi.\nSimu.: 1,200 simulated epi.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         legend.position = "", axis.title.y = element_text(size = 10))
@@ -252,14 +267,18 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
     geom_point(position = position_dodge(width = 0.75), size = 2) +
     geom_errorbar(width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
     scale_color_manual(values = col3, name = "",
-                      labels = c("Observed\n(1183 bouts)", "Simulated\n(1200 bouts)", "Simulated latent\n(1200 bouts)")) +
+                       labels = c(
+                         expression(italic(sigma)[~~plain(obs)] * " (1183 epi.)"),
+                         expression(italic(sigma)[~~plain(sim)] * " (1200 epi.)"),
+                         expression(italic(sigma)[~~plain(ref)] * " (1200 epi.)")
+                       )) +
     scale_y_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0.05, 0.05))) +
     ggtitle(p) +
     ylab(expression(atop("Transition rate (mean;", "central 95% of distribution)"))) +
     theme_minimal(base_size = 12) +
     theme(plot.title = element_text(hjust = 0.5, size = 10),
           legend.position = ifelse(p == unique(transition_df$Pattern)[4], "right", ""),
-          axis.text.x = element_text(angle = 45, hjust = 1), 
+          axis.text.x = element_text(angle = 45, hjust = 1),
           axis.title.x = element_blank(), axis.title.y = element_text(size = 10),
           panel.grid.minor.y = element_blank())
   if (p != unique(transition_df$Pattern)[1]) {

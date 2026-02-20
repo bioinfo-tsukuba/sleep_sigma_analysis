@@ -53,7 +53,7 @@ g7 <- ggplot(subset(episode_metadata, Type == "All"), aes(label, Epi_num)) +
   theme_classic(base_size = 12) + 
   scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
   ylab(expression(
-    atop("# of bout", "(mean" %+-% "sem; n = 9)")
+    atop("# of episode", "(mean" %+-% "sem; n = 9)")
   )) +
   theme(axis.title.x = element_blank(), axis.text.x = element_text(angle = 30, hjust = 0.8))
 g8 <- episode_metadata %>% filter(Type == "All") %>% pivot_longer(4:5, names_to = "Metric", values_to = "Duration") %>%
@@ -63,7 +63,7 @@ g8 <- episode_metadata %>% filter(Type == "All") %>% pivot_longer(4:5, names_to 
   theme_minimal(base_size = 12) + 
   scale_y_continuous(limits = c(0, 160)) +
   ylab(expression(
-    atop("Bout duration", "(mean" %+-% "sem; n = 9; sec)")
+    atop("Episode duration", "(mean" %+-% "sem; n = 9; sec)")
   )) +
   scale_shape_discrete(label = c("Mean", "Median"), name = "") +
   theme(axis.title.x = element_blank(), legend.position = "top",
@@ -75,7 +75,7 @@ g9 <- ggplot(subset(episode_metadata, Type == ">= 100 sec"), aes(label, Epi_num)
   theme_classic(base_size = 12) + 
   scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
   ylab(expression(
-    atop("# of " * "\u2265" * " 100 sec bouts", "(mean" %+-% "sem; n = 9)")
+    atop("# of " * "\u2265" * " 100 sec epi.", "(mean" %+-% "sem; n = 9)")
   )) +
   theme(axis.title.x = element_blank(), axis.text.x = element_text(angle = 30, hjust = 0.8))
 g10 <- episode_metadata %>% filter(Type == ">= 100 sec") %>% 
@@ -85,7 +85,7 @@ g10 <- episode_metadata %>% filter(Type == ">= 100 sec") %>%
   geom_errorbar(aes(group = Metric), stat = "summary", width = 0, color = "gray20") +
   theme_minimal(base_size = 12) + 
   ylab(expression(
-    atop("Duration of " * "\u2265" * " 100 sec bouts", "(mean" %+-% "sem; n = 9; sec)")
+    atop("Duration of " * "\u2265" * " 100 sec epi.", "(mean" %+-% "sem; n = 9; sec)")
   )) +
   scale_shape_discrete(label = c("Mean", "Median"), name = "") +
   theme(axis.title.x = element_blank()) + 
@@ -144,10 +144,10 @@ g6 <- behavior_summary_df %>% group_by(Stage, ZT, Mouse) %>% summarise(Percent =
         axis.text.x = element_text(angle = 30, hjust = 0.8))
 
 
-((((g1 / g2) | g3) + plot_layout(widths = c(2, 1))) / 
+p <- ((((g1 / g2) | g3) + plot_layout(widths = c(2, 1))) / 
     ((g7 | g8 | g9 | g10) + plot_layout(widths = c(1,1,1,1.5))) /
     ((g4 | (g5 / g6)) + plot_layout(widths = c(2, 1)))) +
   plot_layout(heights = c(1,1,2), guides = "collect") + plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_EEG_and_behavior_validation.png"), width = 11, height = 10)
+ggsave(paste0("figure/", script_prefix, "_EEG_and_behavior_validation.png"), plot = p, width = 11, height = 10)
