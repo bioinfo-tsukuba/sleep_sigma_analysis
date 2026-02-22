@@ -266,7 +266,7 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
               aes(Direction, Ratio, color = Type, ymin = ymin, ymax = ymax)) +
     geom_point(position = position_dodge(width = 0.75), size = 2) +
     geom_errorbar(width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-    scale_color_manual(values = col3, name = "",
+    scale_color_manual(values = col3, name = "Data of",
                        labels = c(
                          expression(italic(sigma)[~~plain(obs)] * " (1183 epi.)"),
                          expression(italic(sigma)[~~plain(sim)] * " (1200 epi.)"),

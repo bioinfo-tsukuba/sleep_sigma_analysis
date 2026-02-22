@@ -4,7 +4,7 @@ library(patchwork)
 setwd("~/Projects/Sigma_state_space/")
 script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
 
-
+mice <- c("M24355", "M24356", "M24349", "M24408", "M24410", "M27901", "M27902", "M27903", "M27904")
 signal_df <- read.csv(paste0("data/figure/", script_prefix, "_example_NR_EEG_", mice[1], ".csv"))
 f_df <- read.csv(paste0("data/figure/", script_prefix, "_example_1_sec_power_", mice[1], ".csv"))
 
@@ -60,7 +60,7 @@ g1 <- ggplot(example_df, aes(Hz, Power)) +
   geom_line(aes(group = episode, alpha = Stage), linewidth = 0.1) +
   geom_line(aes(Hz_bin, color = Type), example_summary, linewidth = 1) +
   theme_minimal(base_size = 12) + ylab("Power (a.u.)") +
-  ggtitle("Example frequency property in sigma power fluctuation during NREM, REM, and Wake bouts\nred: sample-mean spectrum computed in 5 mHz bins\nblue: sample-mean spectrum computed from a single 10-s block-permuted surrogate per sample") +
+  ggtitle("Example frequency property in sigma power fluctuation during NREM, REM, and Wake episodes\nred: sample-mean spectrum computed in 5 mHz bins\nblue: sample-mean spectrum computed from a single 10-s block-permuted surrogate per sample") +
   scale_x_continuous(breaks = seq(0, 0.1, 0.02), labels = seq(0, 100, 20), name = "mHz") +
   scale_alpha_manual(values = c(0.1, 0.5, 0.1)) + 
   scale_color_manual(values = c("Power" = "red", "Null_power" = "blue"), name = "",
@@ -103,12 +103,12 @@ g2 <- ggplot(out_df, aes(Hz, log2_ratio_mean)) +
   theme(plot.title = element_text(size = 10))
 
 
-((g3 + theme(plot.margin = margin(0,0,0,0, "lines"))) / g4 / g5 / g1 / g2) + 
+p <- ((g3 + theme(plot.margin = margin(0,0,0,0, "lines"))) / g4 / g5 / g1 / g2) + 
   plot_layout(heights = c(0.75, 1,1,1,1)) + 
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_1_sigma_fluctuation.png"), width = 9, height = 10)
+ggsave(paste0("figure/", script_prefix, "_1_sigma_fluctuation.png"), plot = p, width = 9, height = 10)
 
 
 

@@ -32,8 +32,8 @@ g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "T
                            "gray10", "gray95")) + 
   theme_minimal(base_size = 12) +
   facet_wrap(~factor(Method, levels[-9]), nrow = 2) +
-  labs(x = expression("Phase motifs obtained using " ~ sigma[~~sim]),
-       y = expression("Phase motifs obtained using " ~ sigma[~~ref])) + guides(color = "none")
+  labs(x = expression("Phase motifs of processed " ~ sigma[~~sim]),
+       y = expression("Phase motifs of " ~ sigma[~~ref])) + guides(color = "none")
 
 
 d <- readRDS(paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_summary.rds"))

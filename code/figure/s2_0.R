@@ -40,7 +40,7 @@ ang_scale <- 300000
 g2 <- ggplot(trans_df, aes(Step, Epoch)) + geom_bar(aes(fill = factor(Stage, c("R", "N3", "N2", "N1"))), stat = "identity", width = w) + 
   theme_void(base_size = 12) + scale_fill_manual(values = c("pink", "#0000ff", "#9999ff", "#ccccff"), name = "Stage") +
   geom_text(aes(0.75, cumsum(Epoch) - Epoch / 2, 
-                label = paste0(ifelse(Stage == "R", "Epoch # = ", ""), scales::comma(Epoch), ifelse(Stage == "R", "\n(Bout # = ", " ("), scales::comma(Episode), ")")), 
+                label = paste0(ifelse(Stage == "R", "Epoch # = ", ""), scales::comma(Epoch), ifelse(Stage == "R", "\n(Epi. # = ", " ("), scales::comma(Episode), ")")), 
             subset(trans_df, Step == 1), hjust = 1, lineheight = 0.8) +
   geom_text(aes(3.25, cumsum(Epoch) - Epoch / 2, label = paste0(scales::comma(Epoch), " (", scales::comma(Episode), ")")), subset(trans_df, Step == 3), hjust = 0) +
   geom_text(aes(Step, y, label = ifelse(Step == 1 & Stage == "R", paste0("n = ", n), n)),
@@ -64,7 +64,7 @@ g2 <- ggplot(trans_df, aes(Step, Epoch)) + geom_bar(aes(fill = factor(Stage, c("
               summarise(Pct = paste0(round(diff(Epoch) / max(Epoch) * 100, 1), "%"),
                         Ang = atan2(diff(y) / ang_scale, 1) * 180 / pi, y = mean(y), Step = mean(Step)),
             nudge_y = 30000) +
-  geom_text(aes(Step,y,label = c("Bout duration \u2265 100 s", "Detected as a normal bout via IF")), 
+  geom_text(aes(Step,y,label = c("Epi. duration \u2265 100 s", "Detected as a normal epi. via IF")), 
             subset(trans_df, Step != 1) %>% group_by(Step) %>% summarize(y = sum(Epoch)), hjust = 0.3, 
             nudge_y = c(60000, 55000)) +
   geom_point(aes(x,y), data.frame(x=c(-0,3.875),y=1), color = "white")
@@ -95,7 +95,7 @@ g4 <- ggplot(trans_df_sub, aes(Stage, Episode)) + geom_violin(scale = "width") +
   geom_point(aes(as.numeric(Stage) - 0.1 * nudge_x + 0.3, color = Study), stat = "summary", alpha = 0.8, size = 2) +
   geom_errorbar(aes(as.numeric(Stage) - 0.1 * nudge_x + 0.3, color = Study), stat = "summary", width = 0.05, alpha = 0.8) +
   scale_color_manual(values = col8[1:7], name = expression("Study (mean " %+-% " sem)")) + theme_minimal(base_size = 12) + 
-  guides(color = guide_legend(override.aes = list(size = 1.5), ncol = 2)) + ylab("# of bout")
+  guides(color = guide_legend(override.aes = list(size = 1.5), ncol = 2)) + ylab("# of epi.")
 
 g5 <- ggplot(trans_df_sub, aes(Stage, 1, fill = Study)) + geom_bar(stat = "identity", alpha = 0.8) +
   scale_fill_manual(values = col8[1:7]) + theme_classic(base_size = 12) + theme() +
@@ -114,11 +114,11 @@ g6 <- ggplot(trans_df_sub, aes(Sex, Age)) + geom_violin(scale = "width") +
   scale_shape_manual(values = c(20, 21), label = c("F4-C4", "Fpz-Cz")) + 
   guides(color = guide_legend(ncol = 2), shape = guide_legend(ncol = 2))
 
-(((wrap_elements(full = g1) | wrap_elements(full = g2)) + plot_layout(widths = c(1, 2.5))) / 
+p <- (((wrap_elements(full = g1) | wrap_elements(full = g2)) + plot_layout(widths = c(1, 2.5))) / 
     (g3 | g4) / (g5 | g6)) + plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_1_removal_scheme.png"), width = 11, height = 7)
+ggsave(paste0("figure/", script_prefix, "_1_removal_scheme.png"), plot = p, width = 11, height = 7)
 
 
 
@@ -177,12 +177,12 @@ g12_4 <- cluster_spectra_insert(cluster_spe, "R", insert_x_br = seq(20,30,5), in
 g12 <- (g12_1 | g12_2 | g12_3 | g12_4 | plot_spacer()) + plot_layout(widths = c(1,1,1,1,1.25))
 
 
-(g7 / g8 / g9 / g10 / g11 / wrap_elements(full = g12)) +
+p <- (g7 / g8 / g9 / g10 / g11 / wrap_elements(full = g12)) +
   plot_layout(heights = c(1,1,1,1,0.8,1), guides = "collect") + 
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_2_UMAP.png"), width = 10, height = 10)
+ggsave(paste0("figure/", script_prefix, "_2_UMAP.png"), plot = p, width = 10, height = 10)
 
 
 
@@ -208,8 +208,8 @@ g14 <- ggplot(conf_mat, aes(subj, Pred, fill = ratio)) + geom_tile() + facet_gri
 
 g15 <- ggplot(recall_df, aes(Stage, Recall)) + geom_bar(stat = "identity") + theme_minimal(base_size = 12)
 
-(g13 / ((g14 | g15) + plot_layout(widths = c(3,1)))) +
+p <- (g13 / ((g14 | g15) + plot_layout(widths = c(3,1)))) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_3_recall.png"), width = 10, height = 5)
+ggsave(paste0("figure/", script_prefix, "_3_recall.png"), plot = p, width = 10, height = 5)

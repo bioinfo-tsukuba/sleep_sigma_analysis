@@ -122,13 +122,18 @@ g4 <- ggplot(phase_duration, aes(Phase, Duration, ymin = Duration - sd, ymax = D
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
   scale_fill_manual(values = col3) +
   theme_minimal(base_size = 12) + theme(legend.position = "", axis.title = element_blank()) +
-  ggtitle(expression(atop("Mean bout duration", "(mean" %+-% "sd; sec)"))) +
+  ggtitle(expression(atop("Mean phase-bout duration", "(mean" %+-% "sd; sec)"))) +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10, hjust = 0.5))
 
 g5 <- ggplot(phase_ratio,  aes(Phase, Ratio, ymin = Ratio - sd, ymax = Ratio + sd, fill = Type)) + 
   geom_bar(stat = "identity", position = position_dodge(width = 0.9), alpha = 0.75) +
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
-  scale_fill_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
+  scale_fill_manual(values = col3, 
+                    labels = c(
+                      expression(italic(sigma)[~~obs]),
+                      expression(italic(sigma)[~~sim]),
+                      expression(italic(sigma)[~~ref])
+                    ), name = "Data of") +
   theme_minimal(base_size = 12) + 
   ggtitle(expression(atop("Mean phase proportion", "(mean" %+-% "sd)"))) +
   scale_y_continuous(breaks = seq(0,2,0.1), labels = scales::label_percent(accuracy = 1)) +
@@ -153,7 +158,12 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
                   fill = Type)) +
     geom_bar(stat = "identity", position = position_dodge(0.9), alpha = 0.75) +
     geom_errorbar(width = 0.05, position = position_dodge(0.9)) +
-    scale_fill_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
+    scale_fill_manual(values = col3, 
+                      labels = c(
+                        expression(italic(sigma)[~~obs]),
+                        expression(italic(sigma)[~~sim]),
+                        expression(italic(sigma)[~~ref])
+                      ), name = "Data of") +
     scale_y_continuous(labels = scales::label_percent()) +
     coord_cartesian(ylim = ylim_list[[p]]) +
     ggtitle(p) +
@@ -231,11 +241,16 @@ g4 <- ggplot(phase_duration, aes(Phase, Duration)) +
 g5 <- ggplot(phase_ratio, aes(Phase, Ratio)) + 
   geom_point(aes(color = Type), position = position_dodge(width = 0.75), size = 2) +
   geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-  scale_color_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
+  scale_color_manual(values = col3, name = "Data of", 
+                     labels = c(
+                       expression(italic(sigma)[~~obs]),
+                       expression(italic(sigma)[~~sim]),
+                       expression(italic(sigma)[~~ref])
+                     )) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
   theme_minimal(base_size = 12) +
   ylab(expression(atop("Phase proportion (mean;", "central 95% of distribution)"))) +
-  ggtitle("Obs.: 4,496 NREM sleep bouts\nSimu.: 1,200 simulated bouts") +
+  ggtitle("Obs.: 4,496 N2 sleep epi.\nSimu.: 1,200 simulated epi.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         axis.title.y = element_text(size = 10))
@@ -247,7 +262,7 @@ g6 <- ggplot(phase_count, aes(Phase, Count)) +
   scale_color_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
   theme_minimal(base_size = 12) +
   ylab(expression(atop("Phase bout # / min (mean;", "central 95% of distribution)"))) +
-  ggtitle("Obs.: 4,496 NREM sleep bouts\nSimu.: 1,200 simulated bouts") +
+  ggtitle("Obs.: 4,496 N2 sleep epi.\nSimu.: 1,200 simulated epi.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         legend.position = "", axis.title.y = element_text(size = 10))
@@ -258,8 +273,12 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
               aes(Direction, Ratio, color = Type, ymin = ymin, ymax = ymax)) +
     geom_point(position = position_dodge(width = 0.75), size = 2) +
     geom_errorbar(width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-    scale_color_manual(values = col3, name = "",
-                       labels = c("Observed\n(4,496 bouts)", "Simulated\n(1,200 bouts)", "Simulated latent\n(1200 bouts)")) +
+    scale_color_manual(values = col3, name = "Data of",
+                       labels = c(
+                         expression(italic(sigma)[~~plain(obs)] * " (4,496 epi.)"),
+                         expression(italic(sigma)[~~plain(sim)] * " (1,200 epi.)"),
+                         expression(italic(sigma)[~~plain(ref)] * " (1,200 epi.)")
+                       )) +
     scale_y_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0.05, 0.05))) +
     ggtitle(p) +
     ylab(expression(atop("Transition rate (mean;", "central 95% of distribution)"))) +

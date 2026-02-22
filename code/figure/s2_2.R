@@ -19,7 +19,7 @@ g1 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), 1 + Power, fill = 
   scale_x_discrete(label = c(0,rep("",5),30,rep("",5),60,rep("",5),90,rep("",2)), name = "mHz") +
   scale_y_continuous(trans = "log10") + 
   scale_fill_manual(values = c("orange", "lightblue"), name = "", guide = guide_legend(nrow = 1),
-                    labels = c("Observed\n(n = 247; 4,496 bouts)", "Simulated\n(1,200 bouts)")) +
+                    labels = c("Observed\n(n = 247; 4,496 epi.)", "Simulated\n(1,200 epi.)")) +
   theme(legend.position = c(0.5, 1), legend.justification = c(0.5,0.5))
 
 
@@ -45,7 +45,7 @@ g9 <- ggplot(mapping = aes(KL, km)) +
   ) +
   labs(
     x = "Mean wsKL",
-    y = expression(paste("Mean of |log"[2], "(", frac(N[obs], N[sim]), ")| avg."))
+    y = "Mean TSD"
   )
 
 g10 <- ggplot(mapping = aes(KL, km, color = seed)) + 
@@ -93,7 +93,7 @@ g2 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6),
   geom_bar(stat = "identity") + facet_grid(~Metric) +
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
   scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
-                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
+                    labels = c("Baseline", "Baseline\n+ correction", "Loess", "Loess\n+ correction")) +
   theme_minimal(base_size = 12) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
@@ -116,7 +116,7 @@ g3 <- ggplot(df,
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray90", "#FFE0E5"), name = "Smoothing method",
-                    labels = c("No smoothing", "Loess"))
+                    labels = c("Baseline", "Loess"))
 
 
 p2 <- g9 | g10
@@ -143,7 +143,7 @@ g4 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6),
   geom_bar(stat = "identity") + facet_grid(~Metric) +
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
   scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
-                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
+                    labels = c("Baseline", "Baseline\n+ correction", "Loess", "Loess\n+ correction")) +
   theme_minimal(base_size = 12) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "") +
@@ -162,7 +162,7 @@ g5 <- ggplot(df,
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray90", "#FFE0E5"), name = "Smoothing method",
-                    labels = c("No smoothing", "Loess"))
+                    labels = c("Baseline", "Loess"))
 p2 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
 
 
@@ -173,7 +173,7 @@ g4 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6),
   geom_bar(stat = "identity") + facet_grid(~Metric) +
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
   scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
-                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
+                    labels = c("Baseline", "Baseline\n+ correction", "Loess", "Loess\n+ correction")) +
   theme_minimal(base_size = 12) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
@@ -192,7 +192,7 @@ g5 <- ggplot(df,
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray90", "#FFE0E5"), name = "Smoothing method",
-                    labels = c("No smoothing", "Loess"))
+                    labels = c("Baseline", "Loess"))
 p3 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
 
 
@@ -202,7 +202,7 @@ g4 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6),
   geom_bar(stat = "identity") + facet_grid(~Metric) +
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
   scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
-                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
+                    labels = c("Baseline", "Baseline\n+ correction", "Loess", "Loess\n+ correction")) +
   theme_minimal(base_size = 12) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.position = "") +
@@ -221,7 +221,7 @@ g5 <- ggplot(df,
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray90", "#FFE0E5"), name = "Smoothing method",
-                    labels = c("No smoothing", "Loess"))
+                    labels = c("Baseline", "Loess"))
 p4 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
 
 
@@ -231,7 +231,7 @@ g4 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6),
   geom_bar(stat = "identity") + facet_grid(~Metric) +
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
   scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "Smoothing method",
-                    labels = c("No smoothing", "No smoothing\n+ fill with trough", "Loess", "Loess\n+ fill with trough")) +
+                    labels = c("Baseline", "Baseline\n+ correction", "Loess", "Loess\n+ correction")) +
   theme_minimal(base_size = 12) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
@@ -250,7 +250,7 @@ g5 <- ggplot(df,
         panel.grid.minor = element_blank()) +
   ylab(expression("Mean" %+-% "s.d.")) +
   scale_fill_manual(values = c("gray90", "#FFE0E5"), name = "Smoothing method",
-                    labels = c("No smoothing", "Loess"))
+                    labels = c("Baseline", "Loess"))
 p5 <- wrap_elements(full = ((g5 | g4) + plot_layout(widths = c(0.5,4))))
 
 p6 <- (((p2 | p3) + plot_layout(widths = c(1,1.35))) / 
@@ -272,16 +272,16 @@ weight_df$Stage <- rep(c("Mouse NREM", "Human N2"), each = 20)
 g12 <- ggplot(human_duration, aes(Duration / 60)) +
   geom_histogram(aes(fill = Type), position = position_dodge()) +
   geom_density(aes(y = after_stat(density) * 25000, color = Type), linewidth = 1) +
-  scale_fill_manual(values = c("orange", "lightblue"), name = "Human N2 sleep bout", labels = c("Observed (4,496 bouts)", "Simulated (1,200 bouts)")) +
-  scale_color_manual(values = c("orange", "lightblue"), name = "Human N2 sleep bout", labels = c("Observed (4,496 bouts)", "Simulated (1,200 bouts)")) +
+  scale_fill_manual(values = c("orange", "lightblue"), name = "Human N2 sleep epi.", labels = c("Observed (4,496 epi.)", "Simulated (1,200 epi.)")) +
+  scale_color_manual(values = c("orange", "lightblue"), name = "Human N2 sleep epi.", labels = c("Observed (4,496 epi.)", "Simulated (1,200 epi.)")) +
   theme_minimal(base_size = 12) + labs(x = "Duration (min)", y = "Count") +
   theme(legend.position = c(1,1), legend.justification = c(1,1))
 
 g13 <- ggplot(mouse_duration, aes(Duration / 60)) +
   geom_histogram(aes(fill = Type), position = position_dodge()) +
   geom_density(aes(y = after_stat(density) * 750, color = Type), linewidth = 1) +
-  scale_fill_manual(values = c("orange", "lightblue"), name = "Mouse NREM sleep bout", labels = c("Observed (1,183 bouts)", "Simulated (1,200 bouts)")) +
-  scale_color_manual(values = c("orange", "lightblue"), name = "Mouse NREM sleep bout", labels = c("Observed (1,183 bouts)", "Simulated (1,200 bouts)")) +
+  scale_fill_manual(values = c("orange", "lightblue"), name = "Mouse NREM sleep epi.", labels = c("Observed (1,183 epi.)", "Simulated (1,200 epi.)")) +
+  scale_color_manual(values = c("orange", "lightblue"), name = "Mouse NREM sleep epi.", labels = c("Observed (1,183 epi.)", "Simulated (1,200 epi.)")) +
   theme_minimal(base_size = 12) + labs(x = "Duration (min)", y = "Count") +
   theme(legend.position = c(1,1), legend.justification = c(1,1))
 
@@ -302,8 +302,8 @@ ggsave(paste0("figure/", script_prefix, "_3_bout_distribution_KL_weight.png"),
 
 d <- readRDS(paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_summary_seed_6.rds"))
 cm_df <- read.csv(paste0("data/figure/", script_prefix, "_loess_confusion_matrix_seed_6.csv"))
-cm_df$Type <- ifelse(cm_df$Type == "Original", "Loess", "Loess + fill with trough")
-cm_df$Type <- factor(cm_df$Type, levels = c("Loess", "Loess + fill with trough"))
+cm_df$Type <- ifelse(cm_df$Type == "Original", "Loess", "Loess + correction")
+cm_df$Type <- factor(cm_df$Type, levels = c("Loess", "Loess + correction"))
 d1 <- subset(d[["Loess"]], Type == "Fixed")
 d2 <- subset(d[["Loess"]], Type == "Original")
 
@@ -318,13 +318,14 @@ g17 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "
                            "gray10", "gray95")) + 
   theme_minimal(base_size = 12) +
   facet_wrap(~Type, nrow = 1) +
-  labs(x = "Hilbert transform using smoothened curve", y = "Hilbert transform using\ntrue curve") + guides(color = "none")
+  labs(x = expression("Phase motifs of processed " ~ sigma[~~sim]),
+      y = expression("Phase motifs of " ~ sigma[~~ref])) + guides(color = "none")
 
 g15 <- ggplot(subset(d1, Metric == "F1"), aes(Span, mean, fill = mean == max(mean))) + 
   geom_bar(stat = "identity") + 
   scale_fill_manual(values = c("gray10", "red")) + 
   scale_y_continuous(breaks = seq(0,0.6,0.1),limits = c(0,0.6)) +
-  guides(fill = "none") + labs(y = "F1 score") + ggtitle("Loess + fill with trough") + 
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle("Loess + correction") + 
   theme_minimal(base_size = 12) + theme(plot.title = element_text(size = 10))
 
 g16 <- ggplot(subset(d2, Metric == "F1"), aes(Span, mean, fill = mean == max(mean))) + 
