@@ -50,8 +50,8 @@ g1 <- (
     geom_line(linewidth = 0.25) + 
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
-    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-    theme_classic(base_size = 12) + ylab(expression(sigma * "  power (a.u.)")) + theme(legend.position = "")
+    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
+    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~obs])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g2 <- (
   example_df %>% dplyr::filter(data.ID == "3_Terzano_Healthy_4") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
@@ -66,8 +66,8 @@ g2 <- (
     geom_line(linewidth = 0.25) +
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
-    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-    theme_classic(base_size = 12) + ylab(expression(sigma * "  power (a.u.)")) + theme(legend.position = "")
+    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
+    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~obs])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g3 <- (
   example_df %>% dplyr::filter(data.ID == "4_Rezaei_Healthy_1") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
@@ -122,7 +122,7 @@ g4 <- ggplot(phase_duration, aes(Phase, Duration, ymin = Duration - sd, ymax = D
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
   scale_fill_manual(values = col3) +
   theme_minimal(base_size = 12) + theme(legend.position = "", axis.title = element_blank()) +
-  ggtitle(expression(atop("Mean phase-bout duration", "(mean" %+-% "sd; sec)"))) +
+  ggtitle(expression(atop("Mean motif-bout duration", "(mean" %+-% "sd; sec)"))) +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10, hjust = 0.5))
 
 g5 <- ggplot(phase_ratio,  aes(Phase, Ratio, ymin = Ratio - sd, ymax = Ratio + sd, fill = Type)) + 
@@ -135,7 +135,7 @@ g5 <- ggplot(phase_ratio,  aes(Phase, Ratio, ymin = Ratio - sd, ymax = Ratio + s
                       expression(italic(sigma)[~~ref])
                     ), name = "Data of") +
   theme_minimal(base_size = 12) + 
-  ggtitle(expression(atop("Mean phase proportion", "(mean" %+-% "sd)"))) +
+  ggtitle(expression(atop("Mean motif proportion", "(mean" %+-% "sd)"))) +
   scale_y_continuous(breaks = seq(0,2,0.1), labels = scales::label_percent(accuracy = 1)) +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10, hjust = 0.5), axis.title = element_blank())
 
@@ -144,7 +144,7 @@ g6 <- ggplot(phase_count,  aes(Phase, Count, ymin = Count - sd, ymax = Count + s
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
   scale_fill_manual(values = col3) +
   theme_minimal(base_size = 12) + 
-  ggtitle(expression(atop("Mean phase # / min", "(mean" %+-% "sd)"))) +
+  ggtitle(expression(atop("Mean motif # / min", "(mean" %+-% "sd)"))) +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10, hjust = 0.5), 
         axis.title = element_blank(), legend.position = "")
 
@@ -232,7 +232,7 @@ g4 <- ggplot(phase_duration, aes(Phase, Duration)) +
   geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
   scale_color_manual(values = col3) +
   theme_minimal(base_size = 12) + theme(legend.position = "") +
-  ylab(expression(atop("Phase-bout duration (mean;", "central 95% of distribution; sec)"))) +
+  ylab(expression(atop("Motif-bout duration (mean;", "central 95% of distribution; sec)"))) +
   ggtitle("Obs.: 183,692 bouts on avg.\nSimu.: 37,936 bouts on avg.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
@@ -249,7 +249,7 @@ g5 <- ggplot(phase_ratio, aes(Phase, Ratio)) +
                      )) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
   theme_minimal(base_size = 12) +
-  ylab(expression(atop("Phase proportion (mean;", "central 95% of distribution)"))) +
+  ylab(expression(atop("Motif proportion (mean;", "central 95% of distribution)"))) +
   ggtitle("Obs.: 4,496 N2 sleep epi.\nSimu.: 1,200 simulated epi.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
@@ -261,7 +261,7 @@ g6 <- ggplot(phase_count, aes(Phase, Count)) +
   geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
   scale_color_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
   theme_minimal(base_size = 12) +
-  ylab(expression(atop("Phase bout # / min (mean;", "central 95% of distribution)"))) +
+  ylab(expression(atop("Motif bout # / min (mean;", "central 95% of distribution)"))) +
   ggtitle("Obs.: 4,496 N2 sleep epi.\nSimu.: 1,200 simulated epi.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),

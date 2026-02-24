@@ -67,9 +67,9 @@ g10 <- ggplot(mapping = aes(KL, km, color = seed)) +
   labs(y = expression("Mean" %+-% "s.d."), x = expression("Mean" %+-% "s.d."))
 
 param_labeller <- as_labeller(c(
-  prob_peak   = "italic(p)[plain(peak)]",
+  prob_peak   = "italic(p)[plain(high)]",
   prob_mid    = "italic(p)[plain(mid)]",
-  prob_trough = "italic(p)[plain(trough)]",
+  prob_trough = "italic(p)[plain(low)]",
   slope      = "italic(s)"
 ), default = label_parsed)
 g11 <- ggplot(pareto_param, aes(1, Value, color = factor(Seed))) + geom_point() +

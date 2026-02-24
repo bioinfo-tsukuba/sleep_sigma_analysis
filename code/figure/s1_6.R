@@ -37,9 +37,9 @@ g5 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1
   geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_duration_ratio, Type == "Observed"),
                 width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
-                     name = "NREM sleep bout", limits = c(0, 7)) +
+                     name = "NREM sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0.1, 2, 0.3), labels = scales::label_percent(accuracy = 1), limits = c(0.3,1.9)) +
-  ylab(expression(atop("Mean phase proportion", "relative to middle (mean" %+-% "sd)"))) +
+  ylab(expression(atop("Mean motif proportion", "relative to middle (mean" %+-% "sd)"))) +
   scale_color_manual(values = col3[-3], name = "",
                      labels = c("Observed (n = 9)", "Simulated\n(10 random seed groups)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
@@ -57,9 +57,9 @@ g6 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1)
                        Phase = factor(c("Rise", "Trough"), levels = c("Rise", "Peak", "Fall", "Trough"))),
             size = 4, color = "black") +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
-                     name = "NREM sleep bout", limits = c(0, 7)) +
+                     name = "NREM sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 0.1, 0.025), labels = scales::label_percent(accuracy = 1)) +
-  ylab(expression(atop("Mean phase proportion", "(mean" %+-% "sd)"))) +
+  ylab(expression(atop("Mean motif proportion", "(mean" %+-% "sd)"))) +
   scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Followed by",
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
@@ -102,9 +102,9 @@ g1 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1
   geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), data = subset(sigma_duration_ratio, Type == "Observed"),
                 width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
-                     name = "NREM sleep bout", limits = c(0, 7)) +
+                     name = "NREM sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 2, 0.2), labels = scales::label_percent(accuracy = 1)) +
-  ylab(expression(atop("Mean phase duration", "relative to middle (mean" %+-% "sd)"))) +
+  ylab(expression(atop("Mean motif-bout duration", "relative to middle (mean" %+-% "sd)"))) +
   scale_color_manual(values = col3[-3], name = "",
                      labels = c("Observed (n = 9)", "Simulated\n(10 random seed groups)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
@@ -123,7 +123,7 @@ g2 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1)
   geom_errorbar(aes(ymin = Duration - sd, ymax = Duration + sd), width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep bout", limits = c(0, 7)) +
-  ylab(expression(atop("Mean bout duration", "(mean" %+-% "sd; sec)"))) +
+  ylab(expression(atop("Mean motif-bout duration", "(mean" %+-% "sd; sec)"))) +
   scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Followed by",
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
@@ -152,7 +152,7 @@ g3 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep bout", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0.2, 3, 0.4), labels = scales::label_percent(accuracy = 1)) +
-  ylab(expression(atop("Mean phase bout # / min", "relative to middle (mean" %+-% "sd)"))) +
+  ylab(expression(atop("Mean motif bout # / min", "relative to middle (mean" %+-% "sd)"))) +
   scale_color_manual(values = col3[-3], name = "",
                      labels = c("Observed (n = 9)", "Simulated\n(10 random seed groups)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
@@ -171,7 +171,7 @@ g4 <- ggplot(sigma_count, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1), C
   geom_errorbar(aes(ymin = Count - sd, ymax = Count + sd), width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep bout", limits = c(0, 7)) +
-  ylab(expression(atop("Mean phase bout # / min", "(mean" %+-% "sd)"))) +
+  ylab(expression(atop("Mean motif bout # / min", "(mean" %+-% "sd)"))) +
   scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Followed by",
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
@@ -198,7 +198,7 @@ knee_df <- read.csv(paste0("data/figure/", script_prefix, "_time_bin_stat.csv"))
 
 g1 <- ggplot(knee_df, aes(Bin_num, mean, ymin = mean - sd, ymax = mean + sd)) + geom_line() + geom_errorbar(width = 0.05) +
   theme_minimal(base_size = 12) + xlab("Time bin #") + scale_x_continuous(breaks = seq(2,100,2)) +
-  ylab(expression(atop("% of phase missing", "(mean" %+-% "sd; n = 9)"))) +
+  ylab(expression(atop("% of motif missing", "(mean" %+-% "sd; n = 9)"))) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1))
 g2 <- ggplot(knee_df, aes(Bin_num, EO)) + geom_line() +
   theme_minimal(base_size = 12) + xlab("Time bin #") + scale_x_continuous(breaks = seq(2,100,2)) +

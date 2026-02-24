@@ -16,22 +16,23 @@ simu_dist <- read.csv(paste0("data/figure/s1_3_NR_sigma_simulated_at_best_parame
 
 label <- c("'20-iter. random sampling'", 
            "'+ 30-iter.'~BO~'(x 50 runs)'",
-           "italic(p)[peak]*','~italic(p)[mid]*','~italic(p)[trough]*','~italic(s)",
-           "plain('s.t.')~italic(p)[peak]*','~italic(p)[mid]  < italic(p)[trough]")
+           "italic(p)[high]*','~italic(p)[mid]*','~italic(p)[low]*','~italic(s)",
+           "plain('s.t.')~italic(p)[high]*','~italic(p)[mid]  < italic(p)[low]")
 
 g1 <- ggplot(data.frame(x=1, y=4:1, label=label), aes(x, y, label=label)) +
   geom_text(parse = TRUE) + ylim(-1,5) +
   theme_void()
 
 prob_trans_df <- data.frame(Probability = matrix(c(0.85,0.15,0,0,0,0.8,0.2,0,0,0,0.85,0.15,0.1,0,0,0.9), ncol = 1),
-                            From = rep(c("Rise", "Peak", "Fall", "Trough"), each = 4),
-                            To = rep(c("Rise", "Peak", "Fall", "Trough"), 4),
+                            From = rep(c("Up", "High", "Down", "Low"), each = 4),
+                            To = rep(c("Up", "High", "Down", "Low"), 4),
                             label = "")
-prob_trans_df$From <- factor(prob_trans_df$From, levels = c("Rise", "Peak", "Fall", "Trough")[4:1])
-prob_trans_df$To <- factor(prob_trans_df$To, levels = c("Rise", "Peak", "Fall", "Trough"))
-prob_trans_df$label[prob_trans_df$From == prob_trans_df$To] <- "italic(p)[plain(mid)]"
-prob_trans_df$label[prob_trans_df$From == "Peak" & prob_trans_df$To == "Peak"] <- "italic(p)[plain(peak)]"
-prob_trans_df$label[prob_trans_df$From == "Trough" & prob_trans_df$To == "Trough"] <- "italic(p)[plain(trough)]"
+prob_trans_df$From <- factor(prob_trans_df$From, levels = c("Up", "High", "Down", "Low")[4:1])
+prob_trans_df$To <- factor(prob_trans_df$To, levels = c("Up", "High", "Down", "Low"))
+prob_trans_df$label[prob_trans_df$From == "High" & prob_trans_df$To == "High"] <- "italic(p)[plain(high)]"
+prob_trans_df$label[prob_trans_df$From == "Low" & prob_trans_df$To == "Low"] <- "italic(p)[plain(low)]"
+prob_trans_df$label[prob_trans_df$From == "Up" & prob_trans_df$To == "Up"] <- "italic(p)[plain(mid)]"
+prob_trans_df$label[prob_trans_df$From == "Down" & prob_trans_df$To == "Down"] <- "italic(p)[plain(mid)]"
 g2 <- ggplot(prob_trans_df, aes(To, From, fill = Probability, label = label)) + geom_tile() + 
   geom_text(parse = TRUE, size = 3) +
   scale_fill_viridis_c(option = "E", limits = c(0, 1), breaks = c(0, 1), name = "") +
@@ -43,16 +44,15 @@ g2 <- ggplot(prob_trans_df, aes(To, From, fill = Probability, label = label)) + 
   guides(fill = guide_colorbar(barwidth = 0.4, barheight = 4)) + coord_fixed()
 
 
-simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "trough"] <- "Trough"
-simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "mid_down"] <- "Fall"
-simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "mid_up"] <- "Rise"
-simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "peak"] <- "Peak"
-simulated_and_actual_signal$Event <- factor(simulated_and_actual_signal$Event, c("Rise", "Peak", "Fall", "Trough")[c(4,3,1,2)])
+simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "Trough"] <- "Low"
+simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "Peak"] <- "High"
+simulated_and_actual_signal$Event[simulated_and_actual_signal$Event %in% c("Rise", "Fall")] <- "Up/Down"
+simulated_and_actual_signal$Event <- factor(simulated_and_actual_signal$Event, c("High", "Up/Down", "Low")[c(3,2,1)])
 g3 <- ggplot(simulated_and_actual_signal, aes(Time, Event, group = 1)) + geom_step() +
-  geom_hline(yintercept = 1:4, color = "gray90", linetype = "dashed") +
+  geom_hline(yintercept = 1:3, color = "gray90", linetype = "dashed") +
   geom_step(linewidth = 0.25) + theme_classic(base_size = 12) +
   geom_text(
-    data = data.frame(Time = 75, y = 4.3),
+    data = data.frame(Time = 75, y = 3.3),
     aes(x = Time, y = y, label = "bold(Provisional)~state~generation~by~'first-order'~Markov~chain"),
     parse = TRUE,
     size = 3
@@ -132,9 +132,9 @@ g10 <- ggplot(mapping = aes(KL, km, color = seed)) +
   labs(y = expression("Mean" %+-% "s.d."), x = expression("Mean" %+-% "s.d."))
 
 param_labeller <- as_labeller(c(
-  prob_peak   = "italic(p)[plain(peak)]",
+  prob_peak   = "italic(p)[plain(high)]",
   prob_mid    = "italic(p)[plain(mid)]",
-  prob_trough = "italic(p)[plain(trough)]",
+  prob_trough = "italic(p)[plain(low)]",
   slope      = "italic(s)"
 ), default = label_parsed)
 g11 <- ggplot(pareto_param, aes(1, Value, color = factor(Seed))) + geom_point() +
