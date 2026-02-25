@@ -3,6 +3,9 @@ library(tidyr)
 library(ggplot2)
 library(patchwork)
 
+install.packages("glmmTMB")
+library(glmmTMB)
+
 setwd("~/Projects/Sigma_state_space/")
 script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
 source("code/figure/s0_fig_functions.R")
@@ -13,7 +16,11 @@ col8 <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E6
 N2_sigma <- read.csv(paste0("data/figure/", script_prefix, "_N2_mean_phase_proportion_with_metadata.csv"))
 N2_pred <- read.csv(paste0("data/figure/", script_prefix, "_N2_predicted_mean_phase_duration_with_age.csv"))
 models <- readRDS(paste0("data/stat/", script_prefix, "_N2_mean_phase_proportion_with_metadata_duration_glmm_id.rds"))
-model_sum <- do.call(rbind, lapply(models, function(x) {y <- as.data.frame(coefficients(summary(x))$cond); y$Parameter <- rownames(y); y}))
+model_sum <- do.call(rbind, lapply(models, function(x) {
+  y <- as.data.frame(coefficients(summary(x))$cond)
+  y$Parameter <- rownames(y)
+  y
+}))
 model_sum$Phase <- rep(names(models), each = unique(table(model_sum$Parameter)))
 model_sum$p.value.adjusted <- model_sum$`Pr(>|z|)` * unique(table(model_sum$Parameter))
 model_sum$sig.lvl <- ifelse(model_sum$p.value.adjusted < 0.05, ifelse(model_sum$p.value.adjusted < 0.01, ifelse(model_sum$p.value.adjusted < 0.001, "***", "**"), "*"), "")
@@ -131,7 +138,7 @@ g5 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1
   scale_x_continuous(breaks = seq(0,7,1), labels = c("On", rep("", 6), "Off"), 
                      name = "NREM sleep bout", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 2, 0.2), labels = scales::label_percent(accuracy = 1)) +
-  ylab(expression(atop("Mean phase duration", "relative to middle (mean" %+-% "sd)"))) +
+  ylab(expression(atop("Mean motif-bout duration", "relative to middle (mean" %+-% "sd)"))) +
   scale_color_manual(values = col3[-3], name = "",
                      labels = c("Observed (n = 247)", "Simulated\n(240 random seed groups)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
@@ -159,7 +166,7 @@ g6 <- ggplot(mapping = aes(Time_bin - 0.5 + ifelse(Type == "Observed", 0.1, -0.1
   scale_x_continuous(breaks = seq(0,7,1), labels = c("On", rep("", 6), "Off"), 
                      name = "N2 sleep bout", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 2, 0.2), labels = scales::label_percent(accuracy = 1)) +
-  ylab(expression(atop("Mean phase # / min", "relative to middle (mean" %+-% "sd)"))) +
+  ylab(expression(atop("Mean motif # / min", "relative to middle (mean" %+-% "sd)"))) +
   scale_color_manual(values = col3[-3], name = "",
                      labels = c("Observed (n = 247)", "Simulated\n(240 random seed groups)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))

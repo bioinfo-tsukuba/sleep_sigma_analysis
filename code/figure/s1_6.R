@@ -60,7 +60,7 @@ g6 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1)
                      name = "NREM sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 0.1, 0.025), labels = scales::label_percent(accuracy = 1)) +
   ylab(expression(atop("Mean motif proportion", "(mean" %+-% "sd)"))) +
-  scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Followed by",
+  scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Subsequent stage",
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
 
@@ -124,7 +124,7 @@ g2 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1)
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep bout", limits = c(0, 7)) +
   ylab(expression(atop("Mean motif-bout duration", "(mean" %+-% "sd; sec)"))) +
-  scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Followed by",
+  scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Subsequent stage",
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
         axis.title.x = element_blank())
@@ -172,7 +172,7 @@ g4 <- ggplot(sigma_count, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1), C
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep bout", limits = c(0, 7)) +
   ylab(expression(atop("Mean motif bout # / min", "(mean" %+-% "sd)"))) +
-  scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Followed by",
+  scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Subsequent stage",
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
 

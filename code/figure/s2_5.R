@@ -37,8 +37,8 @@ model_1row <- model_sum %>%
 
 
 param_labeller <- as_labeller(c(
-  Peak   = "Perturbation~on~italic(p)[plain(peak)]",
-  Trough = "Perturbation~on~italic(p)[plain(trough)]"
+  Peak   = "Perturbation~on~italic(p)[plain(high)]",
+  Trough = "Perturbation~on~italic(p)[plain(low)]"
 ), default = label_parsed)
 
 g1 <- ggplot(out_df, aes(Peak_intercept, Trough_intercept)) + 
@@ -57,7 +57,7 @@ g1 <- ggplot(out_df, aes(Peak_intercept, Trough_intercept)) +
   guides(color = guide_colorbar(barwidth = 0.5, barheight = 2,
                                 title.theme = element_text(size = 8),
                                 label.theme = element_text(size = 8))) +
-  labs(x = "Peak intercept", y = "Trough intercept") +
+  labs(x = "Peak dur. intercept", y = "Trough dur. intercept") +
   xlim(2.15,3.3) + ylim(4.5,8.5) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank())
 
@@ -75,7 +75,7 @@ g2 <- ggplot(out_df, aes(Peak_age, Trough_age)) +
   guides(color = guide_colorbar(barwidth = 0.5, barheight = 2,
                                 title.theme = element_text(size = 8),
                                 label.theme = element_text(size = 8))) +
-  labs(x = "Peak age effect", y = "Trough age effect") +
+  labs(x = "Age effect on Peak dur.", y = "Age effect on Trough dur.") +
   xlim(-0.05,0.13) + ylim(-1.1,0.49) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank())
 
@@ -93,7 +93,7 @@ g3 <- ggplot(out_df, aes(Peak_time, Trough_time)) +
   guides(color = guide_colorbar(barwidth = 0.5, barheight = 2,
                                 title.theme = element_text(size = 8),
                                 label.theme = element_text(size = 8))) +
-  labs(x = "Peak time effect", y = "Trough time effect") +
+  labs(x = "Time effect on Peak dur.", y = "Time effect on Trough dur.") +
   xlim(-0.005,0.13) + ylim(-0.65,0.2) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank())
 
@@ -111,7 +111,7 @@ g4 <- ggplot(out_df, aes(Peak_mix, Trough_mix)) +
   guides(color = guide_colorbar(barwidth = 0.5, barheight = 2,
                                 title.theme = element_text(size = 8),
                                 label.theme = element_text(size = 8))) +
-  labs(x = "Peak mix effect", y = "Trough mix effect") +
+  labs(x = "Age x Time effect on Peak dur.", y = "Age x Time effect on Trough dur.") +
   xlim(-0.026,0.015) + ylim(-0.035,0.2) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank())
 
@@ -123,13 +123,13 @@ out_df$Peak_mix <- out_df$Peak_mix / 4
 out_df$Trough_mix <- out_df$Trough_mix / 4
 
 g5 <- plot_peak_trough_blend(out_df, model_1row, "intercept") + xlim(2.15,3.3) + ylim(4.5,8.5) +
-  labs(x = "Peak intercept", y = "Trough intercept")
+  labs(x = "Peak dur. intercept", y = "Trough dur. intercept    ")
 g6 <- plot_peak_trough_blend(out_df, model_1row, "age") + xlim(-0.05,0.13) + ylim(-1.1,0.49) +
-  labs(x = "Peak age effect", y = "Trough age effect")
+  labs(x = "Age effect on Peak dur.", y = "Age effect on Trough dur.")
 g7 <- plot_peak_trough_blend(out_df, model_1row, "time") + xlim(-0.005,0.13) + ylim(-0.65,0.2) +
-  labs(x = "Peak time effect", y = "Trough time effect")
+  labs(x = "Peak time effect on Peak dur.", y = "Trough time effect on Trough dur.")
 g8 <- plot_peak_trough_blend(out_df, model_1row, "mix") + xlim(-0.026,0.015) + ylim(-0.035,0.2) +
-  labs(x = "Peak mix effect", y = "Trough mix effect")
+  labs(x = "Age x Time effect on Peak dur.", y = "Age x Time effect on Trough dur.")
 
 
 colmap_df <- expand.grid(
