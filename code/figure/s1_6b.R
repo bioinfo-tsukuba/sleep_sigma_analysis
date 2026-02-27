@@ -155,7 +155,7 @@ stat_df$Phase <- factor(stat_df$Phase, levels = c("Rise", "Peak", "Fall", "Troug
 
 g3 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) + 
   theme_minimal(base_size = 12) +
-  geom_label(aes(3.5, ifelse(Type == "Observed", 0.6, ifelse(Type == "LSS", 1.45, 1.7)), color = Type, 
+  geom_label(aes(3.5, ifelse(Type == "Observed", 0.6, ifelse(Type == "LSS", 1.45, 1.8)), color = Type, 
                  label = paste0(sprintf("%.2f", Baseline_mean), " %+-% ", sprintf("%.2f", Baseline_sd))), 
              subset(sigma_duration_ratio, Time_bin == 1), 
              parse = T, show.legend = F, size = 3) +
