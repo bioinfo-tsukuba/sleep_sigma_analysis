@@ -1497,3 +1497,40 @@ fill_with_trough <- function(smooth_simu_df) {
   dt[, c("event_code", "after_first_trough", "trough_block", "closed_block", "complete_cycle") := NULL]
   dt
 }
+
+
+
+simulate_power_fluctuation_v2 <- function(prob_peak, prob_mid, prob_trough, Tim, slope, offset) {
+  
+  seed <- sample(100000, 1)
+  set.seed(seed)
+  prob_mat <- matrix(c(prob_mid, 1 - prob_mid,0,0,
+                       0,prob_peak, 1 - prob_peak,0,
+                       0,0,prob_mid, 1 - prob_mid,
+                       1 - prob_trough, 0,0, prob_trough), 
+                     byrow = T, ncol = 4)
+  rownames(prob_mat) <- c("Rise", "Peak", "Fall", "Trough")
+  states <- sample(c("Rise", "Peak", "Fall", "Trough"),1)
+  
+  for (i in 1 : (Tim - 1)) {
+    states <- c(states, c("Rise", "Peak", "Fall", "Trough")[sample(4,1,prob = prob_mat[states[i],])])
+  }
+  events <- data.frame(time = 1:Tim, label = states)
+  if (length(unique(states)) == 1) {
+    res_df <- data.frame(Time = 1 : Tim, y_true = c(1, -1)[match(states, c("Peak", "Trough"))])
+  } else {
+    res <- reconstruct_from_events(events)
+    res_df <- data.frame(Time = res$t_out, y_true = res$x_out)
+  }
+  
+  mu <- 1 + (res_df$y_true + 1) / 2   # [-1,1] -> [1,2]
+  sdlog <- offset + slope * (res_df$y_true + 1) / 2
+  obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
+  
+  res_df$y_true_scaled <- (mu - mean(obs)) / sd(obs)
+  res_df$y_obs <- (obs - mean(obs)) / sd(obs)
+  res_df$seed <- seed
+  res_df$Event <- states
+  
+  res_df
+}

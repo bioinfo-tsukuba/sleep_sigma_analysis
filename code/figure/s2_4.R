@@ -3,7 +3,7 @@ library(tidyr)
 library(ggplot2)
 library(patchwork)
 
-install.packages("glmmTMB")
+# install.packages("glmmTMB")
 library(glmmTMB)
 
 setwd("~/Projects/Sigma_state_space/")
