@@ -159,7 +159,7 @@ g3 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) +
                  label = paste0(sprintf("%.2f", Baseline_mean), " %+-% ", sprintf("%.2f", Baseline_sd))), 
              subset(sigma_duration_ratio, Time_bin == 1), 
              parse = T, show.legend = F, size = 3) +
-  geom_text(aes(x - 0.5, ifelse(grepl("LSS", Group), 2.45, 2.5), label = Star, color = Group), stat_df) +
+  geom_text(aes(x - 0.5, ifelse(grepl("LSS", Group), 2.45, 2.6), label = Star, color = Group), stat_df) +
   geom_line(aes(color = Type)) + geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd, color = Type), width = 0, linewidth = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep episode", limits = c(0, 7)) +
