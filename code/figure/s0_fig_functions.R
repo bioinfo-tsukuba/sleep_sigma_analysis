@@ -475,3 +475,147 @@ plot_peak_trough_blend <- function(df, model_row, base,
   
   g
 }
+
+
+
+plot_duration_effect_size <- function(model_sum, 
+                                      t_range = seq(-0.75, 0.2, 0.25),
+                                      non_t_range = seq(-0.1, 0.2, 0.1),
+                                      non_t_limit = c(-0.175, 0.225),
+                                      sec_axis_title = F) {
+  
+  
+  g1 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase == "Rise"), 
+               aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
+    geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
+    geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
+    geom_point() + geom_errorbar(width = 0.05) + 
+    theme_minimal(base_size = 12) + ylab("Rise dur.") +
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank(), plot.title = element_text(size = 10, hjust = 0.5)) +
+    scale_y_continuous(breaks = non_t_range, limits = non_t_limit, 
+                       sec.axis = sec_axis(~ . / model_sum$Estimate[1], name = "% intercept",
+                                           labels = scales::label_percent(accuracy = 0.1),
+                                           breaks = non_t_range / model_sum$Estimate[1])) +
+    ggtitle("Effect size (sec) on")
+  
+  g2 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase == "Peak"), 
+               aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
+    geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
+    geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
+    geom_point() + geom_errorbar(width = 0.05) + 
+    theme_minimal(base_size = 12) + ylab("Peak dur.") +
+    scale_x_discrete(labels = c("Age (10 years)", "Time bin (1)", "Age : Time bin")) +
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank()) +
+    scale_y_continuous(breaks = non_t_range, limits = non_t_limit,
+                       sec.axis = sec_axis(~ . / model_sum$Estimate[5], name = "% intercept",
+                                           labels = scales::label_percent(accuracy = 0.1),
+                                           breaks = non_t_range / model_sum$Estimate[5]))
+  
+  
+  g3 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase == "Fall"), 
+               aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
+    geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
+    geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
+    geom_point() + geom_errorbar(width = 0.05) + 
+    theme_minimal(base_size = 12) + ylab("Fall dur.") +
+    scale_x_discrete(labels = c("Age (10 years)", "Time bin (1)", "Age : Time bin")) +
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank()) +
+    scale_y_continuous(breaks = non_t_range,  limits = non_t_limit,
+                       sec.axis = sec_axis(~ . / model_sum$Estimate[9], name = "% intercept",
+                                           labels = scales::label_percent(accuracy = 0.1),
+                                           breaks = non_t_range / model_sum$Estimate[9]))
+  
+  
+  g4 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase == "Trough"), 
+               aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
+    geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
+    geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
+    geom_point() + geom_errorbar(width = 0.05) + 
+    theme_minimal(base_size = 12) + ylab("Trough dur.") +
+    scale_x_discrete(labels = c("Age (10 years)", "Time bin (1)", "Age : Time bin")) +
+    theme(axis.title.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1)) +
+    scale_y_continuous(breaks = t_range, 
+                       sec.axis = sec_axis(~ . / model_sum$Estimate[13], name = "% intercept",
+                                           labels = scales::label_percent(accuracy = 0.1),
+                                           breaks = t_range / model_sum$Estimate[13]))
+  
+  if (!sec_axis_title) {
+    g1 <- g1 + theme(axis.title.y.right = element_blank())
+    g2 <- g2 + theme(axis.title.y.right = element_blank())
+    g3 <- g3 + theme(axis.title.y.right = element_blank())
+    g4 <- g4 + theme(axis.title.y.right = element_blank())
+  }
+  
+  
+  g1 / g2 / g3 / g4
+  
+  
+}
+
+
+
+plot_count_effect_size <- function(model_sum, 
+                                   t_range = seq(-0.05, 0.1, 0.05),
+                                   non_t_range = seq(-0.05, 0.1, 0.05),
+                                   y_limit = c(-0.065, 0.12)) {
+  
+  
+  g1 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase == "Rise"), 
+               aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
+    geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
+    geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
+    geom_point() + geom_errorbar(width = 0.05) + 
+    theme_minimal(base_size = 12) + ylab("Rise cnt.") +
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank(), plot.title = element_text(size = 10, hjust = 0.5)) +
+    scale_y_continuous(breaks = non_t_range, limits = y_limit, 
+                       sec.axis = sec_axis(~ . / model_sum$Estimate[1], name = "% inter.",
+                                           labels = scales::label_percent(accuracy = 0.1),
+                                           breaks = non_t_range / model_sum$Estimate[1])) +
+    ggtitle("Effect size (#/min) on")
+  
+  g2 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase == "Peak"), 
+               aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
+    geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
+    geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
+    geom_point() + geom_errorbar(width = 0.05) + 
+    theme_minimal(base_size = 12) + ylab("Peak cnt.") +
+    scale_x_discrete(labels = c("Age (10 years)", "Time bin (1)", "Age : Time bin")) +
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank()) +
+    scale_y_continuous(breaks = non_t_range, limits = y_limit,
+                       sec.axis = sec_axis(~ . / model_sum$Estimate[5], name = "% inter.",
+                                           labels = scales::label_percent(accuracy = 0.1),
+                                           breaks = non_t_range / model_sum$Estimate[5]))
+  
+  
+  g3 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase == "Fall"), 
+               aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
+    geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
+    geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
+    geom_point() + geom_errorbar(width = 0.05) + 
+    theme_minimal(base_size = 12) + ylab("Fall cnt.") +
+    scale_x_discrete(labels = c("Age (10 years)", "Time bin (1)", "Age : Time bin")) +
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank()) +
+    scale_y_continuous(breaks = non_t_range,  limits = y_limit,
+                       sec.axis = sec_axis(~ . / model_sum$Estimate[9], name = "% inter.",
+                                           labels = scales::label_percent(accuracy = 0.1),
+                                           breaks = non_t_range / model_sum$Estimate[9]))
+  
+  
+  g4 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase == "Trough"), 
+               aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
+    geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
+    geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
+    geom_point() + geom_errorbar(width = 0.05) + 
+    theme_minimal(base_size = 12) + ylab("Trough cnt.") +
+    scale_x_discrete(labels = c("Age (10 years)", "Time bin (1)", "Age : Time bin")) +
+    theme(axis.title.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1)) +
+    scale_y_continuous(breaks = t_range, limits = y_limit,
+                       sec.axis = sec_axis(~ . / model_sum$Estimate[13], name = "% inter.",
+                                           labels = scales::label_percent(accuracy = 0.1),
+                                           breaks = t_range / model_sum$Estimate[13]))
+  
+  
+  g1 / g2 / g3 / g4
+  
+  
+}

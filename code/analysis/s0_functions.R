@@ -1534,3 +1534,462 @@ simulate_power_fluctuation_v2 <- function(prob_peak, prob_mid, prob_trough, Tim,
   
   res_df
 }
+
+
+
+
+
+simulate_time_age_power_fluctuation_v2 <- function(prob_rise = 0.75, prob_peak = 0.5, prob_fall = 0.75, prob_trough = 0.9, 
+                                                   slope = 0.5, offset = 0.2, comb_row, fill_trough = F,
+                                                   phase = "Peak", intercept = 0.2, time_e = 0.001, age_e = 0.001, mix_e = 0.001) {
+  
+  Tim <- comb_row$Tim
+  age <- comb_row$Age
+  seed <- comb_row$seed
+  
+  prob_mat <- matrix(c(prob_rise, 1 - prob_rise,0,0,
+                       0,prob_peak, 1 - prob_peak,0,
+                       0,0,prob_fall, 1 - prob_fall,
+                       1 - prob_trough, 0,0, prob_trough), 
+                     byrow = T, ncol = 4)
+  rownames(prob_mat) <- c("Rise", "Peak", "Fall", "Trough")
+  effe_mat <- matrix(c(1,-1,0,0,
+                       0,1,-1,0,
+                       0,0,1,-1,
+                       -1, 0,0,1), 
+                     byrow = T, ncol = 4)
+  rownames(effe_mat) <- c("Rise", "Peak", "Fall", "Trough")
+  effe_mat[rownames(effe_mat) != phase, ] <- 0
+  prob_mat_list <- lapply(1:Tim, function(tim){
+    p <- prob_mat + effe_mat * (intercept + time_e * (tim / Tim * 2 - 1) + age_e * age + mix_e * (tim / Tim * 2 - 1) * age)
+    p[p < 0] <- 0.0001
+    p[p > 1] <- 0.9999
+    p
+  })
+  
+  states <- c("Trough")
+  
+  set.seed(seed)
+  for (i in 1 : (Tim - 1)) {
+    states <- c(states, c("Rise", "Peak", "Fall", "Trough")[sample(4,1,prob = prob_mat_list[[i]][states[i],])])
+  }
+  events <- data.frame(time = 1:Tim, label = states)
+  if (length(unique(states)) == 1) {
+    res_df <- data.frame(Time = 1 : Tim, y_true = c(1, -1)[match(states, c("Peak", "Trough"))])
+  } else {
+    res <- reconstruct_from_events(events)
+    res_df <- data.frame(Time = res$t_out, y_true = res$x_out)
+  }
+  
+  mu <- 1 + (res_df$y_true + 1) / 2   # [-1,1] -> [1,2]
+  sdlog <- offset + slope * (res_df$y_true + 1) / 2
+  obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
+  
+  sigma_ref <- (mu - mean(obs)) / sd(obs)
+  phase_true <- hilbert_phase_custom(sigma_ref)
+  
+  if (fill_trough) {
+    smooth <- suppressWarnings({
+      my_loess(scale(obs)[,1], span_sec = 8)
+    })
+    phase <- hilbert_phase_custom(smooth)
+    
+    tmp <- fill_with_trough(data.frame(Group = 1, Time = seq_len(length(phase)), Event_pred = phase))
+    phase <- tmp$Event_pred
+  } else {
+    smooth <- suppressWarnings({
+      my_loess(scale(obs)[,1], span_sec = 10)
+    })
+    phase <- hilbert_phase_custom(smooth)
+  }
+  phase_num <- as.numeric(factor(phase, c("Rise", "Peak", "Fall", "Trough")))
+  r <- rle(phase_num)
+  l <- r$lengths
+  time <- (cumsum(l) + cumsum(c(0, l[-length(l)]))) / 2 / sum(l)
+  
+  df <- data.frame(Duration = l, Phase = r$values, Time = time)
+  df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
+  
+  df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = 0))
+  
+  df$seed <- comb_row$seed
+  df$L <- comb_row$Tim
+  df$Age <- comb_row$Age
+  df$data.ID <- comb_row$data.ID
+  df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(df$Phase, 1:4)]
+  df$Type <- "Estimated"
+  df1 <- df
+  
+  phase <- phase_true
+  phase_num <- as.numeric(factor(phase, c("Rise", "Peak", "Fall", "Trough")))
+  r <- rle(phase_num)
+  l <- r$lengths
+  time <- (cumsum(l) + cumsum(c(0, l[-length(l)]))) / 2 / sum(l)
+  
+  df <- data.frame(Duration = l, Phase = r$values, Time = time)
+  df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
+  
+  df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = 0))
+  
+  df$seed <- comb_row$seed
+  df$L <- comb_row$Tim
+  df$Age <- comb_row$Age
+  df$data.ID <- comb_row$data.ID
+  df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(df$Phase, 1:4)]
+  df$Type <- "True"
+  df2 <- df
+  df <- rbind(df1, df2)
+  
+  df
+}
+
+
+
+
+simulate_time_age_power_fluctuation_two_phases_v2 <- function(prob_rise = 0.75, prob_peak = 0.5, prob_fall = 0.75, prob_trough = 0.9, 
+                                                              slope = 0.5, offset = 0.2, comb_row, fill_trough = F,
+                                                              phase_1 = "Peak", intercept_1 = 0.2, time_e_1 = 0.001, age_e_1 = 0.001, mix_e_1 = 0.001,
+                                                              phase_2 = "Trough", intercept_2 = 0.2, time_e_2 = 0.001, age_e_2 = 0.001, mix_e_2 = 0.001) {
+  
+  Tim <- comb_row$Tim
+  age <- comb_row$Age
+  seed <- comb_row$seed
+  
+  prob_mat <- matrix(c(prob_rise, 1 - prob_rise,0,0,
+                       0,prob_peak, 1 - prob_peak,0,
+                       0,0,prob_fall, 1 - prob_fall,
+                       1 - prob_trough, 0,0, prob_trough), 
+                     byrow = T, ncol = 4)
+  rownames(prob_mat) <- c("Rise", "Peak", "Fall", "Trough")
+  effe_mat <- matrix(c(1,-1,0,0,
+                       0,1,-1,0,
+                       0,0,1,-1,
+                       -1, 0,0,1), 
+                     byrow = T, ncol = 4)
+  rownames(effe_mat) <- c("Rise", "Peak", "Fall", "Trough")
+  effe_mat_1 <- effe_mat
+  effe_mat_1[rownames(effe_mat_1) != phase_1, ] <- 0
+  prob_mat_list <- lapply(1:Tim, function(tim){
+    p <- prob_mat + effe_mat_1 * (intercept_1 + time_e_1 * (tim / Tim * 2 - 1) + age_e_1 * age + mix_e_1 * (tim / Tim * 2 - 1) * age)
+    p[p < 0] <- 0.0001
+    p[p > 1] <- 0.9999
+    p
+  })
+  effe_mat_2 <- effe_mat
+  effe_mat_2[rownames(effe_mat_2) != phase_2, ] <- 0
+  prob_mat_list <- lapply(1:Tim, function(tim){
+    p <- prob_mat_list[[tim]] + effe_mat_2 * (intercept_2 + time_e_2 * (tim / Tim * 2 - 1) + age_e_2 * age + mix_e_2 * (tim / Tim * 2 - 1) * age)
+    p[p < 0] <- 0.0001
+    p[p > 1] <- 0.9999
+    p
+  })
+  
+  states <- c("Trough")
+  
+  set.seed(seed)
+  for (i in 1 : (Tim - 1)) {
+    states <- c(states, c("Rise", "Peak", "Fall", "Trough")[sample(4,1,prob = prob_mat_list[[i]][states[i],])])
+  }
+  events <- data.frame(time = 1:Tim, label = states)
+  if (length(unique(states)) == 1) {
+    res_df <- data.frame(Time = 1 : Tim, y_true = c(1, -1)[match(states, c("Peak", "Trough"))])
+  } else {
+    res <- reconstruct_from_events(events)
+    res_df <- data.frame(Time = res$t_out, y_true = res$x_out)
+  }
+  
+  mu <- 1 + (res_df$y_true + 1) / 2   # [-1,1] -> [1,2]
+  sdlog <- offset + slope * (res_df$y_true + 1) / 2
+  obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
+  
+  sigma_ref <- (mu - mean(obs)) / sd(obs)
+  phase_true <- hilbert_phase_custom(sigma_ref)
+  
+  if (fill_trough) {
+    smooth <- suppressWarnings({
+      my_loess(scale(obs)[,1], span_sec = 8)
+    })
+    phase <- hilbert_phase_custom(smooth)
+    
+    tmp <- fill_with_trough(data.frame(Group = 1, Time = seq_len(length(phase)), Event_pred = phase))
+    phase <- tmp$Event_pred
+  } else {
+    smooth <- suppressWarnings({
+      my_loess(scale(obs)[,1], span_sec = 10)
+    })
+    phase <- hilbert_phase_custom(smooth)
+  }
+  phase_num <- as.numeric(factor(phase, c("Rise", "Peak", "Fall", "Trough")))
+  r <- rle(phase_num)
+  l <- r$lengths
+  time <- (cumsum(l) + cumsum(c(0, l[-length(l)]))) / 2 / sum(l)
+  
+  df <- data.frame(Duration = l, Phase = r$values, Time = time)
+  df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
+  
+  df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = 0))
+  
+  df$seed <- comb_row$seed
+  df$L <- comb_row$Tim
+  df$Age <- comb_row$Age
+  df$data.ID <- comb_row$data.ID
+  df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(df$Phase, 1:4)]
+  df$Type <- "Estimated"
+  df1 <- df
+  
+  phase <- phase_true
+  phase_num <- as.numeric(factor(phase, c("Rise", "Peak", "Fall", "Trough")))
+  r <- rle(phase_num)
+  l <- r$lengths
+  time <- (cumsum(l) + cumsum(c(0, l[-length(l)]))) / 2 / sum(l)
+  
+  df <- data.frame(Duration = l, Phase = r$values, Time = time)
+  df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
+  
+  df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = 0))
+  
+  df$seed <- comb_row$seed
+  df$L <- comb_row$Tim
+  df$Age <- comb_row$Age
+  df$data.ID <- comb_row$data.ID
+  df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(df$Phase, 1:4)]
+  df$Type <- "True"
+  df2 <- df
+  df <- rbind(df1, df2)
+  
+  df
+}
+
+
+
+single_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset, prob_of = "Trough", fill_trough = T) {
+  # ---- parallel backend ----
+  ncore <- 25
+  cl <- parallel::makeCluster(ncore)
+  doParallel::registerDoParallel(cl)
+  
+  parallel::clusterEvalQ(cl, {
+    library(dplyr)
+    library(tidyr)
+    library(glmmTMB)
+    library(data.table)
+    NULL
+  })
+  parallel::clusterEvalQ(cl, {
+    source("code/analysis/s0_functions.R")
+    NULL
+  })
+  
+  # ループ回数（例: 1000サンプリング）
+  seeds <- 1:1000
+  logfile <- paste0("data/processed/", script_prefix, "_progress_log.txt")
+  if (file.exists(logfile)) file.remove(logfile)
+  
+  out_df <- foreach::foreach(seed = seeds, .combine = rbind) %dopar% {
+    cat(sprintf("[%s] seed=%d start\n", Sys.time(), seed), file = logfile, append = TRUE)
+    set.seed(seed)
+    
+    comb <- data.frame(
+      Tim = 650,
+      seed = sample(1000000, 1200),
+      data.ID = rep(1:120, each = 10),
+      Age = rep(seq(-1, 1, length.out = 10), each = 120)
+    )
+    
+    if (prob_of == "Trough") {
+      intercept <- runif(1, -0.15, -0.1)
+      time_e    <- runif(1, -0.05, 0)
+      age_e     <- runif(1, -0.05, 0)
+      mix_e     <- runif(1, 0, 0.05)
+    }
+    if (prob_of == "Peak") {
+      intercept <- runif(1, -0.1, 0)
+      time_e    <- runif(1, 0, 0.2)
+      age_e     <- runif(1, 0, 0.2)
+      mix_e     <- runif(1, -0.2, 0)
+    }
+    
+    
+    res <- do.call(rbind, lapply(split(comb, comb$seed), function(comb_row) {
+      simulate_time_age_power_fluctuation_v2(
+        prob_rise = prob_mid, prob_peak = prob_peak, prob_fall = prob_mid, prob_trough = prob_trough,
+        slope = slope, offset = offset, comb_row = comb_row, phase = prob_of, fill_trough = fill_trough,
+        intercept = intercept, time_e = time_e, age_e = age_e, mix_e = mix_e
+      )
+    }))
+    
+    res_sum <- res %>%
+      group_by(Type, Phase, data.ID, Time_bin, Age) %>%
+      summarise(Duration = mean(Duration), .groups = "drop")
+    
+    # Peak
+    dfp <- res_sum %>% filter(Phase == "Peak", Type == "Estimated")
+    mp  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dfp, family = gaussian())
+    s_p <- as.data.frame(coefficients(summary(mp))$cond)
+    
+    # Trough
+    dft <- res_sum %>% filter(Phase == "Trough", Type == "Estimated")
+    mt  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dft, family = gaussian())
+    s_t <- as.data.frame(coefficients(summary(mt))$cond)
+    
+    df1 <- data.frame(
+      Seed = seed, Type = "Estimated", Phase = prob_of,
+      Original_intercept = intercept, Original_time = time_e, Original_age = age_e, Original_mix = mix_e,
+      
+      Peak_intercept = s_p[1,1], Peak_time = s_p[2,1], Peak_age = s_p[3,1], Peak_mix = s_p[4,1],
+      Peak_intercept_p_adj = s_p[1,4] * 4, Peak_time_p_adj = s_p[2,4] * 4, Peak_age_p_adj = s_p[3,4] * 4, Peak_mix_p_adj = s_p[4,4] * 4,
+      
+      Trough_intercept = s_t[1,1], Trough_time = s_t[2,1], Trough_age = s_t[3,1], Trough_mix = s_t[4,1],
+      Trough_intercept_p_adj = s_t[1,4] * 4, Trough_time_p_adj = s_t[2,4] * 4, Trough_age_p_adj = s_t[3,4] * 4, Trough_mix_p_adj = s_t[4,4] * 4
+    )
+    
+    
+    # Peak
+    dfp <- res_sum %>% filter(Phase == "Peak", Type == "True")
+    mp  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dfp, family = gaussian())
+    s_p <- as.data.frame(coefficients(summary(mp))$cond)
+    
+    # Trough
+    dft <- res_sum %>% filter(Phase == "Trough", Type == "True")
+    mt  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dft, family = gaussian())
+    s_t <- as.data.frame(coefficients(summary(mt))$cond)
+    
+    df2 <- data.frame(
+      Seed = seed, Type = "True", Phase = prob_of,
+      Original_intercept = intercept, Original_time = time_e, Original_age = age_e, Original_mix = mix_e,
+      
+      Peak_intercept = s_p[1,1], Peak_time = s_p[2,1], Peak_age = s_p[3,1], Peak_mix = s_p[4,1],
+      Peak_intercept_p_adj = s_p[1,4] * 4, Peak_time_p_adj = s_p[2,4] * 4, Peak_age_p_adj = s_p[3,4] * 4, Peak_mix_p_adj = s_p[4,4] * 4,
+      
+      Trough_intercept = s_t[1,1], Trough_time = s_t[2,1], Trough_age = s_t[3,1], Trough_mix = s_t[4,1],
+      Trough_intercept_p_adj = s_t[1,4] * 4, Trough_time_p_adj = s_t[2,4] * 4, Trough_age_p_adj = s_t[3,4] * 4, Trough_mix_p_adj = s_t[4,4] * 4
+    )
+    df <- rbind(df1, df2)
+    
+    df
+  }
+  
+  parallel::stopCluster(cl)
+  
+  
+  return(out_df)
+}
+
+
+dual_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset, fill_trough = T) {
+  # ---- parallel backend ----
+  ncore <- 25
+  cl <- parallel::makeCluster(ncore)
+  doParallel::registerDoParallel(cl)
+  
+  parallel::clusterEvalQ(cl, {
+    library(dplyr)
+    library(tidyr)
+    library(glmmTMB)
+    library(data.table)
+    NULL
+  })
+  parallel::clusterEvalQ(cl, {
+    source("code/analysis/s0_functions.R")
+    NULL
+  })
+  
+  # ループ回数（例: 1000サンプリング）
+  seeds <- 1:1000
+  logfile <- paste0("data/processed/", script_prefix, "_progress_log.txt")
+  if (file.exists(logfile)) file.remove(logfile)
+  
+  out_df <- foreach::foreach(seed = seeds, .combine = rbind) %dopar% {
+    
+    # 進捗表示（並列だとログが混ざるので最低限）
+    cat(sprintf("[%s] seed=%d start\n", Sys.time(), seed), file = logfile, append = TRUE)
+    
+    set.seed(seed)
+    
+    comb <- data.frame(
+      Tim = 650,
+      seed = sample(1000000, 1200),
+      data.ID = rep(1:120, each = 10),
+      Age = rep(seq(-1, 1, length.out = 10), each = 120)
+    )
+    
+    intercept_1 <- runif(1, -0.15, -0.1)
+    time_e_1    <- runif(1, -0.05, 0)
+    age_e_1     <- runif(1, -0.05, 0)
+    mix_e_1     <- runif(1, 0, 0.05)
+    intercept_2 <- runif(1, -0.1, 0)
+    time_e_2    <- runif(1, 0, 0.2)
+    age_e_2     <- runif(1, 0, 0.2)
+    mix_e_2     <- runif(1, -0.2, 0)
+    
+    res <- do.call(rbind, lapply(split(comb, comb$seed), function(comb_row) {
+      simulate_time_age_power_fluctuation_two_phases_v2(
+        prob_rise = prob_mid, prob_peak = prob_peak, prob_fall = prob_mid, prob_trough = prob_trough,
+        slope = slope, offset = offset, comb_row = comb_row, fill_trough = fill_trough,
+        phase_1 = "Trough", intercept_1 = intercept_1, time_e_1 = time_e_1, age_e_1 = age_e_1, mix_e_1 = mix_e_1,
+        phase_2 = "Peak", intercept_2 = intercept_2, time_e_2 = time_e_2, age_e_2 = age_e_2, mix_e_2 = mix_e_2
+      )
+    }))
+    
+    res_sum <- res %>%
+      group_by(Type, Phase, data.ID, Time_bin, Age) %>%
+      summarise(Duration = mean(Duration), .groups = "drop")
+    
+    # Peak
+    dfp <- res_sum %>% filter(Phase == "Peak", Type == "Estimated")
+    mp  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dfp, family = gaussian())
+    s_p <- as.data.frame(coefficients(summary(mp))$cond)
+    
+    # Trough
+    dft <- res_sum %>% filter(Phase == "Trough", Type == "Estimated")
+    mt  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dft, family = gaussian())
+    s_t <- as.data.frame(coefficients(summary(mt))$cond)
+    
+    df1 <- data.frame(
+      Seed = seed, Type = "Estimated",
+      Original_intercept_trough = intercept_1, Original_time_trough = time_e_1, Original_age_trough = age_e_1, Original_mix_trough = mix_e_1,
+      Original_intercept_peak = intercept_2, Original_time_peak = time_e_2, Original_age_peak = age_e_2, Original_mix_peak = mix_e_2,
+      
+      Peak_intercept = s_p[1,1], Peak_time = s_p[2,1], Peak_age = s_p[3,1], Peak_mix = s_p[4,1],
+      Peak_intercept_p_adj = s_p[1,4] * 4, Peak_time_p_adj = s_p[2,4] * 4, Peak_age_p_adj = s_p[3,4] * 4, Peak_mix_p_adj = s_p[4,4] * 4,
+      
+      Trough_intercept = s_t[1,1], Trough_time = s_t[2,1], Trough_age = s_t[3,1], Trough_mix = s_t[4,1],
+      Trough_intercept_p_adj = s_t[1,4] * 4, Trough_time_p_adj = s_t[2,4] * 4, Trough_age_p_adj = s_t[3,4] * 4, Trough_mix_p_adj = s_t[4,4] * 4
+    )
+    
+    
+    # Peak
+    dfp <- res_sum %>% filter(Phase == "Peak", Type == "True")
+    mp  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dfp, family = gaussian())
+    s_p <- as.data.frame(coefficients(summary(mp))$cond)
+    
+    # Trough
+    dft <- res_sum %>% filter(Phase == "Trough", Type == "True")
+    mt  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dft, family = gaussian())
+    s_t <- as.data.frame(coefficients(summary(mt))$cond)
+    
+    df2 <- data.frame(
+      Seed = seed, Type = "Estimated",
+      Original_intercept_trough = intercept_1, Original_time_trough = time_e_1, Original_age_trough = age_e_1, Original_mix_trough = mix_e_1,
+      Original_intercept_peak = intercept_2, Original_time_peak = time_e_2, Original_age_peak = age_e_2, Original_mix_peak = mix_e_2,
+      
+      Peak_intercept = s_p[1,1], Peak_time = s_p[2,1], Peak_age = s_p[3,1], Peak_mix = s_p[4,1],
+      Peak_intercept_p_adj = s_p[1,4] * 4, Peak_time_p_adj = s_p[2,4] * 4, Peak_age_p_adj = s_p[3,4] * 4, Peak_mix_p_adj = s_p[4,4] * 4,
+      
+      Trough_intercept = s_t[1,1], Trough_time = s_t[2,1], Trough_age = s_t[3,1], Trough_mix = s_t[4,1],
+      Trough_intercept_p_adj = s_t[1,4] * 4, Trough_time_p_adj = s_t[2,4] * 4, Trough_age_p_adj = s_t[3,4] * 4, Trough_mix_p_adj = s_t[4,4] * 4
+    )
+    df <- rbind(df1, df2)
+    
+    df
+  }
+  
+  parallel::stopCluster(cl)
+  
+  return(out_df)
+}
+

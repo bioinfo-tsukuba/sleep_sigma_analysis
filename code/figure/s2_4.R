@@ -30,6 +30,9 @@ model_sum$ci.high <- model_sum$Estimate + 1.96 * model_sum$`Std. Error`
 N2_sigma$Phase <- factor(N2_sigma$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 N2_pred$Phase <- factor(N2_pred$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 model_sum$Phase <- factor(model_sum$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+model_sum$pct_int <- model_sum$Estimate / rep(model_sum$Estimate[seq(1,16,4)], each = 4)
+
+
 
 N2_sigma <- N2_sigma %>% group_by(Study) %>% mutate(n = paste0(Study, "\nn = ", length(unique(data.ID))))
 
@@ -43,23 +46,7 @@ g1 <- ggplot() +
   theme(legend.position = "top") + xlab("Age (year)") + 
   guides(color = guide_legend(override.aes = list(size = 1.5), nrow = 1))
 
-g2 <- ((ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase != "Trough"), 
-             aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
-  geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
-  geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
-  geom_point() + geom_errorbar(width = 0.05) + facet_grid(~Phase~.) +
-  theme_minimal() + ylab("Estimated effect size for duration (sec)                       ") +
-  scale_x_discrete(labels = c("Age (10 years)", "Time bin (1)", "Age : Time bin")) +
-    theme(axis.title.x = element_blank(), axis.text.x = element_blank())) /
-  (ggplot(subset(model_sum, !grepl("Intercept", Parameter) & Phase == "Trough"), 
-          aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
-     geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.2)) +
-     geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
-     geom_point() + geom_errorbar(width = 0.05) + facet_grid(Phase~.) +
-     theme_minimal() +
-     scale_x_discrete(labels = c("Age (10 years)", "Time bin (1)", "Age : Time bin")) +
-     theme(axis.title = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1)))) + 
-  plot_layout(heights = c(3,1))
+g2 <- plot_duration_effect_size(model_sum)
 
 
 
@@ -89,14 +76,7 @@ g3 <- ggplot() +
   theme(legend.position = "none") + xlab("Age (year)") + 
   guides(color = guide_legend(override.aes = list(size = 1.5), nrow = 1))
 
-g4 <- ggplot(subset(model_sum, !grepl("Intercept", Parameter)), 
-             aes(Parameter, Estimate, ymin = ci.low, ymax = ci.high)) + 
-  geom_text(aes(label = sig.lvl), position = position_nudge(x = 0.3)) +
-  geom_hline(yintercept = 0, color = "gray80", linetype = "dashed") +
-  geom_point() + geom_errorbar(width = 0.05) + facet_grid(~Phase~.) +
-  theme_minimal() + ylab("Estimated effect size for count (#/min)") +
-  scale_x_discrete(labels = c("Age (10 years)", "Time bin (1)", "Age : Time bin")) +
-  theme(axis.title.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1))
+g4 <- plot_count_effect_size(model_sum)
 
 
 p1 <- (wrap_elements(g1) / wrap_elements(g3)) + plot_layout(heights = c(1,0.9)) +
@@ -182,14 +162,14 @@ plots <- lapply(unique(N2_pred_dur$Phase), function(p) {
   df <- subset(N2_pred_dur, Phase == p)
   g <- ggplot(df, aes(Time_bin, Age, fill = predicted)) + geom_tile() +
     scale_fill_viridis_c(name = paste0(p, " dur.  "),
-                         labels = round(range(df$predicted), 2),
+                         labels = round(range(df$predicted), 1),
                          breaks = range(df$predicted)) + 
     theme_minimal(base_size = 12) +
     scale_x_continuous(breaks = 1:7, name = "Time bin", expand = expansion(mult = c(0,0))) +
     scale_y_continuous(expand = expansion(mult = c(0,0))) +
     ylab("Age (year)") +
     theme(legend.position = "top") +
-    guides(fill = guide_colorbar(barwidth = 1.5, barheight = 0.4, angle = 90,
+    guides(fill = guide_colorbar(barwidth = 1.25, barheight = 0.4, angle = 90,
                                  title.theme = element_text(size = 8),
                                  label.theme = element_text(size = 8)))
   if (p != unique(N2_pred_dur$Phase)[1]) {
@@ -204,14 +184,14 @@ plots <- lapply(unique(N2_pred_cnt$Phase), function(p) {
   df <- subset(N2_pred_cnt, Phase == p)
   g <- ggplot(df, aes(Time_bin, Age, fill = predicted)) + geom_tile() +
     scale_fill_viridis_c(name = paste0(p, " #    "),
-                         labels = round(range(df$predicted), 2),
+                         labels = round(range(df$predicted), 1),
                          breaks = range(df$predicted)) + 
     theme_minimal(base_size = 12) +
     scale_x_continuous(breaks = 1:7, name = "Time bin", expand = expansion(mult = c(0,0))) +
     scale_y_continuous(expand = expansion(mult = c(0,0))) +
     ylab("Age (year)") +
     theme(legend.position = "top") +
-    guides(fill = guide_colorbar(barwidth = 1.5, barheight = 0.4, angle = 90,
+    guides(fill = guide_colorbar(barwidth = 1.25, barheight = 0.4, angle = 90,
                                  title.theme = element_text(size = 8),
                                  label.theme = element_text(size = 8)))
   if (p != unique(N2_pred_cnt$Phase)[1]) {
@@ -223,8 +203,8 @@ plots <- lapply(unique(N2_pred_cnt$Phase), function(p) {
 g8 <- wrap_elements(full = wrap_plots(plots, nrow = 1))
 
 p2 <- g7 / g8
-p3 <- (p2 | (wrap_elements(full = g2) | (wrap_elements(full = g4)))) +
-         plot_layout(width = c(2,1.5))
+p3 <- (p2 | wrap_elements(full = g2) | (wrap_elements(full = g4))) +
+         plot_layout(width = c(2,0.825,0.925))
 
 p4 <- (wrap_elements(g5) / wrap_elements(g6) / p3) +
   plot_layout(heights = c(1,1,1.75)) +
