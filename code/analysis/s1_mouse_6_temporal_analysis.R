@@ -186,6 +186,40 @@ df_durat_summary <- df_durat %>% group_by(Phase, Next, Time_bin) %>% summarise(s
 write.csv(df_durat_summary, paste0("data/figure/", script_prefix, "_mean_duration_within_epoch_and_next_state.csv"))
 
 
+## Duration analysis, no 0 filling
+df_sum <- NR_sigma_ratio %>% group_by(Phase, data.ID, Time_bin, episode) %>% summarise(Duration = mean(Duration), .groups = "drop")
+df_durat <- df_sum %>% group_by(Phase, data.ID, Time_bin) %>% summarise(Duration = mean(Duration))
+df_durat$Type <- "Observed"
+
+df_simu <- simu_sigma_ratio %>% group_by(Phase, data.ID, episode, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop")
+df_simu_durat <- df_simu %>% group_by(Phase, data.ID, Time_bin) %>% summarise(Duration = mean(Duration))
+df_simu_durat$Type <- "Simulated"
+df_simu_durat$data.ID <- as.character(df_simu_durat$data.ID)
+
+sigma_phase_durat <- rbind(df_durat, df_simu_durat) %>%
+  group_by(Type, data.ID, Phase) %>%
+  mutate(
+    baseline = mean(Duration[Time_bin %in% c(3:5)], na.rm = TRUE),
+    Ratio = Duration / baseline
+  ) %>%
+  ungroup()
+
+write.csv(sigma_phase_durat, paste0("data/stat/", script_prefix, "_mean_duration_within_epoch_no_zero_fill.csv"))
+
+sigma_phase_durat_summary <- sigma_phase_durat %>% group_by(Phase, Type, Time_bin) %>%
+  summarise(sd = sd(Ratio), Ratio = mean(Ratio), Baseline_mean = mean(baseline), Baseline_sd = sd(baseline))
+write.csv(sigma_phase_durat_summary, paste0("data/figure/", script_prefix, "_mean_duration_within_epoch_no_zero_fill.csv"))
+
+
+
+df_sum <- NR_sigma_ratio %>% group_by(Phase, data.ID, Time_bin, episode, Next) %>% summarise(Duration = mean(Duration), .groups = "drop")
+df_durat <- df_sum %>% dplyr::filter(Next != "Unknown") %>% group_by(Phase, data.ID, Time_bin, Next) %>% summarise(Duration = mean(Duration))
+write.csv(df_durat, paste0("data/stat/", script_prefix, "_mean_duration_within_epoch_and_next_state_no_zero_fill.csv"))
+
+df_durat_summary <- df_durat %>% group_by(Phase, Next, Time_bin) %>% summarise(sd = sd(Duration), Duration = mean(Duration))
+write.csv(df_durat_summary, paste0("data/figure/", script_prefix, "_mean_duration_within_epoch_and_next_state_no_zero_fill.csv"))
+
+
 
 
 

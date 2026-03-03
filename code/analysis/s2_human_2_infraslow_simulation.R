@@ -736,6 +736,9 @@ out_df_loess_sum <- out_df_loess %>% group_by(Event_pred, Event_true, Type) %>% 
 write.csv(out_df_loess_sum, paste0("data/figure/", script_prefix, "_loess_confusion_matrix_seed_6.csv"))
 
 
+
+
+
 BO_res_list <- BO_oscillation_spectra(Stage = "R", total_n = 1200, max_dur = 300,
                                       prob_peak_delta = c(0.001, 0.799),
                                       prob_mid_delta = c(0.001, 0.799),

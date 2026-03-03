@@ -116,6 +116,32 @@ write.csv(sigma_phase_durat_summary, paste0("data/figure/", script_prefix, "_mea
 
 
 
+## Duration analysis, no 0 filling
+df_sum <- NR_sigma_ratio %>% group_by(Phase, data.ID, Time_bin, episode) %>% summarise(Duration = mean(Duration), .groups = "drop")
+df_durat <- df_sum %>% group_by(Phase, data.ID, Time_bin) %>% summarise(Duration = mean(Duration))
+df_durat$Type <- "Observed"
+
+df_simu <- simu_sigma_ratio %>% group_by(Phase, data.ID, episode, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop")
+df_simu_durat <- df_simu %>% group_by(Phase, data.ID, Time_bin) %>% summarise(Duration = mean(Duration))
+df_simu_durat$Type <- "Simulated"
+df_simu_durat$data.ID <- as.character(df_simu_durat$data.ID)
+
+sigma_phase_durat <- rbind(df_durat, df_simu_durat) %>%
+  group_by(Type, data.ID, Phase) %>%
+  mutate(
+    baseline = mean(Duration[Time_bin %in% c(3:5)], na.rm = TRUE),
+    Ratio = Duration / baseline
+  ) %>%
+  ungroup()
+
+write.csv(sigma_phase_durat, paste0("data/stat/", script_prefix, "_mean_duration_within_epoch_no_zero_fill.csv"))
+
+sigma_phase_durat_summary <- sigma_phase_durat %>% group_by(Phase, Type, Time_bin) %>%
+  summarise(sd = sd(Ratio), Ratio = mean(Ratio), Baseline_mean = mean(baseline), Baseline_sd = sd(baseline))
+write.csv(sigma_phase_durat_summary, paste0("data/figure/", script_prefix, "_mean_duration_within_epoch_no_zero_fill.csv"))
+
+
+
 ## Count analysis
 df <- NR_sigma_ratio %>% group_by(Phase, data.ID, Time_bin, episode) %>% summarise(Count = length(Time) / (unique(L) / 6 / 60), .groups = "drop")
 df_sum <- do.call(rbind, lapply(split(df, paste0(df$data.ID, "_", df$episode, "_", df$Phase)), function(x) {
@@ -152,5 +178,8 @@ write.csv(sigma_phase_count, paste0("data/stat/", script_prefix, "_mean_count_wi
 sigma_phase_count_summary <- sigma_phase_count %>% group_by(Phase, Type, Time_bin) %>%
   summarise(sd = sd(Ratio), Ratio = mean(Ratio), Baseline_mean = mean(baseline), Baseline_sd = sd(baseline))
 write.csv(sigma_phase_count_summary, paste0("data/figure/", script_prefix, "_mean_count_within_epoch.csv"))
+
+
+
 
 

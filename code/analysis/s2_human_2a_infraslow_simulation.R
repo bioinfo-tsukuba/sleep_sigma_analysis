@@ -541,3 +541,67 @@ out_df <- rbind(out_df_loess, out_df_butter)
 write.csv(out_df, paste0("data/figure/", script_prefix, "_loess_vs_butter_seed_33.csv"))
 
 
+
+
+
+# check tfa in mouse
+
+
+# prepare simulation dataset
+BO_NR <- readRDS(paste0("data/processed/s1_3_NR_sigma_simulated_bayesian_optimization.rds"))
+duration_df <- read.csv(paste0("data/figure/s1_3_NREM_duration_distribution.csv"))
+
+param <- BO_NR[["seed_29"]][["Best_Par"]]
+simu_list <- list()
+comb <- data.frame(
+  Tim = duration_df$Duration[duration_df$Type == "Simulated"],
+  seed = 1:12000
+)
+prob_trough <- inv_logit(param[["prob_trough"]])
+prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
+prob_mid <- prob_trough - inv_logit(param[["prob_mid_delta"]])
+slope <- param[["slope"]]
+for (i in 1 : nrow(comb)) {
+  Tim <- comb$Tim[i]
+  seed <- comb$seed[i]
+  set.seed(seed)
+  res_df <- simulate_power_fluctuation(prob_peak = prob_peak,
+                                       prob_mid = prob_mid,
+                                       prob_trough = prob_trough,
+                                       slope = slope,
+                                       offset = 0.2,
+                                       Tim = Tim)
+  res_df$Group <- i
+  simu_list[[i]] <- res_df
+}
+
+simu_df <- do.call(rbind, simu_list)
+simu_df <- simu_df %>% group_by(Group) %>% mutate(Event_true = hilbert_phase_custom(y_true), Phase_true = hilbert_phase_custom(y_true, return.phi = T))
+simu_df$Seed_group <- ceiling(simu_df$Group / 1200)
+
+
+
+out_df_loess <- data.frame()
+for (seed in 1:10) {
+  print(seed)
+  df <- simu_df[simu_df$Seed_group == seed,]
+  smooth_simu_df <- df %>% group_by(Group) %>% 
+    mutate(Smooth = my_loess(y_obs, span_sec = 34), Event_pred = hilbert_phase_custom(Smooth))
+  smooth_simu_df_fixed <- fill_with_trough(smooth_simu_df)
+  smooth_simu_df$Group <- NULL
+  metric <- lapply(split(smooth_simu_df, smooth_simu_df$Seed_group), get_metrics)
+  out_df_loess <- rbind(out_df_loess, data.frame(Span = span, Seed = seed,
+                                                 Value = unlist(metric), 
+                                                 Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                 Seed_group = rep(1:10, 4), Type = "Original"))
+  smooth_simu_df_fixed$Group <- NULL
+  metric <- lapply(split(smooth_simu_df_fixed, smooth_simu_df_fixed$Seed_group), get_metrics)
+  out_df_loess <- rbind(out_df_loess, data.frame(Span = span, Seed = seed, 
+                                                 Value = unlist(metric), 
+                                                 Metric = rep(c("Precision", "Recall", "F1", "Accuracy"), 10),
+                                                 Seed_group = rep(1:10, 4), Type = "Fixed"))
+}
+out_df_loess_summary <- out_df_loess %>% group_by(Type, Metric) %>% summarise(mean = mean(Value), sd = sd(Value))
+
+
+write.csv(out_df_loess_summary, paste0("data/figure/", script_prefix, "_tfa_in_mouse.csv"))
