@@ -25,6 +25,7 @@ g1 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Age" & Perturbati
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   scale_x_continuous(breaks = seq(-0.05,0,0.025)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(low)]), y = "\nEstimated age effect on\nTrough dur. (% intercept)")
@@ -42,6 +43,7 @@ g2 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Time" & Perturbat
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   scale_x_continuous(breaks = seq(-0.05,0,0.025)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(low)]), y = "Estimated time effect")
@@ -59,6 +61,7 @@ g3 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Interaction" & Pe
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   scale_x_continuous(breaks = seq(-0.05,0,0.025)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(low)]), y = "Estimated intxn. effect")
@@ -77,6 +80,7 @@ g4 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Age" & Perturbati
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(high)]), y = "\nEstimated age effect on\nPeak dur. (% intercept)")
 
@@ -94,6 +98,7 @@ g5 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Time" & Perturbat
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(high)]), y = "Estimated time effect")
 
 
@@ -110,6 +115,7 @@ g6 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Interaction" & Pe
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(high)]), y = "Estimated intxn. effect")
 
@@ -129,6 +135,7 @@ g7 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Age" & Perturbati
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   scale_x_continuous(breaks = seq(-0.05,0,0.025)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(low)]), y = "\nEstimated age effect on\nPeak dur. (% intercept)")
@@ -146,6 +153,7 @@ g8 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Time" & Perturbat
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   scale_x_continuous(breaks = seq(-0.05,0,0.025)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(low)]), y = "Estimated time effect")
@@ -163,6 +171,7 @@ g9 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Interaction" & Pe
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(low)]), y = "Estimated intxn. effect")
 
@@ -180,6 +189,7 @@ g10 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Age" & Perturbat
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(high)]), y = "\nEstimated age effect on\nTrough dur. (% intercept)")
 
@@ -196,6 +206,7 @@ g11 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Time" & Perturba
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(high)]), y = "Estimated time effect")
 
@@ -213,6 +224,7 @@ g12 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Interaction" & P
   scale_shape_discrete(labels = c(expression(italic(M)[plain(sim)]),
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
+  theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(high)]), y = "Estimated intxn. effect")
 
@@ -226,7 +238,7 @@ plot1 <- p3/p4/p5/p6 +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_1_artifact_inspection_raw.png"), plot1, width = 11, height = 10)
+ggsave(paste0("figure/", script_prefix, "_1_artifact_inspection_raw.png"), plot1, width = 11, height = 9)
 
 
 
@@ -327,6 +339,9 @@ g6 <- ggplot(subset(out_df_sum, Type == "Diff" & Covariate == "Interaction" & Pe
 p1 <- wrap_elements(full = (g1 | g2 | g3))
 p2 <- wrap_elements(full = (g4 | g5 | g6))
 
-(p1 / p2) +
+plot2 <- (p1 / p2) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
+
+ggsave(paste0("figure/", script_prefix, "_2_artifact_inspection_summary.png"), plot2, width = 11, height = 6)
+
