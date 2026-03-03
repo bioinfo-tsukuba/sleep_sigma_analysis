@@ -1074,3 +1074,32 @@ cat("Fall\n\n"); print(summary(glmm_list[["Fall"]])); cat("\n\n")
 cat("Trough\n\n"); print(summary(glmm_list[["Trough"]])); cat("\n\n")
 sink()
 saveRDS(glmm_list, paste0("data/stat/", script_prefix, "_", file_name, "_count_glmm_id.rds"))
+
+
+
+
+#######################
+script_prefix <- "s2_5b"
+
+file_name <- "GLMM_summary_simulated_with_TFA"
+out_df_stat <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+t_df <- subset(out_df_stat, imp_group == "Trough")
+
+g_age <- glmmTMB(Peak_age ~ Original_age, t_df)
+summary(g_age)
+g_time <- glmmTMB(Peak_time ~ Original_time, t_df)
+summary(g_time)
+g_intxn <- glmmTMB(Peak_mix ~ Original_mix, t_df)
+summary(g_intxn)
+
+
+p_df <- subset(out_df_stat, imp_group == "Peak")
+
+g_age <- glmmTMB(Trough_age ~ Original_age, p_df)
+summary(g_age)
+g_time <- glmmTMB(Trough_time ~ Original_time, p_df)
+summary(g_time)
+g_intxn <- glmmTMB(Trough_mix ~ Original_mix, p_df)
+summary(g_intxn)
+

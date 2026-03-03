@@ -1807,10 +1807,10 @@ single_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset,
       mix_e     <- runif(1, 0, 0.05)
     }
     if (prob_of == "Peak") {
-      intercept <- runif(1, -0.1, 0)
-      time_e    <- runif(1, 0, 0.2)
-      age_e     <- runif(1, 0, 0.2)
-      mix_e     <- runif(1, -0.2, 0)
+      intercept <- runif(1, -0.15, -0.1)
+      time_e    <- runif(1, 0, 0.3)
+      age_e     <- runif(1, 0, 0.3)
+      mix_e     <- runif(1, -0.3, 0)
     }
     
     
@@ -1921,10 +1921,10 @@ dual_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset, f
     time_e_1    <- runif(1, -0.05, 0)
     age_e_1     <- runif(1, -0.05, 0)
     mix_e_1     <- runif(1, 0, 0.05)
-    intercept_2 <- runif(1, -0.1, 0)
-    time_e_2    <- runif(1, 0, 0.2)
-    age_e_2     <- runif(1, 0, 0.2)
-    mix_e_2     <- runif(1, -0.2, 0)
+    intercept_2 <- runif(1, -0.15, 0)
+    time_e_2    <- runif(1, 0, 0.3)
+    age_e_2     <- runif(1, 0, 0.3)
+    mix_e_2     <- runif(1, -0.3, 0)
     
     res <- do.call(rbind, lapply(split(comb, comb$seed), function(comb_row) {
       simulate_time_age_power_fluctuation_two_phases_v2(
