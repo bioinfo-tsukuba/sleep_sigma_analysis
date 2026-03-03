@@ -1611,7 +1611,7 @@ simulate_time_age_power_fluctuation_v2 <- function(prob_rise = 0.75, prob_peak =
   df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
   
   df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
-    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = 0))
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = NA))
   
   df$seed <- comb_row$seed
   df$L <- comb_row$Tim
@@ -1631,7 +1631,7 @@ simulate_time_age_power_fluctuation_v2 <- function(prob_rise = 0.75, prob_peak =
   df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
   
   df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
-    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = 0))
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = NA))
   
   df$seed <- comb_row$seed
   df$L <- comb_row$Tim
@@ -1730,7 +1730,7 @@ simulate_time_age_power_fluctuation_two_phases_v2 <- function(prob_rise = 0.75, 
   df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
   
   df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
-    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = 0))
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = NA))
   
   df$seed <- comb_row$seed
   df$L <- comb_row$Tim
@@ -1750,7 +1750,7 @@ simulate_time_age_power_fluctuation_two_phases_v2 <- function(prob_rise = 0.75, 
   df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
   
   df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
-    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = 0))
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = NA))
   
   df$seed <- comb_row$seed
   df$L <- comb_row$Tim
@@ -1794,7 +1794,7 @@ single_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset,
     set.seed(seed)
     
     comb <- data.frame(
-      Tim = 650,
+      Tim = 728,
       seed = sample(1000000, 1200),
       data.ID = rep(1:120, each = 10),
       Age = rep(seq(-1, 1, length.out = 10), each = 120)
@@ -1824,7 +1824,7 @@ single_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset,
     
     res_sum <- res %>%
       group_by(Type, Phase, data.ID, Time_bin, Age) %>%
-      summarise(Duration = mean(Duration), .groups = "drop")
+      summarise(Duration = mean(Duration, na.rm = T), .groups = "drop")
     
     # Peak
     dfp <- res_sum %>% filter(Phase == "Peak", Type == "Estimated")
@@ -1911,7 +1911,7 @@ dual_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset, f
     set.seed(seed)
     
     comb <- data.frame(
-      Tim = 650,
+      Tim = 728,
       seed = sample(1000000, 1200),
       data.ID = rep(1:120, each = 10),
       Age = rep(seq(-1, 1, length.out = 10), each = 120)
@@ -1937,7 +1937,7 @@ dual_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset, f
     
     res_sum <- res %>%
       group_by(Type, Phase, data.ID, Time_bin, Age) %>%
-      summarise(Duration = mean(Duration), .groups = "drop")
+      summarise(Duration = mean(Duration, na.rm = T), .groups = "drop")
     
     # Peak
     dfp <- res_sum %>% filter(Phase == "Peak", Type == "Estimated")

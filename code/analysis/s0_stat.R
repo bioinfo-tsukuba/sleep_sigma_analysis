@@ -794,7 +794,6 @@ file_name <- "mean_phase_proportion_within_epoch"
 sigma_duration_ratio <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
 
 sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
-sigma_duration_ratio
 
 emm_df <- data.frame()
 results <- list()
@@ -884,7 +883,6 @@ for (ph in unique(sigma_duration_ratio$Phase)) {
   glmm_list[[ph]] <- model
 }
 sink(paste0("data/stat/", script_prefix, "_", file_name, "_duration_glmm_many_metadata.txt"))
-print(emm_df)
 cat("\n\nRise\n\n"); print(summary(glmm_list[["Rise"]])); cat("\n\n")
 cat("Peak\n\n"); print(summary(glmm_list[["Peak"]])); cat("\n\n")
 cat("Fall\n\n"); print(summary(glmm_list[["Fall"]])); cat("\n\n")
@@ -924,7 +922,6 @@ for (ph in unique(sigma_duration_ratio$Phase)) {
   glmm_list[[ph]] <- model
 }
 sink(paste0("data/stat/", script_prefix, "_", file_name, "_count_glmm_many_metadata.txt"))
-print(emm_df)
 cat("\n\nRise\n\n"); print(summary(glmm_list[["Rise"]])); cat("\n\n")
 cat("Peak\n\n"); print(summary(glmm_list[["Peak"]])); cat("\n\n")
 cat("Fall\n\n"); print(summary(glmm_list[["Fall"]])); cat("\n\n")

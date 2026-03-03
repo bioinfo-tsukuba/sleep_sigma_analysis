@@ -35,8 +35,8 @@ write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_
 out_df <- single_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset,prob_of = "Trough", fill_trough = T)
 write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_trough_with_TFA.csv"))
 
-out_df <- dual_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset, fill_trough = T)
-write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_peak_and_trough_with_TFA.csv"))
+# out_df <- dual_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset, fill_trough = T)
+# write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_peak_and_trough_with_TFA.csv"))
 
 
 out_df <- single_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset,prob_of = "Peak", fill_trough = F)
@@ -45,8 +45,8 @@ write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_
 out_df <- single_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset,prob_of = "Trough", fill_trough = F)
 write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_trough.csv"))
 
-out_df <- dual_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset, fill_trough = F)
-write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_peak_and_trough.csv"))
+# out_df <- dual_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset, fill_trough = F)
+# write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_peak_and_trough.csv"))
 
 
 models <- readRDS(paste0("data/stat/s2_4_N2_mean_phase_proportion_with_metadata_duration_glmm_id.rds"))

@@ -76,8 +76,8 @@ NR_sigma_ratio$Time_bin <- cut(NR_sigma_ratio$Time, breaks = seq(0, 1, length.ou
 
 NR_sigma_ratio <- NR_sigma_ratio %>% group_by(Phase, data.ID, Time_bin, episode) %>% 
   summarise(Ratio = sum(Ratio), Duration = mean(Duration), Count = length(Phase) / (unique(L) / 60 / 7)) %>%
-  group_by(data.ID, episode, Phase) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0, Duration = 0, Count = 0)) %>% ungroup() %>%
-  group_by(Phase, data.ID, Time_bin) %>% summarise(Ratio = mean(Ratio), Duration = mean(Duration), Count = mean(Count))
+  group_by(data.ID, episode, Phase) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0, Count = 0)) %>% ungroup() %>%
+  group_by(Phase, data.ID, Time_bin) %>% summarise(Ratio = mean(Ratio), Duration = mean(Duration, na.rm = T), Count = mean(Count))
 NR_sigma_ratio$Type <- "Observed"
 
 
@@ -92,8 +92,8 @@ simu_sigma_ratio <- do.call(rbind, apply(simu_sigma, 1, function(x) {
 simu_sigma_ratio$Time_bin <- cut(simu_sigma_ratio$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
 simu_sigma_ratio <- simu_sigma_ratio %>% group_by(Phase, data.ID, episode, Time_bin) %>% 
   summarise(Ratio = sum(Ratio), Duration = mean(Duration), Count = length(Phase) / (unique(L) / 60 / 7)) %>%
-  group_by(data.ID, episode, Phase) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0, Duration = 0, Count = 0)) %>% ungroup() %>%
-  group_by(Phase, data.ID, Time_bin) %>% summarise(Ratio = mean(Ratio), Duration = mean(Duration), Count = mean(Count))
+  group_by(data.ID, episode, Phase) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0, Count = 0)) %>% ungroup() %>%
+  group_by(Phase, data.ID, Time_bin) %>% summarise(Ratio = mean(Ratio), Duration = mean(Duration, na.rm = T), Count = mean(Count))
 simu_sigma_ratio$Type <- "Simulated"
 simu_sigma_ratio$data.ID <- as.character(simu_sigma_ratio$data.ID)
 
