@@ -46,7 +46,7 @@ g1 <- ggplot() +
   theme(legend.position = "top") + xlab("Age (year)") + 
   guides(color = guide_legend(override.aes = list(size = 1.5), nrow = 1))
 
-g2 <- plot_duration_effect_size(model_sum)
+g2 <- plot_duration_effect_size(model_sum, non_t_limit = c(-0.199, 0.225), non_t_range = seq(-0.2, 0.2, 0.1),)
 
 
 

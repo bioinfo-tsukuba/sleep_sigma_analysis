@@ -428,3 +428,33 @@ ggsave(paste0("figure/", script_prefix, "_4_phase_durations_no_zero_fill_correct
 
 
 
+
+
+
+sigma_duration_ratio <- read.csv(paste0("data/figure/", script_prefix, "_mean_duration_within_epoch_no_zero_fill_10_cut.csv"))
+sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
+sigma_duration_ratio$Phase <- factor(sigma_duration_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+sigma_duration_ratio$Type <- ifelse(sigma_duration_ratio$Type == "Observed", "Observed", "Simulated")
+sigma_duration_ratio$x <- sigma_duration_ratio$Time_bin -0.5 +
+  ifelse(sigma_duration_ratio$Type == "Observed", 0.15, ifelse(sigma_duration_ratio$Type == "RSS", 0, -0.15)) 
+stat_df <- read.table("data/stat/s1_6b_mean_duration_within_epoch_no_zero_fill_10_cut.txt", sep = "\t", header = T)
+stat_df <- data.frame(Phase = rep(c("Rise", "Peak", "Fall", "Trough"), each = 7),
+                      x = rep(1:7,4), Star = gsub(" ", "", substr(stat_df[,1],112,118)))
+stat_df$Phase <- factor(stat_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+
+g1 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) + 
+  theme_minimal(base_size = 12) +
+  geom_label(aes(3.5, ifelse(Type == "Observed", 0.6, ifelse(Type == "LSS", 1.35, 1.55)), color = Type, 
+                 label = paste0(sprintf("%.2f", Baseline_mean), " %+-% ", sprintf("%.2f", Baseline_sd), "~\"sec\"")), 
+             subset(sigma_duration_ratio, Time_bin == 1), 
+             parse = T, show.legend = F, size = 3) +
+  geom_text(aes(x - 0.5, ifelse(grepl("LSS", Group), 1.7, 1.8), label = Star, color = Group), stat_df) +
+  geom_line(aes(color = Type)) + geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd, color = Type), width = 0, linewidth = 1) +
+  scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
+                     name = "NREM sleep episode", limits = c(0, 7)) +
+  scale_y_continuous(breaks = seq(0, 2, 0.2), labels = scales::label_percent(accuracy = 1)) +
+  ylab(expression(atop("Mean motif-bout duration", "relative to middle (mean" %+-% "sd)"))) +
+  scale_color_manual(values = c(col3, "red", "blue"), name = "") +
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
+        axis.title.x = element_blank()) + facet_wrap(~Phase, nrow = 1) +
+  guides(color = guide_legend(override.aes = list(size = c(0,0,0,6,6), linewidth = c(1,1,1,0,0), label = "*")))

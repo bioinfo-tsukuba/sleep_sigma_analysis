@@ -63,7 +63,7 @@ g3 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Interaction" & Pe
                        name = "Data of") +
   theme(legend.spacing.y  = unit(0.2, "lines")) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
-  scale_x_continuous(breaks = seq(-0.05,0,0.025)) +
+  scale_x_continuous(breaks = seq(0,0.05,0.025)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(low)]), y = "Estimated intxn. effect")
 
 
@@ -172,6 +172,7 @@ g9 <- ggplot(subset(out_df_sum, Type != "Diff" & Covariate == "Interaction" & Pe
                                   expression(italic(M)[plain(ref)])),
                        name = "Data of") +
   theme(legend.spacing.y  = unit(0.2, "lines")) +
+  scale_x_continuous(breaks = seq(0,0.05,0.025)) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1)) +
   labs(x = expression(Imposed~effect~on~italic(p)[plain(low)]), y = "Estimated intxn. effect")
 
@@ -261,7 +262,7 @@ g1 <- ggplot(subset(out_df_sum, Type == "Diff" & Covariate == "Age" & Perturbati
 g2 <- ggplot(subset(out_df_sum, Type == "Diff" & Covariate == "Time" & Perturbation == "Trough"), 
              aes(Imp, Peak, color = imp_group)) + geom_point() + 
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray80") +
-  geom_vline(xintercept = -0.025) +
+  geom_vline(xintercept = -0.02) +
   geom_errorbar(aes(ymin = Peak - p_sd, ymax = Peak + p_sd), width = 0, color = "gray70") + 
   geom_errorbarh(aes(xmin = Imp - i_sd, xmax = Imp + i_sd), height = 0, color = "gray70") +
   geom_point() + theme_classic(base_size = 12) + 
@@ -276,7 +277,7 @@ g2 <- ggplot(subset(out_df_sum, Type == "Diff" & Covariate == "Time" & Perturbat
 g3 <- ggplot(subset(out_df_sum, Type == "Diff" & Covariate == "Interaction" & Perturbation == "Trough"), 
              aes(Imp, Peak, color = imp_group)) + geom_point() + 
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray80") +
-  geom_vline(xintercept = 0.025) +
+  geom_vline(xintercept = 0.015) +
   geom_errorbar(aes(ymin = Peak - p_sd, ymax = Peak + p_sd), width = 0, color = "gray70") + 
   geom_errorbarh(aes(xmin = Imp - i_sd, xmax = Imp + i_sd), height = 0, color = "gray70") +
   geom_point() + theme_classic(base_size = 12) + 
@@ -308,7 +309,7 @@ g4 <- ggplot(subset(out_df_sum, Type == "Diff" & Covariate == "Age" & Perturbati
 g5 <- ggplot(subset(out_df_sum, Type == "Diff" & Covariate == "Time" & Perturbation == "Peak"), 
              aes(Imp, Trough, color = imp_group)) + geom_point() + 
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray80") +
-  geom_vline(xintercept = 0.3) +
+  geom_vline(xintercept = 0.15) +
   geom_errorbar(aes(ymin = Trough - t_sd, ymax = Trough + t_sd), width = 0, color = "gray70") + 
   geom_errorbarh(aes(xmin = Imp - i_sd, xmax = Imp + i_sd), height = 0, color = "gray70") +
   geom_point() + theme_classic(base_size = 12) + 
@@ -324,7 +325,7 @@ g5 <- ggplot(subset(out_df_sum, Type == "Diff" & Covariate == "Time" & Perturbat
 g6 <- ggplot(subset(out_df_sum, Type == "Diff" & Covariate == "Interaction" & Perturbation == "Peak"), 
              aes(Imp, Trough, color = imp_group)) + geom_point() + 
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray80") +
-  geom_vline(xintercept = -0.27) +
+  geom_vline(xintercept = -0.2375) +
   geom_errorbar(aes(ymin = Trough - t_sd, ymax = Trough + t_sd), width = 0, color = "gray70") + 
   geom_errorbarh(aes(xmin = Imp - i_sd, xmax = Imp + i_sd), height = 0, color = "gray70") +
   geom_point() + theme_classic(base_size = 12) + 
@@ -345,3 +346,43 @@ plot2 <- (p1 / p2) +
 
 ggsave(paste0("figure/", script_prefix, "_2_artifact_inspection_summary.png"), plot2, width = 11, height = 6)
 
+
+
+
+sub_low <- rbind(subset(out_df_sum, Type == "Diff" & Perturbation == "Trough" & Covariate == "Age" & imp_group == -0.0225),
+                 subset(out_df_sum, Type == "Diff" & Perturbation == "Trough" & Covariate == "Time" & imp_group == -0.0225),
+                 subset(out_df_sum, Type == "Diff" & Perturbation == "Trough" & Covariate == "Interaction" & imp_group == 0.0225))
+sub_high <- rbind(subset(out_df_sum, Type == "Diff" & Perturbation == "Peak" & Covariate == "Age" & imp_group == 0.285),
+                  subset(out_df_sum, Type == "Diff" & Perturbation == "Peak" & Covariate == "Time" & imp_group == 0.165),
+                  subset(out_df_sum, Type == "Diff" & Perturbation == "Peak" & Covariate == "Interaction" & imp_group == -0.255))
+
+sub_df <- rbind(sub_low, sub_high)
+sub_df$y <- c(sub_df$Peak[1:3], sub_df$Trough[4:6])
+sub_df$sd <- c(sub_df$p_sd[1:3], sub_df$t_sd[4:6])
+sub_df$pct_real <- sub_df$y / 
+  c(model_sum$pct_int[model_sum$Phase == "Peak" & model_sum$Parameter == "Age"],
+    model_sum$pct_int[model_sum$Phase == "Peak" & model_sum$Parameter == "Time_bin"],
+    model_sum$pct_int[model_sum$Phase == "Peak" & model_sum$Parameter == "Time_bin:Age"],
+    model_sum$pct_int[model_sum$Phase == "Trough" & model_sum$Parameter == "Age"],
+    model_sum$pct_int[model_sum$Phase == "Trough" & model_sum$Parameter == "Time_bin"],
+    model_sum$pct_int[model_sum$Phase == "Trough" & model_sum$Parameter == "Time_bin:Age"])
+sub_df$Covariate <- factor(sub_df$Covariate, levels = c("Age", "Time", "Interaction"))
+
+sub_df$Perturbation <- ifelse(sub_df$Perturbation == "Peak", "Effect on Trough", "Effect on Peak")
+
+ggplot(sub_df, aes(Covariate, y, color = pct_real, shape = imp_group < 0)) +
+  geom_hline(yintercept = 0, color = "gray90") +
+  geom_text(aes(label = paste0(round(pct_real * 100), "%")), 
+            color = "gray30", size = 3, nudge_x = 0.25) +
+  geom_errorbar(aes(ymin = y - sd, ymax = y + sd), width = 0) + geom_point(size = 2) + 
+  facet_wrap(~Perturbation) +
+  scale_color_gradient2(low = "blue", mid = "gray80", high = "red", 
+                        labels = scales::label_percent(accuracy = 1),
+                        name = "% obs. effect") +
+  scale_shape_discrete(labels = c("Positive", "Negative"), name = "Imposed effect") +
+  guides(color = guide_colorbar(barheight = unit(3, "lines"),
+                                barwidth  = unit(0.6, "lines"))) +
+  scale_y_continuous(labels = scales::label_percent(accuracy = .1),
+                     name = "Additive effect") +
+  theme_classic(base_size = 12) +
+  theme(strip.background = element_rect(color = NA))
