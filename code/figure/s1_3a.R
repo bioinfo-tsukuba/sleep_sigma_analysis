@@ -58,7 +58,7 @@ g3 <- ggplot(simulated_and_actual_signal, aes(Time, Event, group = 1)) + geom_st
     size = 3
   ) + theme(axis.title = element_blank(), axis.line = element_blank(), axis.ticks = element_blank(), axis.text.x = element_blank())
 g4 <- ggplot(simulated_and_actual_signal, aes(Time, y_true)) +
-  geom_line() + theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~plain(base)])) +
+  geom_line() + theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~plain(proc)])) +
   geom_text(aes(y = 1.2, label = label), data.frame(Time = 75, label = "Spline interpolation"), size = 3) +
   theme(axis.title.x = element_blank(), axis.line = element_blank(), axis.ticks = element_blank(), axis.text.x = element_blank()) +
   scale_y_continuous(breaks = c(-1,1), labels = c(0,1))
@@ -71,7 +71,7 @@ g5 <- ggplot(simulated_and_actual_signal, aes(Time, y_obs)) +
     data = data.frame(Time = 75, y = 7.4),
     aes(Time, y, label =
           'italic(sigma)[~~sim](t) * " ~ " *
-          LogNormal(log(1 + italic(sigma)[~~base](t)), 0.2 + italic(s) * italic(sigma)[~~base](t))'
+          LogNormal(log(1 + italic(sigma)[~~proc](t)), 0.2 + italic(s) * italic(sigma)[~~proc](t))'
     ),
     size = 3, parse = TRUE
   ) +

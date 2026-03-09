@@ -368,13 +368,14 @@ sub_df$pct_real <- sub_df$y /
     model_sum$pct_int[model_sum$Phase == "Trough" & model_sum$Parameter == "Time_bin:Age"])
 sub_df$Covariate <- factor(sub_df$Covariate, levels = c("Age", "Time", "Interaction"))
 
-sub_df$Perturbation <- ifelse(sub_df$Perturbation == "Peak", "Effect on Trough", "Effect on Peak")
+sub_df$Perturbation <- ifelse(sub_df$Perturbation == "Peak", "Scenario 1\nEffect on Trough", "Scenario 2\nEffect on Peak")
 
-ggplot(sub_df, aes(Covariate, y, color = pct_real, shape = imp_group < 0)) +
+g1 <- ggplot(sub_df, aes(Covariate, y, color = pct_real, shape = imp_group < 0)) +
   geom_hline(yintercept = 0, color = "gray90") +
   geom_text(aes(label = paste0(round(pct_real * 100), "%")), 
-            color = "gray30", size = 3, nudge_x = 0.25) +
-  geom_errorbar(aes(ymin = y - sd, ymax = y + sd), width = 0) + geom_point(size = 2) + 
+            color = "gray30", size = 3, nudge_x = 0.3) +
+  geom_point(size = 4) + 
+  geom_errorbar(aes(ymin = y - sd, ymax = y + sd), width = 0, color = "gray20") + 
   facet_wrap(~Perturbation) +
   scale_color_gradient2(low = "blue", mid = "gray80", high = "red", 
                         labels = scales::label_percent(accuracy = 1),
@@ -385,4 +386,14 @@ ggplot(sub_df, aes(Covariate, y, color = pct_real, shape = imp_group < 0)) +
   scale_y_continuous(labels = scales::label_percent(accuracy = .1),
                      name = "Additive effect") +
   theme_classic(base_size = 12) +
-  theme(strip.background = element_rect(color = NA))
+  theme(legend.spacing.y  = unit(0.1, "lines")) +
+  theme(strip.background = element_rect(color = NA),
+        axis.title.x = element_blank())
+
+
+p3 <- wrap_elements(full = (plot_spacer() | g1 | plot_spacer()) + plot_layout(widths = c(1,3,1)))
+
+plot3 <- p3
+
+ggsave(paste0("figure/", script_prefix, "_3_artifact_inspection_summary_of_summary.png"), plot3, width = 11, height = 2.5)
+

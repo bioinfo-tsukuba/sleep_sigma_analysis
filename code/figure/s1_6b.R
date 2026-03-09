@@ -427,10 +427,6 @@ ggsave(paste0("figure/", script_prefix, "_4_phase_durations_no_zero_fill_correct
 
 
 
-
-
-
-
 sigma_duration_ratio <- read.csv(paste0("data/figure/", script_prefix, "_mean_duration_within_epoch_no_zero_fill_10_cut.csv"))
 sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
 sigma_duration_ratio$Phase <- factor(sigma_duration_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
@@ -444,17 +440,12 @@ stat_df$Phase <- factor(stat_df$Phase, levels = c("Rise", "Peak", "Fall", "Troug
 
 g1 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) + 
   theme_minimal(base_size = 12) +
-  geom_label(aes(3.5, ifelse(Type == "Observed", 0.6, ifelse(Type == "LSS", 1.35, 1.55)), color = Type, 
-                 label = paste0(sprintf("%.2f", Baseline_mean), " %+-% ", sprintf("%.2f", Baseline_sd), "~\"sec\"")), 
-             subset(sigma_duration_ratio, Time_bin == 1), 
-             parse = T, show.legend = F, size = 3) +
-  geom_text(aes(x - 0.5, ifelse(grepl("LSS", Group), 1.7, 1.8), label = Star, color = Group), stat_df) +
+  geom_text(aes(x - 0.5, 1.25, label = Star), stat_df) +
   geom_line(aes(color = Type)) + geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd, color = Type), width = 0, linewidth = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep episode", limits = c(0, 7)) +
-  scale_y_continuous(breaks = seq(0, 2, 0.2), labels = scales::label_percent(accuracy = 1)) +
-  ylab(expression(atop("Mean motif-bout duration", "relative to middle (mean" %+-% "sd)"))) +
-  scale_color_manual(values = c(col3, "red", "blue"), name = "") +
-  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
-        axis.title.x = element_blank()) + facet_wrap(~Phase, nrow = 1) +
-  guides(color = guide_legend(override.aes = list(size = c(0,0,0,6,6), linewidth = c(1,1,1,0,0), label = "*")))
+  scale_y_continuous(breaks = seq(0.1, 2, 0.3), labels = scales::label_percent(accuracy = 1), limits = c(0.38,1.3)) +
+  ylab(expression(atop("Mean motif-bout duration", "(% to middle; mean" %+-% "sd)"))) +
+  scale_color_manual(values = c(col3[-3]), name = "") +
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.title.x = element_blank()) + facet_wrap(~Phase, nrow = 1)
