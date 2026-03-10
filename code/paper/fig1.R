@@ -1,0 +1,516 @@
+library(ggplot2)
+library(patchwork)
+library(dplyr)
+library(tidyr)
+
+setwd("~/Projects/Sigma_state_space/")
+source(paste0("code/analysis/s0_functions.R"))
+
+# main fig 1
+{
+  lightning <- data.frame(
+    x = c(0.00, 0.05, -0.025, 0.1, 0.05, 0.125) * (-2),
+    y = c(0.00, -0.33, -0.66, -1.00, -0.67, -0.33) * 0.5
+  )
+  p0 <- ggplot(mapping = aes(x,y)) +
+    geom_text(aes(label = label), 
+              data.frame(x = c(0,3.75,8.75,12),
+                         y = 0.5,
+                         label = c("Observation model", "Data generation", "SSSI framework", "Application")),
+              size = 5) +
+    geom_label(aes(label = label, fill = progress),
+               data.frame(x = 1.45, y = 0, progress = 1,
+                          label = "\nA process \n↓       \n σ power ~ LogNormal \n"),
+               hjust = 1, vjust = 1, alpha = 0.5) +
+    geom_path(aes(group = group),
+              data.frame(x = c(1.55,2.2,1.55,2.2), y = c(-0.375,-0.375,-2,-2), group = c(1,1,2,2)),
+              arrow = arrow(length = unit(0.3, "lines"))) +
+    geom_polygon(
+      data = lightning,
+      aes(x = x + 2, y = y - 1.325),
+      fill = "yellow",
+      color = "black"
+    ) +
+    geom_label(aes(label = label, fill = progress),
+               data.frame(x = 3.75, y = c(0, -1.575), progress = c(2,5),
+                          label = c(" Simulated process & \nσ power", " Perturbed process & \nσ power")),
+               vjust = 1, alpha = 0.5) +
+    geom_path(aes(group = group),
+              data.frame(x = c(5.3,7.3), y = c(-0.375,-0.6), group = c(1,1)),
+              arrow = arrow(length = unit(0.3, "lines"))) +
+    geom_text(aes(label = label), 
+              data.frame(x = 6.3, y = -0.3, label = "Benchmark"),
+              vjust = 0) +
+    geom_label(aes(label = label, fill = progress),
+               data.frame(x = 8.75, y = 0, progress = 3,
+                          label = " Loess smoothing \n+\n Hilbert phase motifs "),
+               vjust = 1, alpha = 0.5) +
+    geom_path(aes(group = group),
+              data.frame(x = c(10.15,10.9), y = c(-0.7,-0.7), group = c(1,1)),
+              arrow = arrow(length = unit(0.3, "lines"))) +
+    geom_label(aes(label = label, fill = progress),
+               data.frame(x = 12, y = 0, progress = 4,
+                          label = "\n Mouse NREM \n\nHuman N2\n"),
+               vjust = 1, alpha = 0.5) +
+    geom_path(aes(group = group),
+              data.frame(x = c(5.3,11.25), y = c(-2,-2), group = c(1,1)),
+              arrow = arrow(length = unit(0.3, "lines"))) +
+    geom_text(aes(label = "Evaluation of artifacts of SSSI"), 
+              data.frame(x = 6, y = -2.3),
+              hjust = 0) +
+    scale_fill_gradient(low = "lightblue", high = "orange", name = "Study progress  ") +
+    theme_void() + xlim(-1.5,13) + ylim(-3,1.25)
+  
+  
+  
+  script_prefix <- "s1_3"
+  
+  simulated_and_actual_signal <- read.csv(paste0("data/figure/s1_3_NR_sigma_simulated_example.csv"))
+  simu_dist <- read.csv(paste0("data/figure/s1_3_NR_sigma_simulated_at_best_parameter.csv"))
+  
+  
+  simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "Trough"] <- "Low"
+  simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "Peak"] <- "High"
+  simulated_and_actual_signal$Event[simulated_and_actual_signal$Event %in% c("Rise", "Fall")] <- "Up/Down"
+  simulated_and_actual_signal$Event <- factor(simulated_and_actual_signal$Event, c("High", "Up/Down", "Low")[c(3,2,1)])
+  simulated_and_actual_signal <- subset(simulated_and_actual_signal, Time <= 100)
+  g2 <- ggplot(simulated_and_actual_signal, aes(Time, Event, group = 1)) + geom_step() +
+    geom_hline(yintercept = 1:3, color = "gray90", linetype = "dashed") +
+    geom_step(linewidth = 0.25) + theme_classic(base_size = 10) +
+    theme(axis.title = element_blank(), axis.line = element_blank(), axis.ticks = element_blank(), axis.text.x = element_blank()) +
+    geom_text(data = data.frame(Time = 50, y = 4), aes(x = Time, y = y, label = "\nScaffold ~ Malcov Chain"),size = 3)
+  
+  g3 <- ggplot(simulated_and_actual_signal, aes(Time, y_true)) +
+    geom_line() + theme_classic(base_size = 10) + 
+    geom_text(aes(y = 1.35, label = label), data.frame(Time = 50, label = "Underlying~process~(italic(sigma)[~~plain(proc)])"), size = 3, parse = T) +
+    theme(axis.title = element_blank(), axis.line = element_blank(), axis.ticks = element_blank(), axis.text.x = element_blank()) +
+    scale_y_continuous(breaks = c(-1,1), labels = c(0,1), limits = c(-1.1, 1.5))
+  
+  g4 <- ggplot(simulated_and_actual_signal, aes(Time, y_obs)) +
+    geom_hline(yintercept = 0, color = "gray90") +
+    geom_line(linewidth = 0.25) +
+    theme_classic(base_size = 10) +
+    geom_text(
+      data = data.frame(Time = 50, y = 7),
+      aes(Time, y, label = "Simulated~italic(sigma)~~power~(italic(sigma)[~~plain(sim)])"),
+      size = 3, parse = TRUE
+    ) +
+    coord_cartesian(ylim = c(-1.5, 7.6)) +
+    theme(axis.line.y = element_blank(), axis.ticks = element_blank(), axis.title.y = element_blank()) +
+    xlab("Time (sec)")
+  
+  g5 <- ggplot(data.frame(x = 1,y = seq(1,0,length.out=100),progress = seq(1,2,length.out=100),group = 1),
+               aes(x,y,color=progress,group=group)) + geom_path(linewidth = 1) +
+    geom_segment(aes(x=1,y=0.02,xend=1,yend=0),arrow = arrow(length = unit(0.3,"lines"))) +
+    scale_color_gradient(low = "lightblue", high = "orange", limits = c(1,5)) +
+    theme_void() + theme(legend.position = "")
+  
+  p1 <- ((g2 / g3 / g4) | g5) + plot_layout(width = c(6,1))
+  
+  
+  
+  script_prefix <- "s1_4"
+  out_df <- read.csv(paste0("data/figure/", script_prefix, "_loess_vs_butter.csv"))
+  smooth_simu_df <- read.csv(paste0("data/figure/", script_prefix, "_smooth_fit_loess_vs_butter.csv"))
+  df <- data.frame(y = c(smooth_simu_df$y_obs[seq(1,400,2)], smooth_simu_df$y_true_scaled[seq(1,400,2)],
+                         smooth_simu_df$Smooth[seq(1,400,2)]),
+                   Type = rep(c("y_sim", "y_true", "Loess"), each = 200),
+                   Time = rep(1:200, 3))
+  df$Type <- factor(df$Type, levels = c("y_sim", "y_true", "Loess"))
+  
+  g1 <- ggplot(df, aes(Time / 60, y, color = Type, linewidth = Type)) + 
+    geom_line() + theme_minimal(base_size = 10) + labs(x = "Time (min)", y = "Power (z.s.)", color = "") +
+    scale_color_manual(values = c("gray60", "gray30", "pink"),
+                       labels = c(
+                         expression(italic(sigma)[~~sim]),
+                         expression(Scaled~italic(sigma)[~~proc]~(italic(sigma)[~~ref])),
+                         expression(Smoothed~italic(sigma)[~~sim]~with~Loess))) +
+    coord_cartesian(ylim = c(-1, 4.5)) +
+    scale_linewidth_manual(values = c(0.25, 0.5, 1, 1)) + guides(linewidth = "none") +
+    theme(panel.grid.minor.y = element_blank(), legend.text = element_text(hjust = 0))
+  
+  df <- df %>% group_by(Type) %>% mutate(Phase = hilbert_phase_custom(y))
+  df$Phase <- factor(df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  df_sub <- subset(df, Time < 100)
+  
+  g2 <- ggplot(df_sub, aes(Time, y)) + 
+    geom_line(aes(color = Type)) + theme_void() + facet_grid(Type~.) +
+    geom_text(aes(101,0,label=label), 
+              data.frame(label = "...",Type=factor(c("y_sim", "y_true", "Loess"),c("y_sim", "y_true", "Loess"))), 
+              hjust = 0) +
+    scale_color_manual(values = c("gray60", "gray30", "pink")) +
+    theme(legend.position = "", strip.text = element_blank()) + xlim(0,105)
+  g3 <- ggplot(mapping = aes(x,y)) + 
+    geom_path(data = data.frame(x = rep(c(0,1),3),y = 1,group = rep(1:3,each=2)), 
+              linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
+    geom_text(aes(label = label), data.frame(x = rep(0.5,3),y = 1.1,group = 1:3,label = "HT"), size = 3,vjust = 0) +
+    theme_void() + theme(legend.position = "") + facet_grid(group~.) +
+    theme(legend.position = "", strip.text = element_blank()) + ylim(0.9,1.5) + xlim(-0.25,1.1)
+  g4 <- ggplot(df_sub, aes(Time, 1)) + 
+    geom_bar(aes(fill = Phase), stat = "identity", width = 1) + theme_void() + facet_grid(Type~.) +
+    geom_text(aes(101,0.7,label=label), 
+              data.frame(label = "...",Type=factor(c("y_sim", "y_true", "Loess"),c("y_sim", "y_true", "Loess"))), 
+              hjust = 0) +
+    geom_text(aes(0,2,label=label), 
+              data.frame(label=c("italic(M)[baseline]","italic(M)[ref]","italic(M)[estimated~via~Loess]"),
+                         Type=factor(c("y_sim", "y_true", "Loess"),c("y_sim", "y_true", "Loess"))), 
+              hjust = 0, parse = T) +
+    scale_fill_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "") +
+    theme(strip.text = element_blank(), legend.text = element_text(size = 8),
+          legend.position = c(1,1), legend.justification = c(1,0.3)) +
+    ylim(-0.25,4) + xlim(0,106) +
+    guides(fill = guide_legend(keywidth = unit(0.6, "lines"), keyheight = unit(0.6, "lines"), nrow = 2,byrow = TRUE))
+  g5 <- ggplot() +
+    geom_text(aes(1,1,label = "Benchmark to\ndetermine SSSI"), size = 4) +
+    geom_text(aes(1,-1,label = "italic(M)[ref]~vs~italic(M)[est.~via~Loess]"),parse = T, size = 3) +
+    geom_text(aes(1,-2,label = "italic(M)[ref]~vs~italic(M)[est.~via~Butterworth]"),parse = T, size = 3) +
+    geom_text(aes(0.9,-3,label = "..."),angle = 90) +
+    theme_void() +
+    ylim(-3.25,1.4) + xlim(0,2)
+  g6 <- wrap_elements(full = ((g2 | g3 | g4) + plot_layout(widths = c(5,1,5))))
+  g7 <- wrap_elements(full = ((g6 | g5) + plot_layout(widths = c(9,4))))
+  p2 <- (g1 / g7) + plot_layout(height = c(1,3))
+  
+  
+  
+  
+  simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "Trough"] <- "Low"
+  simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "Peak"] <- "High"
+  simulated_and_actual_signal$Event[simulated_and_actual_signal$Event %in% c("Rise", "Fall")] <- "Up/Down"
+  simulated_and_actual_signal$Event <- factor(simulated_and_actual_signal$Event, c("High", "Up/Down", "Low")[c(3,2,1)])
+  simulated_and_actual_signal <- subset(simulated_and_actual_signal, Time <= 50)
+  g1 <- ggplot(simulated_and_actual_signal, aes(Time, Event, group = 1)) + geom_step() +
+    geom_hline(yintercept = 1:3, color = "gray90", linetype = "dashed") +
+    geom_step(linewidth = 0.25) + theme_classic(base_size = 10) +
+    geom_polygon(data = lightning,aes(x = x * 15 + 50, y = y * 1.5 + 2.9),fill = "yellow",color = "black") +
+    theme(axis.title = element_blank(), axis.line = element_blank(), axis.ticks = element_blank(),
+          axis.text.x = element_blank(), plot.title = element_text(size = 10, hjust = 0.5)) +
+    geom_text(aes(y = 3.75, label = label), data.frame(Time = 50, label = "Add biological effect"), size = 3, hjust = 1) +
+    ggtitle("Artifact analyses") +
+    scale_y_discrete(expand = expansion(mult = 0, 1.1))
+  
+  g2 <- ggplot() +
+    geom_text(aes(0.75,1,label = "↓")) +
+    geom_text(aes(2.25,1,label = "↓")) +
+    geom_text(aes(0.75,0,label = "italic(M)[ref]"),parse = T) +
+    geom_text(aes(2.25,0,label = "italic(M)[est.~via~SSSI]"),parse = T) +
+    geom_text(aes(0.75,-1,label = "↓")) +
+    geom_text(aes(2.25,-1,label = "↓")) +
+    geom_text(aes(1.5,-2,label = "Estimate~biological~effects~italic(E)"),parse = T) +
+    geom_text(aes(1.5,-3,label = "↓")) +
+    geom_text(aes(1.5,-4,label = "SSSI~artifact == italic(E)[est.] - italic(E)[ref]"), parse = T) +
+    theme_void() +
+    ylim(-4.25,1.05) + xlim(0,3)
+  
+  
+  p2_5 <- (wrap_elements(full = g1) / g2) + plot_layout(heights = c(1,2))
+  
+  
+  
+  p3 <- (p0 / ((wrap_elements(full = p1) | wrap_elements(full = p2) | wrap_elements(full = p2_5)) + plot_layout(widths = c(1.25,2,0.5)))) +
+    plot_layout(heights = c(1,1.5))
+  p3 <- wrap_elements(p3)
+  
+  p3 <- p3 +
+    labs(caption = "SSSI: Sleep Sigma Structure Identification; HT: Hilbert transform") +
+    theme(
+      plot.caption = element_text(hjust = 0.1, size = 10)
+    )
+  
+  
+  script_prefix <- "s1_5"
+  
+  
+  example_df <- read.csv(paste0("data/figure/", script_prefix, "_example_EEGs.csv"))
+  example_df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(example_df$Phase, 1:4)]
+  example_df$Phase <- factor(example_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  
+  sigma_power_phase <- read.csv(paste0("data/figure/", script_prefix, "_sigma_power_by_phase.csv"))
+  sigma_power_phase$Phase <- factor(sigma_power_phase$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  phase_duration <- read.csv(paste0("data/figure/", script_prefix, "_phase_duration.csv"))
+  phase_duration$Phase <- factor(phase_duration$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  phase_ratio <- read.csv(paste0("data/figure/", script_prefix, "_phase_ratio_per_episode.csv"))
+  phase_ratio$Phase <- factor(phase_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  phase_count <- read.csv(paste0("data/figure/", script_prefix, "_phase_count_per_min_per_episode.csv"))
+  phase_count$Phase <- factor(phase_count$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  
+  transition_df <- read.csv(paste0("data/figure/", script_prefix, "_transition_per_episode.csv"))
+  transition_df$Pattern <- rep(c("Forward", "Loop", "Skip", "Backward"), each = 4)[
+    match(transition_df$Direction, c("1->2", "2->3", "3->4", "4->1", "1->1", "2->2", "3->3", "4->4",
+                                     "1->3", "2->4", "3->1", "4->2", "1->4", "2->1", "3->2", "4->3"))]
+  transition_df$Direction <- gsub("1", "Rise", transition_df$Direction)
+  transition_df$Direction <- gsub("2", "Peak", transition_df$Direction)
+  transition_df$Direction <- gsub("3", "Fall", transition_df$Direction)
+  transition_df$Direction <- gsub("4", "Trough", transition_df$Direction)
+  transition_df$Direction <- factor(transition_df$Direction, levels = c("Rise->Rise","Peak->Peak","Fall->Fall","Trough->Trough",
+                                                                        "Rise->Peak","Peak->Fall","Fall->Trough","Trough->Rise",
+                                                                        "Rise->Trough","Peak->Rise","Fall->Peak","Trough->Fall",
+                                                                        "Rise->Fall","Peak->Trough","Fall->Rise","Trough->Peak"))
+  
+  
+  g2 <- (
+    example_df %>% dplyr::filter(data.ID == "M27904") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
+      ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
+      ylab(expression(mu * V)) + ggtitle("Mouse NREM sleep EEG") +
+      scale_y_continuous(breaks = c(-200,0,200)) +
+      theme_classic(base_size = 12) + theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
+                                            axis.ticks.x = element_blank(), axis.text.x = element_blank())
+  ) / (
+    example_df %>% dplyr::filter(data.ID == "M27904") %>%
+      ggplot(aes(Time - 0.5, Sigma)) +
+      geom_line(aes(y = Smooth), color = "pink", linewidth = 1.5) + 
+      geom_line(linewidth = 0.25) +
+      geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
+      scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
+      scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
+      theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~obs])) + theme(legend.position = "")
+  ) + plot_layout(heights = c(1, 1.25))
+  g3 <- (
+    example_df %>% dplyr::filter(data.ID == "M24355") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
+      ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
+      theme_classic(base_size = 12) + ylab("") + ggtitle("Mouse NREM sleep EEG") +
+      theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
+            axis.ticks.x = element_blank(), axis.text.x = element_blank())
+  ) / (
+    example_df %>% dplyr::filter(data.ID == "M24355") %>%
+      ggplot(aes(Time - 0.5, Sigma)) +
+      geom_line(aes(y = Smooth), color = "pink", linewidth = 1.5) + 
+      geom_line(linewidth = 0.25) +
+      geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
+      scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
+      scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
+      theme_classic(base_size = 12) + theme(axis.title.y = element_blank())
+  ) + plot_layout(heights = c(1, 1.25))
+  
+  
+  
+  script_prefix <- "s2_3"
+  
+  example_df <- read.csv(paste0("data/figure/", script_prefix, "_example_EEGs.csv"))
+  example_df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(example_df$Phase, 1:4)]
+  example_df$Phase <- factor(example_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  
+  
+  sigma_power_phase <- read.csv(paste0("data/figure/", script_prefix, "_sigma_power_by_phase.csv"))
+  sigma_power_phase$Phase <- factor(sigma_power_phase$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  phase_duration <- read.csv(paste0("data/figure/", script_prefix, "_phase_duration.csv"))
+  phase_duration$Phase <- factor(phase_duration$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  phase_ratio <- read.csv(paste0("data/figure/", script_prefix, "_phase_ratio_per_episode.csv"))
+  phase_ratio$Phase <- factor(phase_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  phase_count <- read.csv(paste0("data/figure/", script_prefix, "_phase_count_per_min_per_episode.csv"))
+  phase_count$Phase <- factor(phase_count$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  
+  transition_df <- read.csv(paste0("data/figure/", script_prefix, "_transition_per_episode.csv"))
+  transition_df$Pattern <- rep(c("Forward", "Loop", "Skip", "Backward"), each = 4)[
+    match(transition_df$Direction, c("1->2", "2->3", "3->4", "4->1", "1->1", "2->2", "3->3", "4->4",
+                                     "1->3", "2->4", "3->1", "4->2", "1->4", "2->1", "3->2", "4->3"))]
+  transition_df$Direction <- gsub("1", "Rise", transition_df$Direction)
+  transition_df$Direction <- gsub("2", "Peak", transition_df$Direction)
+  transition_df$Direction <- gsub("3", "Fall", transition_df$Direction)
+  transition_df$Direction <- gsub("4", "Trough", transition_df$Direction)
+  transition_df$Direction <- factor(transition_df$Direction, levels = c("Rise->Rise","Peak->Peak","Fall->Fall","Trough->Trough",
+                                                                        "Rise->Peak","Peak->Fall","Fall->Trough","Trough->Rise",
+                                                                        "Rise->Trough","Peak->Rise","Fall->Peak","Trough->Fall",
+                                                                        "Rise->Fall","Peak->Trough","Fall->Rise","Trough->Peak"))
+  
+  g4 <- (
+    example_df %>% dplyr::filter(data.ID == "10_Larraz_Healthy_15") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
+      ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
+      ylab(expression(mu * V)) + ggtitle("Human N2 sleep EEG") +
+      scale_y_continuous(breaks = c(200,300,400)) +
+      theme_classic(base_size = 12) + theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
+                                            axis.ticks.x = element_blank(), axis.text.x = element_blank())
+  ) / (
+    example_df %>% dplyr::filter(data.ID == "10_Larraz_Healthy_15") %>%
+      ggplot(aes(Time - 0.5, Sigma)) +
+      geom_line(aes(y = Smooth), color = "pink", linewidth = 1.5) + 
+      geom_line(linewidth = 0.25) + 
+      geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
+      scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
+      scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
+      theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~obs])) + theme(legend.position = "")
+  ) + plot_layout(heights = c(1, 1.25))
+  
+  g5 <- (
+    example_df %>% dplyr::filter(data.ID == "7_Mourtazaev_Healthy_48") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
+      ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
+      theme_classic(base_size = 12) + ylab("") +ggtitle("Human N2 sleep EEG") +
+      scale_x_continuous(expand = expansion(mult = c(0.025,0.025))) +
+      theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
+            axis.ticks.x = element_blank(), axis.text.x = element_blank())
+  ) / (
+    example_df %>% dplyr::filter(data.ID == "7_Mourtazaev_Healthy_48") %>%
+      ggplot(aes(Time - 0.5, Sigma)) +
+      geom_line(aes(y = Smooth), color = "pink", linewidth = 1.5) + 
+      geom_line(linewidth = 0.25) +
+      geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
+      scale_x_continuous(breaks = seq(0, 600, 50), name = "Time (sec)", expand = expansion(mult = c(0.025,0.025))) +
+      scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
+      theme_classic(base_size = 12) + theme(legend.position = "", axis.title.y = element_blank())
+  ) + plot_layout(heights = c(1, 1.25))
+  
+  
+  p4 <- ((wrap_elements(full = g2) | wrap_elements(full = g3)) + plot_layout(widths = c(2,3))) /
+    ((wrap_elements(full = g4) | wrap_elements(full = g5)) + plot_layout(widths = c(1.1,3)))
+  
+  p5 <- (p3 / p4) +
+    plot_layout(height = c(1.2,1)) +
+    plot_annotation(tag_levels = "a") &
+    theme(plot.tag = element_text(face = 'bold', size = 20))
+  
+  
+  ggsave(paste0("figure/0m_fig_1_graphical_abstract.png"), plot = p5, width = 11, height = 10)
+}
+
+# main fig 2
+{
+  script_prefix <- "s1_3a"
+  
+  # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+  col8 <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+  
+  simu_dist <- read.csv(paste0("data/figure/s1_3_NR_sigma_simulated_at_best_parameter.csv"))
+  
+  g1 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), Power, fill = Type)) + 
+    geom_boxplot(outlier.size = 0.1, linewidth = 0.25) +
+    theme_minimal(base_size = 12) + ylab(paste0("Power (a.u.)")) +
+    scale_x_discrete(label = c(0,rep("",5),30,rep("",5),60,rep("",5),90,rep("",2)), name = "mHz") +
+    coord_cartesian(ylim = c(0, 20)) +
+    theme(legend.position = c(1,1), legend.justification = c(1,0.7)) +
+    scale_fill_manual(values = c("orange", "lightblue"), name = "",
+                      labels = c("Observed\n(n=9; 1,183 epi.)", "Simulated\n(1,200 epi.)")) +
+    theme(plot.title = element_text(size = 12, hjust = 0.5)) +
+    ggtitle(expression(italic(sigma)~"-power spectra (mouse NREM vs simulated)"))
+  
+  pareto <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto.csv"))
+  pareto_sum <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto_summary_with_sim_null.csv"))
+  pareto_param <- read.csv(paste0("data/figure/", script_prefix, "_5_pareto_parameters.csv"))
+  pareto_param$Parameter <- factor(pareto_param$Parameter, levels = c("prob_peak", "prob_mid", "prob_trough", "slope"))
+  
+  g2 <- ggplot(mapping = aes(KL, km)) +
+    geom_point(data = dplyr::filter(pareto, !pareto), alpha = 0.35) +
+    geom_point(aes(color = seed), dplyr::filter(pareto, pareto), size = 2.5) +
+    geom_step(
+      data = dplyr::filter(pareto, pareto) %>% arrange(KL, km),
+      aes(KL, km),
+      inherit.aes = FALSE
+    ) + theme_minimal(base_size = 12) + theme(legend.position = "") +
+    scale_color_manual(values = col8[c(1,2,4,5,8)]) +
+    labs(
+      x = "Mean wsKL",
+      y = "Mean TSD"
+    )
+  
+  
+  g3 <- ggplot(mapping = aes(KL, km, color = seed)) + 
+    geom_text_repel(aes(label = "Bootstrap null of\nobserved data"), 
+                    subset(pareto_sum, Type == "Obs vs Obs"), color = "gray10", size = 3, nudge_x = 0.75, nudge_y = 0.1) +
+    geom_text_repel(aes(label = "Randomized\nparameter null"), 
+                    subset(pareto_sum, Type == "Obs vs Sim null"), color = "gray10", size = 3, nudge_x = -1, nudge_y = 0.1) +
+    geom_point(data = subset(pareto_sum, seed %in% pareto$seed[pareto$pareto])) +
+    geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), height = 0) + 
+    scale_color_manual(values = col8[c(1,2,4,5,8)], name = "Seed", labels = c(11,29,37,48,50)) +
+    geom_point(data = subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10") +
+    geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", height = 0) +
+    theme_minimal(base_size = 12) +
+    labs(y = expression("Mean" %+-% "s.d. (log scale)"), x = expression("Mean" %+-% "s.d. (log scale)")) +
+    scale_y_continuous(trans = "log10") +
+    scale_x_continuous(trans = "log10")
+  
+  param_labeller <- as_labeller(c(
+    prob_peak   = "italic(p)[plain(high)]",
+    prob_mid    = "italic(p)[plain(mid)]",
+    prob_trough = "italic(p)[plain(low)]",
+    slope      = "italic(s)"
+  ), default = label_parsed)
+  g4 <- ggplot(pareto_param, aes(1, Value, color = factor(Seed))) + geom_point() +
+    facet_wrap(~Parameter, scales = "free", nrow = 1, labeller = param_labeller) + theme_minimal(base_size = 12) +
+    scale_color_manual(values = col8[c(1,2,4,5,8)], name = "Seed", labels = c(11,29,37,48,50)) +
+    theme(panel.grid.minor.x = element_blank(), panel.grid.major.x = element_blank(),
+          axis.text.x = element_blank(), axis.title.x = element_blank()) +
+    scale_y_continuous(expand = expansion(mult = c(0.15,0.2)))
+  
+  p1 <- g1 / wrap_elements(full = g2 | g3) / g4
+  
+  
+  
+  script_prefix <- "s2_2"
+  
+  simu_dist <- read.csv(paste0("data/figure/", script_prefix, "_N2_sigma_simulated_at_best_parameter_v2_seed_6.csv"))
+  
+  g5 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), 1 + Power, fill = Type)) + 
+    geom_boxplot(outlier.size = 0.1, linewidth = 0.25) +
+    theme_minimal(base_size = 12) + ylab(paste0("1 + Power (a.u.; log scale)")) +
+    scale_x_discrete(label = c(0,rep("",5),30,rep("",5),60,rep("",5),90,rep("",2)), name = "mHz") +
+    scale_y_continuous(trans = "log10") + 
+    scale_fill_manual(values = c("orange", "lightblue"), name = "", guide = guide_legend(nrow = 1),
+                      labels = c("Observed\n(n = 247; 4,496 epi.)", "Simulated\n(1,200 epi.)")) +
+    theme(legend.position = c(0.5, 1), legend.justification = c(0.5,0.5)) +
+    theme(plot.title = element_text(size = 12, hjust = 0.5)) +
+    ggtitle(expression(italic(sigma)~"-power spectra (human N2 vs simulated)"))
+  
+  pareto <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto.csv"))
+  pareto_sum <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto_summary_with_sim_null.csv"))
+  pareto_param <- read.csv(paste0("data/figure/", script_prefix, "_5_pareto_parameters.csv"))
+  pareto_param$Parameter <- factor(pareto_param$Parameter, levels = c("prob_peak", "prob_mid", "prob_trough", "slope"))
+  
+  g6 <- ggplot(mapping = aes(KL, km)) +
+    geom_point(data = dplyr::filter(pareto, !pareto), alpha = 0.35) +
+    geom_point(aes(color = seed), dplyr::filter(pareto, pareto), size = 2.5) +
+    geom_step(
+      data = dplyr::filter(pareto, pareto) %>% arrange(KL, km),
+      aes(KL, km),
+      inherit.aes = FALSE
+    ) + theme_minimal(base_size = 12) + theme(legend.position = "") +
+    scale_color_manual(values = col8[c(1,2,4,5,8)]) +
+    labs(
+      x = "Mean wsKL",
+      y = "Mean TSD"
+    )
+  
+  
+  g7 <- ggplot(mapping = aes(KL, km, color = seed)) + 
+    geom_text_repel(aes(label = "Bootstrap null of\nobserved data"), 
+                    subset(pareto_sum, Type == "Obs vs Obs"), color = "gray10", size = 3, nudge_x = 0.75, nudge_y = 0.1) +
+    geom_text_repel(aes(label = "Randomized\nparameter null"), 
+                    subset(pareto_sum, Type == "Obs vs Sim null"), color = "gray10", size = 3, nudge_x = -1, nudge_y = 0.1) +
+    geom_point(data = subset(pareto_sum, seed %in% pareto$seed[pareto$pareto])) +
+    geom_errorbar(aes(ymin = ifelse(km - sd_km < 0, 0.03, km - sd_km), ymax = km + sd_km), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), height = 0) + 
+    scale_color_manual(values = col8[c(1,2,4,5,8)], name = "Seed", labels = c(6, 8, 33, 42, 44),
+                       breaks = c("seed_6", "seed_8", "seed_33", "seed_42", "seed_44")) +
+    geom_point(data = subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10") +
+    geom_errorbar(aes(ymin = ifelse(km - sd_km < 0, 0.03, km - sd_km), ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", height = 0) +
+    theme_minimal(base_size = 12) +
+    labs(y = expression("Mean" %+-% "s.d. (log scale)"), x = expression("Mean" %+-% "s.d. (log scale)")) +
+    scale_y_continuous(trans = "log10") +
+    scale_x_continuous(trans = "log10")
+  
+  param_labeller <- as_labeller(c(
+    prob_peak   = "italic(p)[plain(high)]",
+    prob_mid    = "italic(p)[plain(mid)]",
+    prob_trough = "italic(p)[plain(low)]",
+    slope      = "italic(s)"
+  ), default = label_parsed)
+  g8 <- ggplot(pareto_param, aes(1, Value, color = factor(Seed))) + geom_point() +
+    facet_wrap(~Parameter, scales = "free", nrow = 1, labeller = param_labeller) + theme_minimal(base_size = 12) +
+    scale_color_manual(values = col8[c(1,2,4,5,8)], name = "Seed", labels = c(6, 8, 33, 42, 44),
+                       breaks = c("6", "8", "33", "42", "44")) +
+    theme(panel.grid.minor.x = element_blank(), panel.grid.major.x = element_blank(),
+          axis.text.x = element_blank(), axis.title.x = element_blank()) +
+    scale_y_continuous(expand = expansion(mult = c(0.15,0.2)))
+  
+  p2 <- g5 / wrap_elements(full = g6 | g7) / g8
+  
+  
+  p5 <- (p1 | p2) +
+    plot_annotation(tag_levels = "a") &
+    theme(plot.tag = element_text(face = 'bold', size = 20))
+  
+  
+  ggsave(paste0("figure/0s_fig_2_graphical_abstract.png"), plot = p5, width = 11, height = 8)
+}
+
