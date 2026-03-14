@@ -1610,8 +1610,11 @@ simulate_time_age_power_fluctuation_v2 <- function(prob_rise = 0.75, prob_peak =
   df <- data.frame(Duration = l, Phase = r$values, Time = time)
   df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
   
-  df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
-    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = NA))
+  # df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
+  #   group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = NA))
+  df <- df %>% group_by(Phase, Time_bin) %>% summarise(Ratio = sum(Duration), .groups = "drop") %>%
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0)) %>%
+    group_by(Time_bin) %>% mutate(Ratio = Ratio / sum(Ratio))
   
   df$seed <- comb_row$seed
   df$L <- comb_row$Tim
@@ -1630,8 +1633,11 @@ simulate_time_age_power_fluctuation_v2 <- function(prob_rise = 0.75, prob_peak =
   df <- data.frame(Duration = l, Phase = r$values, Time = time)
   df$Time_bin <- cut(df$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
   
-  df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
-    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = NA))
+  # df <- df %>% group_by(Phase, Time_bin) %>% summarise(Duration = mean(Duration), .groups = "drop") %>%
+  #   group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Duration = NA))
+  df <- df %>% group_by(Phase, Time_bin) %>% summarise(Ratio = sum(Duration), .groups = "drop") %>%
+    group_by(Phase) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0)) %>%
+    group_by(Time_bin) %>% mutate(Ratio = Ratio / sum(Ratio))
   
   df$seed <- comb_row$seed
   df$L <- comb_row$Tim
@@ -1794,7 +1800,7 @@ single_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset,
     set.seed(seed)
     
     comb <- data.frame(
-      Tim = 728,
+      Tim = 728, # mean duration of N2 sleep
       seed = sample(1000000, 1200),
       data.ID = rep(1:120, each = 10),
       Age = rep(seq(-1, 1, length.out = 10), each = 120)
@@ -1822,18 +1828,23 @@ single_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset,
       )
     }))
     
+    # res_sum <- res %>%
+    #   group_by(Type, Phase, data.ID, Time_bin, Age) %>%
+    #   summarise(Duration = mean(Duration, na.rm = T), .groups = "drop")
+    
     res_sum <- res %>%
       group_by(Type, Phase, data.ID, Time_bin, Age) %>%
-      summarise(Duration = mean(Duration, na.rm = T), .groups = "drop")
+      summarise(Ratio = mean(Ratio), .groups = "drop")
+    
     
     # Peak
     dfp <- res_sum %>% filter(Phase == "Peak", Type == "Estimated")
-    mp  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dfp, family = gaussian())
+    mp  <- glmmTMB(Ratio ~ Time_bin * Age + (1|data.ID), data = dfp, family = gaussian())
     s_p <- as.data.frame(coefficients(summary(mp))$cond)
     
     # Trough
     dft <- res_sum %>% filter(Phase == "Trough", Type == "Estimated")
-    mt  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dft, family = gaussian())
+    mt  <- glmmTMB(Ratio ~ Time_bin * Age + (1|data.ID), data = dft, family = gaussian())
     s_t <- as.data.frame(coefficients(summary(mt))$cond)
     
     df1 <- data.frame(
@@ -1850,12 +1861,12 @@ single_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset,
     
     # Peak
     dfp <- res_sum %>% filter(Phase == "Peak", Type == "True")
-    mp  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dfp, family = gaussian())
+    mp  <- glmmTMB(Ratio ~ Time_bin * Age + (1|data.ID), data = dfp, family = gaussian())
     s_p <- as.data.frame(coefficients(summary(mp))$cond)
     
     # Trough
     dft <- res_sum %>% filter(Phase == "Trough", Type == "True")
-    mt  <- glmmTMB(Duration ~ Time_bin * Age + (1|data.ID), data = dft, family = gaussian())
+    mt  <- glmmTMB(Ratio ~ Time_bin * Age + (1|data.ID), data = dft, family = gaussian())
     s_t <- as.data.frame(coefficients(summary(mt))$cond)
     
     df2 <- data.frame(

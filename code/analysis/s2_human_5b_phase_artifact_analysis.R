@@ -28,6 +28,7 @@ prob_mid <- prob_trough - inv_logit(param[["prob_mid_delta"]])
 slope <- param[["slope"]]
 offset <- 0.2
 
+# perturbation analysis for proportion
 
 out_df <- single_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset,prob_of = "Peak", fill_trough = T)
 write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_peak_with_TFA.csv"))
@@ -39,53 +40,25 @@ write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_
 # write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_peak_and_trough_with_TFA.csv"))
 
 
-out_df <- single_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset,prob_of = "Peak", fill_trough = F)
-write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_peak.csv"))
-
-out_df <- single_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset,prob_of = "Trough", fill_trough = F)
-write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_trough.csv"))
+# out_df <- single_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset,prob_of = "Peak", fill_trough = F)
+# write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_peak.csv"))
+# 
+# out_df <- single_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset,prob_of = "Trough", fill_trough = F)
+# write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_trough.csv"))
 
 # out_df <- dual_perturbation_exp(prob_trough,prob_peak,prob_mid,slope,offset, fill_trough = F)
 # write.csv(out_df, paste0("data/processed/", script_prefix, "_null_age_effect_on_peak_and_trough.csv"))
 
 
-models <- readRDS(paste0("data/stat/s2_4_N2_mean_phase_proportion_with_metadata_duration_glmm_id.rds"))
-model_sum <- do.call(rbind, lapply(models, function(x) {
-  y <- as.data.frame(coefficients(summary(x))$cond)
-  y$Parameter <- rownames(y)
-  y
-}))
-model_sum$Phase <- rep(names(models), each = unique(table(model_sum$Parameter)))
-model_sum$p.value.adjusted <- model_sum$`Pr(>|z|)` * unique(table(model_sum$Parameter))
-model_sum$sig.lvl <- ifelse(model_sum$p.value.adjusted < 0.05, ifelse(model_sum$p.value.adjusted < 0.01, ifelse(model_sum$p.value.adjusted < 0.001, "***", "**"), "*"), "")
-model_sum$ci.low <- model_sum$Estimate - 1.96 * model_sum$`Std. Error`
-model_sum$ci.high <- model_sum$Estimate + 1.96 * model_sum$`Std. Error`
+model_sum <- read.csv(paste0("data/figure/2_4b_N2_predicted_mean_phase_proportion_with_age_effect_size_summary.csv"))
 model_sum$Phase <- factor(model_sum$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
-
 model_sum$pct_int <- model_sum$Estimate / rep(model_sum$Estimate[seq(1,16,4)], each = 4)
 
 write.csv(model_sum, paste0("data/figure/", script_prefix, "_GLMM_summary_observed_with_TFA.csv"))
 
 
-models <- readRDS(paste0("data/stat/s2_4a_N2_mean_phase_proportion_with_metadata_duration_glmm_id.rds"))
-model_sum <- do.call(rbind, lapply(models, function(x) {
-  y <- as.data.frame(coefficients(summary(x))$cond)
-  y$Parameter <- rownames(y)
-  y
-}))
-model_sum$Phase <- rep(names(models), each = unique(table(model_sum$Parameter)))
-model_sum$p.value.adjusted <- model_sum$`Pr(>|z|)` * unique(table(model_sum$Parameter))
-model_sum$sig.lvl <- ifelse(model_sum$p.value.adjusted < 0.05, ifelse(model_sum$p.value.adjusted < 0.01, ifelse(model_sum$p.value.adjusted < 0.001, "***", "**"), "*"), "")
-model_sum$ci.low <- model_sum$Estimate - 1.96 * model_sum$`Std. Error`
-model_sum$ci.high <- model_sum$Estimate + 1.96 * model_sum$`Std. Error`
-model_sum$Phase <- factor(model_sum$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 
-model_sum$pct_int <- model_sum$Estimate / rep(model_sum$Estimate[seq(1,16,4)], each = 4)
-
-write.csv(model_sum, paste0("data/figure/", script_prefix, "_GLMM_summary_observed.csv"))
-
-
-for (file in c("", "_with_TFA")) {
+for (file in c("_with_TFA")) {
   out_df_sum_ori <- data.frame()
   out_df_sum <- data.frame()
   out_df_stat <- data.frame()

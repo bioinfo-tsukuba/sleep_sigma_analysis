@@ -222,7 +222,6 @@ g3 <- ggplot(sigma_power_phase, aes(Phase, Sigma)) +
   scale_color_manual(values = col3) +
   theme_minimal(base_size = 12) + theme(legend.position = "") + 
   ylab(expression(atop("1-sec z-score " * sigma * "  power (mean;", "central 95% of distribution; a.u.)"))) +
-  ggtitle("Obs.: 744,448 1-sec epochs on avg.\nSimu.: 190,490 1-sec epochs on avg.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         axis.title.y = element_text(size = 10))
@@ -233,7 +232,6 @@ g4 <- ggplot(phase_duration, aes(Phase, Duration)) +
   scale_color_manual(values = col3) +
   theme_minimal(base_size = 12) + theme(legend.position = "") +
   ylab(expression(atop("Motif-bout duration (mean;", "central 95% of distribution; sec)"))) +
-  ggtitle("Obs.: 183,692 bouts on avg.\nSimu.: 37,936 bouts on avg.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         axis.title.y = element_text(size = 10))
@@ -250,7 +248,6 @@ g5 <- ggplot(phase_ratio, aes(Phase, Ratio)) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
   theme_minimal(base_size = 12) +
   ylab(expression(atop("Motif proportion (mean;", "central 95% of distribution)"))) +
-  ggtitle("Obs.: 4,496 N2 sleep epi.\nSimu.: 1,200 simulated epi.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         axis.title.y = element_text(size = 10))
@@ -262,7 +259,6 @@ g6 <- ggplot(phase_count, aes(Phase, Count)) +
   scale_color_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
   theme_minimal(base_size = 12) +
   ylab(expression(atop("Motif bout # / min (mean;", "central 95% of distribution)"))) +
-  ggtitle("Obs.: 4,496 N2 sleep epi.\nSimu.: 1,200 simulated epi.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         legend.position = "", axis.title.y = element_text(size = 10))
@@ -275,9 +271,9 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
     geom_errorbar(width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
     scale_color_manual(values = col3, name = "Data of",
                        labels = c(
-                         expression(italic(sigma)[~~plain(obs)] * " (4,496 epi.)"),
-                         expression(italic(sigma)[~~plain(sim)] * " (1,200 epi.)"),
-                         expression(italic(sigma)[~~plain(ref)] * " (1,200 epi.)")
+                         expression(italic(sigma)[~~plain(obs)]),
+                         expression(italic(sigma)[~~plain(sim)]),
+                         expression(italic(sigma)[~~plain(ref)])
                        )) +
     scale_y_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0.05, 0.05))) +
     ggtitle(p) +

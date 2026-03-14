@@ -145,9 +145,10 @@ duration_df <- read.csv(paste0("data/figure/s2_2_N2_duration_distribution_v2.csv
 
 param <- BO_NR[["seed_6"]][["Best_Par"]]
 simu_list <- list()
+set.seed(42)
 comb <- data.frame(
-  Tim = duration_df$Duration[duration_df$Type == "Simulated"],
-  seed = 1:1200
+  Tim = sample(duration_df$Duration[duration_df$Type != "Simulated"], 4500, replace = T),
+  seed = 1:4500
 )
 prob_trough <- inv_logit(param[["prob_trough"]])
 prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
@@ -176,6 +177,41 @@ simu_df <- do.call(rbind, simu_list)
 write.csv(simu_df, paste0("data/processed/", script_prefix, "_simulated_sigma_v2.csv"))
 
 
+param <- BO_NR[["seed_6"]][["Best_Par"]]
+simu_list <- list()
+set.seed(42)
+comb <- data.frame(
+  Tim = sample(duration_df$Duration[duration_df$Type != "Simulated"], 4500, replace = T),
+  seed = 1:4500
+)
+prob_trough <- inv_logit(param[["prob_trough"]])
+prob_peak <- prob_trough - inv_logit(param[["prob_peak_delta"]])
+prob_mid <- prob_trough - inv_logit(param[["prob_mid_delta"]])
+slope <- param[["slope"]]
+for (i in 1 : nrow(comb)) {
+  Tim <- comb$Tim[i]
+  seed <- comb$seed[i]
+  set.seed(seed)
+  res_df <- simulate_power_fluctuation_v2(prob_peak = prob_peak,
+                                          prob_mid = prob_mid,
+                                          prob_trough = prob_trough,
+                                          slope = slope,
+                                          offset = 0.2,
+                                          Tim = Tim)
+  res_df$Group <- i
+  res_df$Event_true <- hilbert_phase_custom(res_df$y_true)
+  res_df$Group <- i
+  res_df$Smooth <- my_loess(res_df$y_obs, span_sec = 8)
+  res_df$Event_pred <- hilbert_phase_custom(res_df$Smooth)
+  res_df <- fill_with_trough(res_df)
+  simu_list[[i]] <- res_df
+}
+
+simu_df <- do.call(rbind, simu_list)
+write.csv(simu_df, paste0("data/processed/", script_prefix, "_simulated_sigma_v2_RSS.csv"))
+
+
+
 
 # comparison
 infraslow_df <- read.csv(paste0("data/processed/", script_prefix, "_N2_sigma_power_phase.csv"), row.names = 1)
@@ -183,8 +219,8 @@ dim(infraslow_df[,1:10])
 # [1] 297779     10 --> mean epoch # for each phase is 2977790/4 = 744,448
 simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma_v2.csv"))
 length(simu_df$y_obs)
-# [1] 761960 --> mean epoch # for each phase is 761960/4 = 190,490
-simu_df$data.ID <- ceiling(simu_df$Group / 5)
+# [1] 2988520--> mean epoch # for each phase is 2988520/4 = 747,130
+simu_df$data.ID <- ceiling(simu_df$Group / 18) # 4500/18 -> 250 independent group
 
 out_df_summary <- data.frame()
 out_df_mean <- data.frame()
@@ -233,7 +269,7 @@ write.csv(out_df_quant, paste0("data/figure/", script_prefix, "_sigma_power_by_p
 
 
 simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma_v2.csv"))
-simu_df$data.ID <- ceiling(simu_df$Group / 5)
+simu_df$data.ID <- ceiling(simu_df$Group / 18)
 
 NR_sigma_smooth <- infraslow_df[, -1:-10]
 
@@ -282,8 +318,8 @@ write.csv(phase_duration_summary, paste0("data/figure/", script_prefix, "_phase_
 
 # > round(table(phase_duration$Type) / 4)
 # 
-# Observed Simulated 
-# 183,692     37,936 
+# Observed      Simulated Simulated_true 
+# 166270         112878         102324 
 
 
 
@@ -297,7 +333,7 @@ NR_sigma_phase_ratio$Type <- "Observed"
 
 
 simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma_v2.csv"))
-simu_df$data.ID <- as.character(ceiling(simu_df$Group / 5))
+simu_df$data.ID <- as.character(ceiling(simu_df$Group / 18))
 
 simu_df$Phase <- factor(simu_df$Event_pred, levels = c("Fall", "Trough", "Rise", "Peak"))
 simu_df_phase_ratio <- simu_df %>%
@@ -331,7 +367,7 @@ write.csv(phase_ratio_summary, paste0("data/figure/", script_prefix, "_phase_rat
 
 
 simu_df <- read.csv(paste0("data/processed/", script_prefix, "_simulated_sigma_v2.csv"))
-simu_df$data.ID <- as.character(ceiling(simu_df$Group / 5))
+simu_df$data.ID <- as.character(ceiling(simu_df$Group / 18))
 
 NR_sigma_phase <- NR_sigma_phase %>% mutate(Phase = factor(Phase, levels = c("Fall", "Trough", "Rise", "Peak")))
 NR_sigma_phase_ratio <- NR_sigma_phase %>%
@@ -432,7 +468,7 @@ simu_transition_df$Pattern <- rep(c("Canonical", "Loop", "Skip", "Reverse"), eac
 simu_transition_df_sum <- simu_transition_df %>% group_by(Group, From) %>% mutate(Rate = Transitions / (sum(Transitions) + 1e-12))
 simu_transition_df_sum$Type <- "Simulated"
 colnames(simu_transition_df_sum)[1] <- "data.ID"
-simu_transition_df_sum$data.ID <- as.character(ceiling(simu_transition_df_sum$data.ID / 5))
+simu_transition_df_sum$data.ID <- as.character(ceiling(simu_transition_df_sum$data.ID / 18))
 
 
 simu_df$Phase <- as.numeric(factor(simu_df$Event_true, levels = c("Rise", "Peak", "Fall", "Trough")))
@@ -456,7 +492,7 @@ simu_transition_df_true$Pattern <- rep(c("Canonical", "Loop", "Skip", "Reverse")
 simu_transition_df_sum_true <- simu_transition_df_true %>% group_by(Group, From) %>% mutate(Rate = Transitions / (sum(Transitions) + 1e-12))
 simu_transition_df_sum_true$Type <- "Simulated_true"
 colnames(simu_transition_df_sum_true)[1] <- "data.ID"
-simu_transition_df_sum_true$data.ID <- as.character(ceiling(simu_transition_df_sum_true$data.ID / 5))
+simu_transition_df_sum_true$data.ID <- as.character(ceiling(simu_transition_df_sum_true$data.ID / 18))
 
 transition_df <- rbind(transition_df_sum[,-2], simu_transition_df_sum, simu_transition_df_sum_true)
 transition_df_mean <- transition_df %>% group_by(Type, data.ID, From, To, Direction, Pattern) %>% summarise(Ratio = mean(Rate))
