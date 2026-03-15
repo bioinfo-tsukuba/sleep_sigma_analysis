@@ -340,7 +340,7 @@ g1 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
-    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~obs])) + theme(legend.position = "")
+    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~real])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g2 <- (
   example_df %>% dplyr::filter(data.ID == "M27904") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
@@ -356,7 +356,7 @@ g2 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
-    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~obs])) + theme(legend.position = "")
+    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~real])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g3 <- (
   example_df %>% dplyr::filter(data.ID == "M24355") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
