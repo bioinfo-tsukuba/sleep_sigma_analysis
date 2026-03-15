@@ -122,7 +122,7 @@ g3 <- ggplot(df,
 p2 <- g9 | g10
 
 p <- ((g1 | wrap_elements(full = p2)) + plot_layout(widths = c(1,1.75))) / 
-  ((g11 | g3 | g2) + plot_layout(widths = c(4,0.5,4)))
+    ((g11 | g3 | g2) + plot_layout(widths = c(4,0.5,4)))
 
 p <- p + plot_annotation(tag_levels = "a") + plot_layout(heights = c(1,0.75)) &
   theme(plot.tag = element_text(face = 'bold', size = 20))
@@ -342,3 +342,30 @@ p8 <- (g17 | wrap_elements(full = (g15 | g16))) +
   theme(plot.tag = element_text(face = 'bold', size = 20))
 ggsave(paste0("figure/", script_prefix, "_4_confusion_matrix.png"),
        plot = p8, width = 11, height = 2.5)
+
+
+
+
+out_df <- read.csv("data/figure/s2_2a_loess_vs_baseline_pareto_seed.csv")
+out_df$linetype <- ifelse(grepl("rule", out_df$Type), "solid", "none")
+out_df$Method <- gsub(" \\+ rule", "", out_df$Type)
+g2 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6), 
+             aes(Type, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) +
+  geom_bar(stat = "identity") + facet_grid(~Metric) +
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
+  scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "ME via",
+                    labels = c("Baseline", "Baseline\n+ correction", "Loess", "Loess\n+ correction")) +
+  theme_minimal(base_size = 12) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
+  ylab(expression("Mean" %+-% "s.d."))
+
+p9 <- (g2 | g17) +
+  plot_layout(widths = c(1,1.5)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+
+
+ggsave(paste0("figure/", script_prefix, "_5_metric_and_confusion_matrix.png"),
+       plot = p9, width = 11, height = 2.5)
+
