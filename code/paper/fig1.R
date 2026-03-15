@@ -538,7 +538,7 @@ source(paste0("code/analysis/s0_functions.R"))
   p2 <- wrap_elements(full = (p0 / g8 / p1) + plot_layout(heights = c(2,0.1,1.25)))
   
   p3 <- p2 +
-    labs(caption = "\nHT: Hilbert transform") +
+    labs(caption = "\nLN: Log Normal; HT: Hilbert transform") +
     theme(
       plot.caption = element_text(hjust = 0.95, size = 10)
     )
