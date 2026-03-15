@@ -27,8 +27,8 @@ g1 <- ggplot(df, aes(Age_ipsi, Age_contra)) +
   geom_path(aes(x,1),data.frame(x=c(-0.2375,0.2375)), arrow = arrow(length = unit(0.25,"lines"), ends="both")) +
   theme_minimal(base_size = 12) + 
   geom_text(aes(x,y,label=label), hjust = 0,
-            data = data.frame(x=c(2.2,0.45), y=c(0,1), label = c("2*italic(epsilon)[y]","2*italic(epsilon)[x]")),parse=T) +
-  scale_color_manual(values = col8[c(7,6,3)]) +
+            data = data.frame(x=c(2.2,0.45), y=c(0,1), label = c("2*italic(epsilon)[~y]","2*italic(epsilon)[~x]")),parse=T) +
+  scale_color_manual(values = col8[c(8,4,3)]) +
   scale_x_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Peak %"),
                      labels = scales::label_percent(accuracy = 1), limits = c(-2,4.2)) + 
   scale_y_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Trough %"),
@@ -42,9 +42,9 @@ g2 <- ggplot(df, aes(Time_ipsi, Time_contra)) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
   theme_minimal(base_size = 12) + 
-  scale_color_manual(values = col8[c(7,6,3)], 
-                     labels = c(expression(Within~both~allowable~errors~italic(epsilon)[x]~and~italic(epsilon)[y]~"   "),
-                                expression(Within~allowable~error~italic(epsilon)[x]~"   "), "Otherwise")) +
+  scale_color_manual(values = col8[c(8,4,3)], 
+                     labels = c(expression(Estimated~effect~within~both~allowable~errors~italic(epsilon)[~x]~and~italic(epsilon)[~y]~"   "),
+                                expression(Estimated~effect~within~allowable~error~italic(epsilon)[~x]~"   "), "Otherwise")) +
   scale_x_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Peak %"),
                      labels = scales::label_percent(accuracy = 1), limits = c(-2,4.2)) + 
   scale_y_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Trough %"),
@@ -60,7 +60,7 @@ g3 <- ggplot(df, aes(Interaction_ipsi, Interaction_contra)) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
   theme_minimal(base_size = 12) + 
-  scale_color_manual(values = col8[c(7,6,3)]) +
+  scale_color_manual(values = col8[c(8,4,3)]) +
   scale_x_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Peak %"),
                      labels = scales::label_percent(accuracy = 1), limits = c(-2,4.2)) + 
   scale_y_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Trough %"),
@@ -88,10 +88,10 @@ g4 <- ggplot(df, aes(Age_ipsi, Age_contra)) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
   theme_minimal(base_size = 12) + 
-  scale_color_manual(values = col8[c(7,6,3)]) +
-  scale_x_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Peak %"),
+  scale_color_manual(values = col8[c(8,4,3)]) +
+  scale_x_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Trough %"),
                      labels = scales::label_percent(accuracy = 1), limits = c(-2,2)) + 
-  scale_y_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Trough %"),
+  scale_y_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Peak %"),
                      labels = scales::label_percent(accuracy = 1), limits = c(-3,4)) +
   ggtitle("Age effect") + theme(legend.position = "", plot.title = element_text(size = 12, hjust = 0.5))
 
@@ -102,10 +102,10 @@ g5 <- ggplot(df, aes(Time_ipsi, Time_contra)) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
   theme_minimal(base_size = 12) + 
-  scale_color_manual(values = col8[c(7,6,3)]) +
-  scale_x_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Peak %"),
+  scale_color_manual(values = col8[c(8,4,3)]) +
+  scale_x_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Trough %"),
                      labels = scales::label_percent(accuracy = 1), limits = c(-2,2)) + 
-  scale_y_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Trough %"),
+  scale_y_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Peak %"),
                      labels = scales::label_percent(accuracy = 1), limits = c(-3,4)) +
   ggtitle("Time effect") + theme(legend.position = "", plot.title = element_text(size = 12, hjust = 0.5))
 
@@ -116,10 +116,10 @@ g6 <- ggplot(df, aes(Interaction_ipsi, Interaction_contra)) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
   theme_minimal(base_size = 12) + 
-  scale_color_manual(values = col8[c(7,6,3)]) +
-  scale_x_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Peak %"),
+  scale_color_manual(values = col8[c(8,4,3)]) +
+  scale_x_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Trough %"),
                      labels = scales::label_percent(accuracy = 1), limits = c(-2,2)) + 
-  scale_y_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Trough %"),
+  scale_y_continuous(name = expression(Norm.~Delta[empirical~effect]~of~"Peak %"),
                      labels = scales::label_percent(accuracy = 1), limits = c(-3,4)) +
   ggtitle("Interaction effect") + 
   theme(plot.title = element_text(size = 12, hjust = 0.5), 
@@ -128,3 +128,12 @@ g6 <- ggplot(df, aes(Interaction_ipsi, Interaction_contra)) +
 
 p2 <- (g0 | g4 | g5 | g6) + plot_layout(widths = c(1,5,5,5))
 p2 <- wrap_elements(full = p2)
+
+p3 <- (p1 / p2) + plot_layout(heights = c(1.2,1)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+
+ggsave(paste0("figure/", script_prefix, "_1_proportion_and_perturbation_raw.png"), p3, width = 11, height = 7.5)
+
+
+
