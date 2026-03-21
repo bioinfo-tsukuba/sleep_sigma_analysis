@@ -86,7 +86,7 @@ g2 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::label_percent(accuracy = 1), limits = c(0.05,0.6)) +
-  ylab(expression(atop("Mean motif proportion", "relative to mean (mean" %+-% "sd)"))) +
+  ylab(expression(atop("Mean motif proportion", "(mean" %+-% "sd)"))) +
   scale_color_manual(values = col3, name = "Data type", labels = c("Empirical", "Simulation low", "Simulation stationary")) +
   theme(panel.grid.minor.x = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
         axis.title.x = element_blank()) + facet_wrap(~Phase, nrow = 1) +
