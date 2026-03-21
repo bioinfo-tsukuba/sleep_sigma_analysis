@@ -51,7 +51,7 @@ sigma_duration_ratio$x <- sigma_duration_ratio$Time_bin -0.5 +
   ifelse(sigma_duration_ratio$Type == "Observed", 0.15, ifelse(sigma_duration_ratio$Type == "RSS", 0, -0.15)) 
 stat_df <- read.table("data/stat/s2_4b_mean_phase_proportion_within_epoch.txt", sep = "\t", header = T)
 stat_df <- data.frame(Phase = rep(rep(c("Rise", "Peak", "Fall", "Trough"), each = 7),2),
-                      x = rep(1:7,8), Star = gsub(" ", "", substr(stat_df[,1],86,100)),
+                      x = rep(1:7,8), Star = gsub(" ", "", substr(stat_df[,1],87,100)),
                       Group = rep(c("Obs. vs RSS", "Obs. vs LSS"), each = 28))
 stat_df$Phase <- factor(stat_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 

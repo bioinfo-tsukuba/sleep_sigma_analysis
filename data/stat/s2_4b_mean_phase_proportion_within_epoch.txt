@@ -1,58 +1,58 @@
- Time_bin contrast        estimate     SE  df z.ratio p.value Phase  p.value.adjusted sig.lvl
- 1        Observed - RSS -0.070242 0.0266 Inf  -2.636  0.0084 Rise           0.469938        
- 2        Observed - RSS -0.063537 0.0303 Inf  -2.096  0.0361 Rise           1.000000        
- 3        Observed - RSS  0.018905 0.0201 Inf   0.941  0.3465 Rise           1.000000        
- 4        Observed - RSS -0.007005 0.0229 Inf  -0.306  0.7593 Rise           1.000000        
- 5        Observed - RSS -0.011900 0.0218 Inf  -0.546  0.5854 Rise           1.000000        
- 6        Observed - RSS -0.024747 0.0326 Inf  -0.759  0.4480 Rise           1.000000        
- 7        Observed - RSS -0.302559 0.0347 Inf  -8.730 <0.0001 Rise           0.000000 ***    
- 1        Observed - RSS -0.418883 0.0282 Inf -14.874 <0.0001 Peak           0.000000 ***    
- 2        Observed - RSS -0.045211 0.0272 Inf  -1.661  0.0966 Peak           1.000000        
- 3        Observed - RSS -0.021842 0.0198 Inf  -1.102  0.2707 Peak           1.000000        
- 4        Observed - RSS -0.007993 0.0227 Inf  -0.353  0.7242 Peak           1.000000        
- 5        Observed - RSS  0.029835 0.0198 Inf   1.508  0.1316 Peak           1.000000        
- 6        Observed - RSS -0.009809 0.0297 Inf  -0.330  0.7416 Peak           1.000000        
- 7        Observed - RSS  0.002581 0.0279 Inf   0.093  0.9262 Peak           1.000000        
- 1        Observed - RSS -0.215788 0.0327 Inf  -6.599 <0.0001 Fall           0.000000 ***    
- 2        Observed - RSS -0.094047 0.0338 Inf  -2.781  0.0054 Fall           0.303168        
- 3        Observed - RSS -0.029672 0.0222 Inf  -1.334  0.1822 Fall           1.000000        
- 4        Observed - RSS -0.000515 0.0231 Inf  -0.022  0.9822 Fall           1.000000        
- 5        Observed - RSS  0.030187 0.0212 Inf   1.422  0.1551 Fall           1.000000        
- 6        Observed - RSS  0.037596 0.0320 Inf   1.175  0.2400 Fall           1.000000        
- 7        Observed - RSS  0.235693 0.0288 Inf   8.197 <0.0001 Fall           0.000000 ***    
- 1        Observed - RSS  0.221727 0.0199 Inf  11.139 <0.0001 Trough         0.000000 ***    
- 2        Observed - RSS  0.044367 0.0223 Inf   1.988  0.0468 Trough         1.000000        
- 3        Observed - RSS  0.013168 0.0154 Inf   0.855  0.3928 Trough         1.000000        
- 4        Observed - RSS  0.002869 0.0180 Inf   0.159  0.8737 Trough         1.000000        
- 5        Observed - RSS -0.016037 0.0156 Inf  -1.029  0.3034 Trough         1.000000        
- 6        Observed - RSS -0.056903 0.0233 Inf  -2.439  0.0147 Trough         0.824508        
- 7        Observed - RSS -0.005945 0.0179 Inf  -0.333  0.7393 Trough         1.000000        
- 1        LSS - Observed  0.106544 0.0271 Inf   3.928 <0.0001 Rise           0.004798 **     
- 2        LSS - Observed  0.068243 0.0275 Inf   2.485  0.0129 Rise           0.724676        
- 3        LSS - Observed -0.017053 0.0197 Inf  -0.867  0.3861 Rise           1.000000        
- 4        LSS - Observed  0.005106 0.0233 Inf   0.219  0.8263 Rise           1.000000        
- 5        LSS - Observed  0.011947 0.0234 Inf   0.511  0.6095 Rise           1.000000        
- 6        LSS - Observed  0.013390 0.0313 Inf   0.428  0.6683 Rise           1.000000        
- 7        LSS - Observed  0.075978 0.0308 Inf   2.468  0.0136 Rise           0.761706        
- 1        LSS - Observed  0.194220 0.0282 Inf   6.889 <0.0001 Peak           0.000000 ***    
- 2        LSS - Observed  0.068764 0.0288 Inf   2.388  0.0169 Peak           0.949058        
- 3        LSS - Observed -0.000756 0.0193 Inf  -0.039  0.9688 Peak           1.000000        
- 4        LSS - Observed  0.013151 0.0216 Inf   0.610  0.5421 Peak           1.000000        
- 5        LSS - Observed -0.012395 0.0195 Inf  -0.634  0.5258 Peak           1.000000        
- 6        LSS - Observed -0.024995 0.0301 Inf  -0.832  0.4056 Peak           1.000000        
- 7        LSS - Observed  0.000234 0.0248 Inf   0.009  0.9925 Peak           1.000000        
- 1        LSS - Observed -0.007721 0.0282 Inf  -0.274  0.7840 Fall           1.000000        
- 2        LSS - Observed  0.057127 0.0301 Inf   1.900  0.0574 Fall           1.000000        
- 3        LSS - Observed  0.038587 0.0217 Inf   1.777  0.0755 Fall           1.000000        
- 4        LSS - Observed -0.027089 0.0215 Inf  -1.263  0.2068 Fall           1.000000        
- 5        LSS - Observed -0.011498 0.0212 Inf  -0.541  0.5884 Fall           1.000000        
- 6        LSS - Observed -0.049607 0.0353 Inf  -1.405  0.1599 Fall           1.000000        
- 7        LSS - Observed -0.133726 0.0292 Inf  -4.579 <0.0001 Fall           0.000261 ***    
- 1        LSS - Observed -0.097155 0.0222 Inf  -4.378 <0.0001 Trough         0.000670 ***    
- 2        LSS - Observed -0.051198 0.0223 Inf  -2.293  0.0218 Trough         1.000000        
- 3        LSS - Observed -0.009822 0.0156 Inf  -0.628  0.5301 Trough         1.000000        
- 4        LSS - Observed  0.004762 0.0176 Inf   0.270  0.7868 Trough         1.000000        
- 5        LSS - Observed  0.005060 0.0156 Inf   0.325  0.7449 Trough         1.000000        
- 6        LSS - Observed  0.067926 0.0228 Inf   2.984  0.0028 Trough         0.159447        
- 7        LSS - Observed  0.045038 0.0193 Inf   2.330  0.0198 Trough         1.000000        
+ Time_bin contrast        estimate      SE  df z.ratio p.value Phase  p.value.adjusted sig.lvl
+ 1        Observed - RSS -0.047897 0.01760 Inf  -2.726  0.0064 Rise           3.59e-01        
+ 2        Observed - RSS -0.033367 0.01890 Inf  -1.761  0.0782 Rise           1.00e+00        
+ 3        Observed - RSS  0.019510 0.01300 Inf   1.495  0.1349 Rise           1.00e+00        
+ 4        Observed - RSS -0.003696 0.01400 Inf  -0.263  0.7923 Rise           1.00e+00        
+ 5        Observed - RSS -0.015814 0.01380 Inf  -1.145  0.2524 Rise           1.00e+00        
+ 6        Observed - RSS -0.005853 0.02200 Inf  -0.266  0.7902 Rise           1.00e+00        
+ 7        Observed - RSS -0.214952 0.02280 Inf  -9.415 <0.0001 Rise           0.00e+00 ***    
+ 1        Observed - RSS -0.310584 0.01900 Inf -16.357 <0.0001 Peak           0.00e+00 ***    
+ 2        Observed - RSS -0.074959 0.01950 Inf  -3.841  0.0001 Peak           6.85e-03 **     
+ 3        Observed - RSS -0.019986 0.01270 Inf  -1.571  0.1161 Peak           1.00e+00        
+ 4        Observed - RSS -0.008953 0.01340 Inf  -0.666  0.5054 Peak           1.00e+00        
+ 5        Observed - RSS  0.028938 0.01230 Inf   2.360  0.0183 Peak           1.00e+00        
+ 6        Observed - RSS  0.022774 0.01850 Inf   1.228  0.2193 Peak           1.00e+00        
+ 7        Observed - RSS -0.033483 0.01960 Inf  -1.712  0.0869 Peak           1.00e+00        
+ 1        Observed - RSS -0.160154 0.02230 Inf  -7.171 <0.0001 Fall           0.00e+00 ***    
+ 2        Observed - RSS -0.063998 0.02200 Inf  -2.905  0.0037 Fall           2.06e-01        
+ 3        Observed - RSS -0.020595 0.01340 Inf  -1.532  0.1256 Fall           1.00e+00        
+ 4        Observed - RSS  0.005019 0.01470 Inf   0.341  0.7330 Fall           1.00e+00        
+ 5        Observed - RSS  0.015577 0.01370 Inf   1.133  0.2570 Fall           1.00e+00        
+ 6        Observed - RSS  0.063441 0.02000 Inf   3.175  0.0015 Fall           8.40e-02        
+ 7        Observed - RSS  0.216230 0.02190 Inf   9.878 <0.0001 Fall           0.00e+00 ***    
+ 1        Observed - RSS  0.197619 0.01590 Inf  12.461 <0.0001 Trough         0.00e+00 ***    
+ 2        Observed - RSS  0.069946 0.01590 Inf   4.387 <0.0001 Trough         6.43e-04 ***    
+ 3        Observed - RSS  0.011108 0.01010 Inf   1.102  0.2704 Trough         1.00e+00        
+ 4        Observed - RSS  0.003883 0.01130 Inf   0.344  0.7310 Trough         1.00e+00        
+ 5        Observed - RSS -0.014991 0.00995 Inf  -1.506  0.1320 Trough         1.00e+00        
+ 6        Observed - RSS -0.034374 0.01490 Inf  -2.313  0.0207 Trough         1.00e+00        
+ 7        Observed - RSS  0.004341 0.01370 Inf   0.318  0.7508 Trough         1.00e+00        
+ 1        LSS - Observed  0.091477 0.01780 Inf   5.130 <0.0001 Rise           1.62e-05 ***    
+ 2        LSS - Observed  0.044234 0.02020 Inf   2.187  0.0288 Rise           1.00e+00        
+ 3        LSS - Observed -0.006413 0.01310 Inf  -0.491  0.6232 Rise           1.00e+00        
+ 4        LSS - Observed  0.003852 0.01410 Inf   0.273  0.7851 Rise           1.00e+00        
+ 5        LSS - Observed  0.002560 0.01320 Inf   0.194  0.8461 Rise           1.00e+00        
+ 6        LSS - Observed -0.013075 0.02200 Inf  -0.594  0.5527 Rise           1.00e+00        
+ 7        LSS - Observed  0.076897 0.02180 Inf   3.521  0.0004 Rise           2.41e-02 *      
+ 1        LSS - Observed  0.181056 0.01900 Inf   9.519 <0.0001 Peak           0.00e+00 ***    
+ 2        LSS - Observed  0.064467 0.02000 Inf   3.223  0.0013 Peak           7.10e-02        
+ 3        LSS - Observed  0.022955 0.01310 Inf   1.747  0.0806 Peak           1.00e+00        
+ 4        LSS - Observed  0.013161 0.01410 Inf   0.933  0.3507 Peak           1.00e+00        
+ 5        LSS - Observed -0.036116 0.01240 Inf  -2.901  0.0037 Peak           2.08e-01        
+ 6        LSS - Observed -0.040979 0.01930 Inf  -2.129  0.0333 Peak           1.00e+00        
+ 7        LSS - Observed  0.044738 0.01930 Inf   2.321  0.0203 Peak           1.00e+00        
+ 1        LSS - Observed  0.011503 0.02130 Inf   0.540  0.5894 Fall           1.00e+00        
+ 2        LSS - Observed  0.024356 0.02100 Inf   1.161  0.2456 Fall           1.00e+00        
+ 3        LSS - Observed  0.025588 0.01460 Inf   1.757  0.0789 Fall           1.00e+00        
+ 4        LSS - Observed -0.021941 0.01430 Inf  -1.531  0.1258 Fall           1.00e+00        
+ 5        LSS - Observed -0.003647 0.01410 Inf  -0.259  0.7960 Fall           1.00e+00        
+ 6        LSS - Observed -0.056110 0.01980 Inf  -2.834  0.0046 Fall           2.57e-01        
+ 7        LSS - Observed -0.148497 0.02120 Inf  -7.002 <0.0001 Fall           0.00e+00 ***    
+ 1        LSS - Observed -0.127525 0.01640 Inf  -7.753 <0.0001 Trough         0.00e+00 ***    
+ 2        LSS - Observed -0.056774 0.01610 Inf  -3.528  0.0004 Trough         2.35e-02 *      
+ 3        LSS - Observed -0.015231 0.01060 Inf  -1.432  0.1522 Trough         1.00e+00        
+ 4        LSS - Observed -0.000411 0.01130 Inf  -0.037  0.9709 Trough         1.00e+00        
+ 5        LSS - Observed  0.015641 0.01040 Inf   1.500  0.1337 Trough         1.00e+00        
+ 6        LSS - Observed  0.044138 0.01530 Inf   2.878  0.0040 Trough         2.24e-01        
+ 7        LSS - Observed  0.015439 0.01370 Inf   1.127  0.2596 Trough         1.00e+00        
 

@@ -5,6 +5,8 @@ library(patchwork)
 library(purrr)
 library(stringr)
 library(tibble)
+library(data.table)
+
 
 script_prefix <- paste(strsplit(basename(rstudioapi::getSourceEditorContext()$path), "_")[[1]][c(1,3)], collapse = "_")
 setwd("~/Projects/Sigma_state_space/")

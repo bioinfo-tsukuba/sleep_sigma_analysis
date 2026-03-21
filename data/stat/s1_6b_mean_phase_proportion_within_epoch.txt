@@ -1,58 +1,58 @@
  Time_bin contrast                                    estimate     SE  df z.ratio p.value Phase  p.value.adjusted sig.lvl
- 1        Observed vs Simulated starting random state  0.02780 0.0937 Inf   0.297  0.7667 Rise           1.00e+00        
- 2        Observed vs Simulated starting random state  0.18738 0.0503 Inf   3.727  0.0002 Rise           1.09e-02 *      
- 3        Observed vs Simulated starting random state -0.03035 0.0610 Inf  -0.497  0.6189 Rise           1.00e+00        
- 4        Observed vs Simulated starting random state -0.10252 0.0492 Inf  -2.085  0.0371 Rise           1.00e+00        
- 5        Observed vs Simulated starting random state  0.13287 0.0489 Inf   2.718  0.0066 Rise           3.68e-01        
- 6        Observed vs Simulated starting random state  0.06792 0.0723 Inf   0.939  0.3475 Rise           1.00e+00        
- 7        Observed vs Simulated starting random state -0.58451 0.0503 Inf -11.616 <0.0001 Rise           0.00e+00 ***    
- 1        Observed vs Simulated starting random state -0.63143 0.0720 Inf  -8.767 <0.0001 Peak           0.00e+00 ***    
- 2        Observed vs Simulated starting random state  0.15701 0.0707 Inf   2.220  0.0264 Peak           1.00e+00        
- 3        Observed vs Simulated starting random state  0.07998 0.0498 Inf   1.607  0.1082 Peak           1.00e+00        
- 4        Observed vs Simulated starting random state -0.02207 0.0527 Inf  -0.419  0.6754 Peak           1.00e+00        
- 5        Observed vs Simulated starting random state -0.05790 0.0478 Inf  -1.210  0.2262 Peak           1.00e+00        
- 6        Observed vs Simulated starting random state  0.22257 0.0792 Inf   2.811  0.0049 Peak           2.77e-01        
- 7        Observed vs Simulated starting random state  0.34324 0.0508 Inf   6.757 <0.0001 Peak           0.00e+00 ***    
- 1        Observed vs Simulated starting random state -0.39931 0.0605 Inf  -6.597 <0.0001 Fall           0.00e+00 ***    
- 2        Observed vs Simulated starting random state -0.26872 0.0636 Inf  -4.226 <0.0001 Fall           1.33e-03 **     
- 3        Observed vs Simulated starting random state  0.05782 0.0481 Inf   1.202  0.2294 Fall           1.00e+00        
- 4        Observed vs Simulated starting random state  0.04498 0.0449 Inf   1.001  0.3168 Fall           1.00e+00        
- 5        Observed vs Simulated starting random state -0.10280 0.0489 Inf  -2.102  0.0356 Fall           1.00e+00        
- 6        Observed vs Simulated starting random state -0.16106 0.0798 Inf  -2.019  0.0435 Fall           1.00e+00        
- 7        Observed vs Simulated starting random state  0.71607 0.0617 Inf  11.608 <0.0001 Fall           0.00e+00 ***    
- 1        Observed vs Simulated starting random state  0.77196 0.0779 Inf   9.915 <0.0001 Trough         0.00e+00 ***    
- 2        Observed vs Simulated starting random state -0.15590 0.0680 Inf  -2.294  0.0218 Trough         1.00e+00        
- 3        Observed vs Simulated starting random state -0.13015 0.0516 Inf  -2.524  0.0116 Trough         6.50e-01        
- 4        Observed vs Simulated starting random state  0.02566 0.0458 Inf   0.560  0.5753 Trough         1.00e+00        
- 5        Observed vs Simulated starting random state  0.10449 0.0491 Inf   2.129  0.0333 Trough         1.00e+00        
- 6        Observed vs Simulated starting random state -0.25461 0.0765 Inf  -3.328  0.0009 Trough         4.90e-02 *      
- 7        Observed vs Simulated starting random state -0.21714 0.0445 Inf  -4.877 <0.0001 Trough         6.02e-05 ***    
- 1        Observed vs Simulated starting Low state    -0.14197 0.0746 Inf  -1.904  0.0569 Rise           1.00e+00        
- 2        Observed vs Simulated starting Low state     0.01099 0.0761 Inf   0.144  0.8851 Rise           1.00e+00        
- 3        Observed vs Simulated starting Low state    -0.04339 0.0482 Inf  -0.900  0.3680 Rise           1.00e+00        
- 4        Observed vs Simulated starting Low state    -0.02870 0.0397 Inf  -0.723  0.4696 Rise           1.00e+00        
- 5        Observed vs Simulated starting Low state     0.07209 0.0416 Inf   1.731  0.0835 Rise           1.00e+00        
- 6        Observed vs Simulated starting Low state     0.20779 0.0515 Inf   4.034 <0.0001 Rise           3.07e-03 **     
- 7        Observed vs Simulated starting Low state    -0.10450 0.0389 Inf  -2.684  0.0073 Rise           4.07e-01        
- 1        Observed vs Simulated starting Low state    -0.12198 0.0495 Inf  -2.467  0.0136 Peak           7.64e-01        
- 2        Observed vs Simulated starting Low state     0.06893 0.0864 Inf   0.798  0.4251 Peak           1.00e+00        
- 3        Observed vs Simulated starting Low state     0.01865 0.0305 Inf   0.612  0.5407 Peak           1.00e+00        
- 4        Observed vs Simulated starting Low state     0.01640 0.0340 Inf   0.483  0.6293 Peak           1.00e+00        
- 5        Observed vs Simulated starting Low state    -0.03504 0.0425 Inf  -0.824  0.4100 Peak           1.00e+00        
- 6        Observed vs Simulated starting Low state     0.15373 0.0653 Inf   2.353  0.0186 Peak           1.00e+00        
- 7        Observed vs Simulated starting Low state     0.40844 0.0638 Inf   6.400 <0.0001 Peak           0.00e+00 ***    
- 1        Observed vs Simulated starting Low state     0.01191 0.0511 Inf   0.233  0.8156 Fall           1.00e+00        
- 2        Observed vs Simulated starting Low state    -0.09117 0.0402 Inf  -2.267  0.0234 Fall           1.00e+00        
- 3        Observed vs Simulated starting Low state     0.09957 0.0600 Inf   1.658  0.0973 Fall           1.00e+00        
- 4        Observed vs Simulated starting Low state    -0.00372 0.0499 Inf  -0.074  0.9407 Fall           1.00e+00        
- 5        Observed vs Simulated starting Low state    -0.09586 0.0545 Inf  -1.758  0.0788 Fall           1.00e+00        
- 6        Observed vs Simulated starting Low state    -0.23189 0.0559 Inf  -4.145 <0.0001 Fall           1.90e-03 **     
- 7        Observed vs Simulated starting Low state     0.38546 0.0636 Inf   6.061 <0.0001 Fall           1.00e-07 ***    
- 1        Observed vs Simulated starting Low state     0.08488 0.0740 Inf   1.147  0.2512 Trough         1.00e+00        
- 2        Observed vs Simulated starting Low state    -0.09986 0.0690 Inf  -1.448  0.1476 Trough         1.00e+00        
- 3        Observed vs Simulated starting Low state    -0.13092 0.0419 Inf  -3.125  0.0018 Trough         9.96e-02        
- 4        Observed vs Simulated starting Low state     0.07018 0.0422 Inf   1.662  0.0966 Trough         1.00e+00        
- 5        Observed vs Simulated starting Low state     0.06074 0.0427 Inf   1.422  0.1549 Trough         1.00e+00        
- 6        Observed vs Simulated starting Low state    -0.13946 0.0537 Inf  -2.597  0.0094 Trough         5.26e-01        
- 7        Observed vs Simulated starting Low state    -0.41078 0.0778 Inf  -5.281 <0.0001 Trough         7.20e-06 ***    
+ 1        Observed vs Simulated starting random state  0.03376 0.0918 Inf   0.368  0.7130 Rise           1.00e+00        
+ 2        Observed vs Simulated starting random state  0.15931 0.0670 Inf   2.379  0.0174 Rise           9.73e-01        
+ 3        Observed vs Simulated starting random state -0.02489 0.0441 Inf  -0.565  0.5721 Rise           1.00e+00        
+ 4        Observed vs Simulated starting random state -0.12439 0.0371 Inf  -3.356  0.0008 Rise           4.42e-02 *      
+ 5        Observed vs Simulated starting random state  0.14928 0.0407 Inf   3.671  0.0002 Rise           1.35e-02 *      
+ 6        Observed vs Simulated starting random state  0.02056 0.0766 Inf   0.268  0.7885 Rise           1.00e+00        
+ 7        Observed vs Simulated starting random state -0.53505 0.0421 Inf -12.709 <0.0001 Rise           0.00e+00 ***    
+ 1        Observed vs Simulated starting random state -0.56146 0.0756 Inf  -7.423 <0.0001 Peak           0.00e+00 ***    
+ 2        Observed vs Simulated starting random state  0.13382 0.0857 Inf   1.561  0.1186 Peak           1.00e+00        
+ 3        Observed vs Simulated starting random state  0.03480 0.0392 Inf   0.887  0.3753 Peak           1.00e+00        
+ 4        Observed vs Simulated starting random state  0.01754 0.0434 Inf   0.404  0.6859 Peak           1.00e+00        
+ 5        Observed vs Simulated starting random state -0.05234 0.0492 Inf  -1.064  0.2876 Peak           1.00e+00        
+ 6        Observed vs Simulated starting random state  0.21553 0.0728 Inf   2.961  0.0031 Peak           1.72e-01        
+ 7        Observed vs Simulated starting random state  0.29523 0.0525 Inf   5.622 <0.0001 Peak           1.10e-06 ***    
+ 1        Observed vs Simulated starting random state -0.40993 0.0671 Inf  -6.106 <0.0001 Fall           1.00e-07 ***    
+ 2        Observed vs Simulated starting random state -0.19970 0.0758 Inf  -2.635  0.0084 Fall           4.71e-01        
+ 3        Observed vs Simulated starting random state  0.08248 0.0528 Inf   1.562  0.1184 Fall           1.00e+00        
+ 4        Observed vs Simulated starting random state -0.01588 0.0526 Inf  -0.302  0.7626 Fall           1.00e+00        
+ 5        Observed vs Simulated starting random state -0.06661 0.0597 Inf  -1.116  0.2643 Fall           1.00e+00        
+ 6        Observed vs Simulated starting random state -0.16660 0.0729 Inf  -2.286  0.0222 Fall           1.00e+00        
+ 7        Observed vs Simulated starting random state  0.75755 0.0585 Inf  12.951 <0.0001 Fall           0.00e+00 ***    
+ 1        Observed vs Simulated starting random state  0.72724 0.0688 Inf  10.571 <0.0001 Trough         0.00e+00 ***    
+ 2        Observed vs Simulated starting random state -0.12523 0.0633 Inf  -1.980  0.0477 Trough         1.00e+00        
+ 3        Observed vs Simulated starting random state -0.16104 0.0455 Inf  -3.543  0.0004 Trough         2.22e-02 *      
+ 4        Observed vs Simulated starting random state  0.11503 0.0492 Inf   2.338  0.0194 Trough         1.00e+00        
+ 5        Observed vs Simulated starting random state  0.04601 0.0515 Inf   0.894  0.3715 Trough         1.00e+00        
+ 6        Observed vs Simulated starting random state -0.18440 0.0487 Inf  -3.789  0.0002 Trough         8.47e-03 **     
+ 7        Observed vs Simulated starting random state -0.23343 0.0421 Inf  -5.550 <0.0001 Trough         1.60e-06 ***    
+ 1        Observed vs Simulated starting Low state    -0.12686 0.0932 Inf  -1.361  0.1736 Rise           1.00e+00        
+ 2        Observed vs Simulated starting Low state     0.00207 0.0889 Inf   0.023  0.9814 Rise           1.00e+00        
+ 3        Observed vs Simulated starting Low state    -0.05159 0.0513 Inf  -1.005  0.3149 Rise           1.00e+00        
+ 4        Observed vs Simulated starting Low state    -0.05635 0.0461 Inf  -1.222  0.2216 Rise           1.00e+00        
+ 5        Observed vs Simulated starting Low state     0.10794 0.0503 Inf   2.148  0.0317 Rise           1.00e+00        
+ 6        Observed vs Simulated starting Low state     0.20314 0.0552 Inf   3.681  0.0002 Rise           1.30e-02 *      
+ 7        Observed vs Simulated starting Low state    -0.16454 0.0380 Inf  -4.328 <0.0001 Rise           8.41e-04 ***    
+ 1        Observed vs Simulated starting Low state    -0.09914 0.0492 Inf  -2.017  0.0437 Peak           1.00e+00        
+ 2        Observed vs Simulated starting Low state     0.05402 0.0997 Inf   0.542  0.5878 Peak           1.00e+00        
+ 3        Observed vs Simulated starting Low state     0.03528 0.0327 Inf   1.078  0.2811 Peak           1.00e+00        
+ 4        Observed vs Simulated starting Low state     0.01707 0.0288 Inf   0.593  0.5531 Peak           1.00e+00        
+ 5        Observed vs Simulated starting Low state    -0.05235 0.0407 Inf  -1.286  0.1983 Peak           1.00e+00        
+ 6        Observed vs Simulated starting Low state     0.21660 0.0678 Inf   3.194  0.0014 Peak           7.86e-02        
+ 7        Observed vs Simulated starting Low state     0.37293 0.0632 Inf   5.905 <0.0001 Peak           2.00e-07 ***    
+ 1        Observed vs Simulated starting Low state     0.05202 0.0624 Inf   0.833  0.4046 Fall           1.00e+00        
+ 2        Observed vs Simulated starting Low state    -0.09451 0.0403 Inf  -2.343  0.0191 Fall           1.00e+00        
+ 3        Observed vs Simulated starting Low state     0.09779 0.0604 Inf   1.618  0.1056 Fall           1.00e+00        
+ 4        Observed vs Simulated starting Low state     0.01465 0.0579 Inf   0.253  0.8001 Fall           1.00e+00        
+ 5        Observed vs Simulated starting Low state    -0.11244 0.0642 Inf  -1.752  0.0798 Fall           1.00e+00        
+ 6        Observed vs Simulated starting Low state    -0.24547 0.0673 Inf  -3.650  0.0003 Fall           1.47e-02 *      
+ 7        Observed vs Simulated starting Low state     0.42404 0.0658 Inf   6.446 <0.0001 Fall           0.00e+00 ***    
+ 1        Observed vs Simulated starting Low state     0.08984 0.0787 Inf   1.141  0.2539 Trough         1.00e+00        
+ 2        Observed vs Simulated starting Low state    -0.03761 0.0729 Inf  -0.516  0.6060 Trough         1.00e+00        
+ 3        Observed vs Simulated starting Low state    -0.17139 0.0467 Inf  -3.671  0.0002 Trough         1.35e-02 *      
+ 4        Observed vs Simulated starting Low state     0.09324 0.0541 Inf   1.722  0.0850 Trough         1.00e+00        
+ 5        Observed vs Simulated starting Low state     0.07815 0.0519 Inf   1.505  0.1324 Trough         1.00e+00        
+ 6        Observed vs Simulated starting Low state    -0.19021 0.0551 Inf  -3.454  0.0006 Trough         3.09e-02 *      
+ 7        Observed vs Simulated starting Low state    -0.42209 0.0869 Inf  -4.855 <0.0001 Trough         6.73e-05 ***    
 

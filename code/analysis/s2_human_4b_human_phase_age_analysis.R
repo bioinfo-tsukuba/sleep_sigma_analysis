@@ -5,10 +5,12 @@ library(patchwork)
 library(purrr)
 library(stringr)
 library(tibble)
+# install.packages("lme4")
 library(lme4)
+# install.packages("emmeans")
 library(emmeans)
+# install.packages("glmmTMB")
 library(glmmTMB)
-
 # install.packages("ggeffects") # ver 2.3.2
 library(ggeffects)
 

@@ -1510,7 +1510,7 @@ simulate_power_fluctuation_v2 <- function(prob_peak, prob_mid, prob_trough, Tim,
                        1 - prob_trough, 0,0, prob_trough), 
                      byrow = T, ncol = 4)
   rownames(prob_mat) <- c("Rise", "Peak", "Fall", "Trough")
-  states <- sample(c("Rise", "Peak", "Fall", "Trough"),1)
+  states <- sample(c("Rise", "Peak", "Fall", "Trough"),1,prob = c(prob_mid,prob_peak,prob_mid,prob_trough))
   
   for (i in 1 : (Tim - 1)) {
     states <- c(states, c("Rise", "Peak", "Fall", "Trough")[sample(4,1,prob = prob_mat[states[i],])])
