@@ -577,51 +577,62 @@ sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df)
 saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
 
 
-
+# comparison
 file_name <- "mean_phase_proportion_within_epoch_not_density"
 sigma_duration_ratio_ori <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
 
 sigma_duration_ratio_ori$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio_ori$Phase, 1:4)]
-sigma_duration_ratio <- subset(sigma_duration_ratio_ori, Type != "Simulated low")
+
 emm_df <- data.frame()
 results <- list()
 for (ph in unique(sigma_duration_ratio$Phase)) {
-  df <- sigma_duration_ratio %>% filter(Phase == ph)
-  df$Time_bin <- as.factor(df$Time_bin)
-  
-  model <- glmmTMB(Ratio ~ Time_bin * Type + (1 | data.ID), data = df, dispformula = ~ Time_bin)
-  results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
-  emm <- emmeans(model, ~ Type | Time_bin)
-  emm_res <- as.data.frame(pairs(emm, adjust = "none"))
-  emm_res$Phase <- ph
-  emm_df <- rbind(emm_df, emm_res)
+  for (type in unique(sigma_duration_ratio_ori$Type)) {
+    df <- sigma_duration_ratio_ori %>% filter(Phase == ph, Type == type)
+    df$Time_bin <- as.factor(df$Time_bin)
+    df$Ratio <- df$Ratio - 1 # baseline: 1 
+    model <- glmmTMB(Ratio ~ 0 + Time_bin + (1 | data.ID), data = df, dispformula = ~ Time_bin)
+    results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+    emm_res <- as.data.frame(coefficients(summary(model))$cond)
+    emm_res$Phase <- ph
+    emm_res$Type <- type
+    emm_df <- rbind(emm_df, emm_res)
+  }
 }
-emm_df$contrast <- "Observed vs Simulated starting random state"
-emm_df_1 <- emm_df
 
-sigma_duration_ratio <- subset(sigma_duration_ratio_ori, Type != "Simulated")
-emm_df <- data.frame()
-results <- list()
-for (ph in unique(sigma_duration_ratio$Phase)) {
-  df <- sigma_duration_ratio %>% filter(Phase == ph)
-  df$Time_bin <- as.factor(df$Time_bin)
-  
-  model <- glmmTMB(Ratio ~ Time_bin * Type + (1 | data.ID), data = df, dispformula = ~ Time_bin)
-  results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
-  emm <- emmeans(model, ~ Type | Time_bin)
-  emm_res <- as.data.frame(pairs(emm, adjust = "none"))
-  emm_res$Phase <- ph
-  emm_df <- rbind(emm_df, emm_res)
-}
-emm_df$contrast <- "Observed vs Simulated starting Low state"
-emm_df_2 <- emm_df
-
-emm_df <- rbind(emm_df_1, emm_df_2)
-emm_df$p.value.adjusted <- p.adjust(emm_df$p.value, method = "bonf")
+emm_df$p.value.adjusted <- p.adjust(emm_df$`Pr(>|z|)`, method = "bonf")
 emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
 results$EMM_post_hoc <- emm_df
 sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
 saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+# regression
+file_name <- "mean_phase_proportion_within_epoch_not_density"
+sigma_duration_ratio_ori <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+sigma_duration_ratio_ori$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio_ori$Phase, 1:4)]
+sigma_duration_ratio_ori$Ratio <- sigma_duration_ratio_ori$Ratio * sigma_duration_ratio_ori$baseline
+
+emm_df <- data.frame()
+results <- list()
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  for (type in unique(sigma_duration_ratio_ori$Type)) {
+    df <- sigma_duration_ratio_ori %>% filter(Phase == ph, Type == type)
+    
+    model <- glmmTMB(Ratio ~ Time_bin + (1 | data.ID), data = df)
+    results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+    emm_res <- as.data.frame(coefficients(summary(model))$cond)[-1,]
+    emm_res$Phase <- ph
+    emm_res$Type <- type
+    emm_df <- rbind(emm_df, emm_res)
+  }
+}
+
+emm_df$p.value.adjusted <- p.adjust(emm_df$`Pr(>|z|)`, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, "_time_regression.txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, "_time_regression.rds"))
 
 
 
@@ -1233,46 +1244,59 @@ file_name <- "mean_phase_proportion_within_epoch"
 sigma_duration_ratio_ori <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
 
 sigma_duration_ratio_ori$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio_ori$Phase, 1:4)]
-sigma_duration_ratio <- subset(sigma_duration_ratio_ori, Type != "LSS")
 
 emm_df <- data.frame()
 results <- list()
 for (ph in unique(sigma_duration_ratio$Phase)) {
-  df <- sigma_duration_ratio %>% filter(Phase == ph)
-  df$Time_bin <- as.factor(df$Time_bin)
-  
-  model <- glmmTMB(Ratio ~ Time_bin * Type + (1 | data.ID), data = df, dispformula = ~ Time_bin)
-  results[[paste0("LSS_Phase_", ph, "_glmm")]] <- summary(model)
-  emm <- emmeans(model, ~ Type | Time_bin)
-  emm_res <- as.data.frame(pairs(emm, adjust = "none"))
-  emm_res$Phase <- ph
-  emm_df <- rbind(emm_df, emm_res)
+  for (type in unique(sigma_duration_ratio_ori$Type)) {
+    df <- sigma_duration_ratio_ori %>% filter(Phase == ph, Type == type)
+    df$Time_bin <- as.factor(df$Time_bin)
+    df$Ratio <- df$Ratio - 1 # baseline: 1 
+    model <- glmmTMB(Ratio ~ 0 + Time_bin + (1 | data.ID), data = df, dispformula = ~ Time_bin)
+    results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+    emm_res <- as.data.frame(coefficients(summary(model))$cond)
+    emm_res$Phase <- ph
+    emm_res$Type <- type
+    emm_df <- rbind(emm_df, emm_res)
+  }
 }
 
-emm_df_1 <- emm_df
-
-sigma_duration_ratio <- subset(sigma_duration_ratio_ori, Type != "RSS")
-
-emm_df <- data.frame()
-for (ph in unique(sigma_duration_ratio$Phase)) {
-  df <- sigma_duration_ratio %>% filter(Phase == ph)
-  df$Time_bin <- as.factor(df$Time_bin)
-  
-  model <- glmmTMB(Ratio ~ Time_bin * Type + (1 | data.ID), data = df, dispformula = ~ Time_bin)
-  results[[paste0("RSS_Phase_", ph, "_glmm")]] <- summary(model)
-  emm <- emmeans(model, ~ Type | Time_bin)
-  emm_res <- as.data.frame(pairs(emm, adjust = "none"))
-  emm_res$Phase <- ph
-  emm_df <- rbind(emm_df, emm_res)
-}
-
-emm_df <- rbind(emm_df_1, emm_df)
-
-emm_df$p.value.adjusted <- p.adjust(emm_df$p.value, method = "bonf")
+emm_df$p.value.adjusted <- p.adjust(emm_df$`Pr(>|z|)`, method = "bonf")
 emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
 results$EMM_post_hoc <- emm_df
 sink(paste0("data/stat/", script_prefix, "_", file_name, ".txt")); print(emm_df); sink()
 saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, ".rds"))
+
+
+
+# regression
+file_name <- "mean_phase_proportion_within_epoch"
+sigma_duration_ratio_ori <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+sigma_duration_ratio_ori$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio_ori$Phase, 1:4)]
+sigma_duration_ratio_ori$Ratio <- sigma_duration_ratio_ori$Ratio * sigma_duration_ratio_ori$baseline
+
+emm_df <- data.frame()
+results <- list()
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  for (type in unique(sigma_duration_ratio_ori$Type)) {
+    df <- sigma_duration_ratio_ori %>% filter(Phase == ph, Type == type)
+    
+    model <- glmmTMB(Ratio ~ Time_bin + (1 | data.ID), data = df)
+    results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+    emm_res <- as.data.frame(coefficients(summary(model))$cond)[-1,]
+    emm_res$Phase <- ph
+    emm_res$Type <- type
+    emm_df <- rbind(emm_df, emm_res)
+  }
+}
+
+emm_df$p.value.adjusted <- p.adjust(emm_df$`Pr(>|z|)`, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, "_time_regression.txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, "_time_regression.rds"))
+
 
 
 

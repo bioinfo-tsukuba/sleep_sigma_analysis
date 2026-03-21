@@ -1,58 +1,85 @@
- Time_bin contrast                                    estimate     SE  df z.ratio p.value Phase  p.value.adjusted sig.lvl
- 1        Observed vs Simulated starting random state  0.01278 0.0876 Inf   0.146  0.8840 Rise           1.00e+00        
- 2        Observed vs Simulated starting random state  0.17151 0.0647 Inf   2.651  0.0080 Rise           4.50e-01        
- 3        Observed vs Simulated starting random state  0.00497 0.0404 Inf   0.123  0.9022 Rise           1.00e+00        
- 4        Observed vs Simulated starting random state -0.12596 0.0419 Inf  -3.005  0.0027 Rise           1.49e-01        
- 5        Observed vs Simulated starting random state  0.12100 0.0393 Inf   3.076  0.0021 Rise           1.18e-01        
- 6        Observed vs Simulated starting random state  0.07134 0.0714 Inf   0.999  0.3179 Rise           1.00e+00        
- 7        Observed vs Simulated starting random state -0.55408 0.0404 Inf -13.713 <0.0001 Rise           0.00e+00 ***    
- 1        Observed vs Simulated starting random state -0.57309 0.0738 Inf  -7.761 <0.0001 Peak           0.00e+00 ***    
- 2        Observed vs Simulated starting random state  0.14967 0.0932 Inf   1.605  0.1085 Peak           1.00e+00        
- 3        Observed vs Simulated starting random state  0.06634 0.0380 Inf   1.744  0.0811 Peak           1.00e+00        
- 4        Observed vs Simulated starting random state  0.01434 0.0389 Inf   0.369  0.7122 Peak           1.00e+00        
- 5        Observed vs Simulated starting random state -0.08068 0.0453 Inf  -1.782  0.0748 Peak           1.00e+00        
- 6        Observed vs Simulated starting random state  0.26163 0.0678 Inf   3.858  0.0001 Peak           6.40e-03 **     
- 7        Observed vs Simulated starting random state  0.27337 0.0544 Inf   5.027 <0.0001 Peak           2.79e-05 ***    
- 1        Observed vs Simulated starting random state -0.42433 0.0676 Inf  -6.277 <0.0001 Fall           0.00e+00 ***    
- 2        Observed vs Simulated starting random state -0.19154 0.0772 Inf  -2.481  0.0131 Fall           7.33e-01        
- 3        Observed vs Simulated starting random state  0.11505 0.0526 Inf   2.185  0.0289 Fall           1.00e+00        
- 4        Observed vs Simulated starting random state -0.02207 0.0527 Inf  -0.419  0.6752 Fall           1.00e+00        
- 5        Observed vs Simulated starting random state -0.09298 0.0556 Inf  -1.672  0.0946 Fall           1.00e+00        
- 6        Observed vs Simulated starting random state -0.12875 0.0702 Inf  -1.833  0.0668 Fall           1.00e+00        
- 7        Observed vs Simulated starting random state  0.73836 0.0584 Inf  12.653 <0.0001 Fall           0.00e+00 ***    
- 1        Observed vs Simulated starting random state  0.69598 0.0678 Inf  10.267 <0.0001 Trough         0.00e+00 ***    
- 2        Observed vs Simulated starting random state -0.11789 0.0589 Inf  -2.001  0.0454 Trough         1.00e+00        
- 3        Observed vs Simulated starting random state -0.13440 0.0472 Inf  -2.848  0.0044 Trough         2.46e-01        
- 4        Observed vs Simulated starting random state  0.11358 0.0425 Inf   2.673  0.0075 Trough         4.21e-01        
- 5        Observed vs Simulated starting random state  0.02082 0.0537 Inf   0.388  0.6982 Trough         1.00e+00        
- 6        Observed vs Simulated starting random state -0.14528 0.0522 Inf  -2.784  0.0054 Trough         3.01e-01        
- 7        Observed vs Simulated starting random state -0.25194 0.0409 Inf  -6.161 <0.0001 Trough         0.00e+00 ***    
- 1        Observed vs Simulated starting Low state    -0.14549 0.0911 Inf  -1.597  0.1102 Rise           1.00e+00        
- 2        Observed vs Simulated starting Low state     0.01982 0.0836 Inf   0.237  0.8125 Rise           1.00e+00        
- 3        Observed vs Simulated starting Low state    -0.01543 0.0462 Inf  -0.334  0.7385 Rise           1.00e+00        
- 4        Observed vs Simulated starting Low state    -0.07402 0.0453 Inf  -1.634  0.1022 Rise           1.00e+00        
- 5        Observed vs Simulated starting Low state     0.08945 0.0474 Inf   1.887  0.0592 Rise           1.00e+00        
- 6        Observed vs Simulated starting Low state     0.22870 0.0537 Inf   4.256 <0.0001 Rise           1.16e-03 **     
- 7        Observed vs Simulated starting Low state    -0.16290 0.0367 Inf  -4.435 <0.0001 Rise           5.15e-04 ***    
- 1        Observed vs Simulated starting Low state    -0.10481 0.0474 Inf  -2.212  0.0270 Peak           1.00e+00        
- 2        Observed vs Simulated starting Low state     0.07579 0.1040 Inf   0.728  0.4669 Peak           1.00e+00        
- 3        Observed vs Simulated starting Low state     0.07394 0.0304 Inf   2.430  0.0151 Peak           8.46e-01        
- 4        Observed vs Simulated starting Low state    -0.00413 0.0273 Inf  -0.152  0.8795 Peak           1.00e+00        
- 5        Observed vs Simulated starting Low state    -0.06980 0.0362 Inf  -1.926  0.0541 Peak           1.00e+00        
- 6        Observed vs Simulated starting Low state     0.24218 0.0641 Inf   3.780  0.0002 Peak           8.77e-03 **     
- 7        Observed vs Simulated starting Low state     0.37389 0.0681 Inf   5.493 <0.0001 Peak           2.20e-06 ***    
- 1        Observed vs Simulated starting Low state     0.04343 0.0621 Inf   0.699  0.4845 Fall           1.00e+00        
- 2        Observed vs Simulated starting Low state    -0.08269 0.0442 Inf  -1.869  0.0617 Fall           1.00e+00        
- 3        Observed vs Simulated starting Low state     0.13588 0.0618 Inf   2.200  0.0278 Fall           1.00e+00        
- 4        Observed vs Simulated starting Low state    -0.00807 0.0563 Inf  -0.143  0.8860 Fall           1.00e+00        
- 5        Observed vs Simulated starting Low state    -0.12781 0.0598 Inf  -2.139  0.0325 Fall           1.00e+00        
- 6        Observed vs Simulated starting Low state    -0.22654 0.0646 Inf  -3.507  0.0005 Fall           2.54e-02 *      
- 7        Observed vs Simulated starting Low state     0.42774 0.0682 Inf   6.272 <0.0001 Fall           0.00e+00 ***    
- 1        Observed vs Simulated starting Low state     0.06345 0.0752 Inf   0.844  0.3986 Trough         1.00e+00        
- 2        Observed vs Simulated starting Low state    -0.02484 0.0658 Inf  -0.378  0.7057 Trough         1.00e+00        
- 3        Observed vs Simulated starting Low state    -0.13849 0.0470 Inf  -2.949  0.0032 Trough         1.78e-01        
- 4        Observed vs Simulated starting Low state     0.07464 0.0462 Inf   1.615  0.1062 Trough         1.00e+00        
- 5        Observed vs Simulated starting Low state     0.06384 0.0513 Inf   1.245  0.2133 Trough         1.00e+00        
- 6        Observed vs Simulated starting Low state    -0.17173 0.0564 Inf  -3.046  0.0023 Trough         1.30e-01        
- 7        Observed vs Simulated starting Low state    -0.41409 0.0792 Inf  -5.226 <0.0001 Trough         9.70e-06 ***    
-
+                Estimate Std. Error      z value      Pr(>|z|)  Phase          Type p.value.adjusted sig.lvl
+Time_bin1    0.017557278 0.07074257   0.24818547  8.039909e-01   Rise      Observed     1.000000e+00        
+Time_bin2    0.192221997 0.03960448   4.85354203  1.212756e-06   Rise      Observed     1.018715e-04     ***
+Time_bin3    0.044924681 0.04341380   1.03480174  3.007615e-01   Rise      Observed     1.000000e+00        
+Time_bin4   -0.065511190 0.04440957  -1.47515926  1.401697e-01   Rise      Observed     1.000000e+00        
+Time_bin5    0.124051967 0.03886551   3.19182642  1.413763e-03   Rise      Observed     1.187561e-01        
+Time_bin6    0.163558279 0.02661196   6.14604401  7.943925e-10   Rise      Observed     6.672897e-08     ***
+Time_bin7   -0.476803016 0.02069535 -23.03913580 1.890244e-117   Rise      Observed    1.587805e-115     ***
+Time_bin11  -0.027018986 0.01583917  -1.70583394  8.803900e-02   Rise     Simulated     1.000000e+00        
+Time_bin21  -0.035610665 0.03685715  -0.96618053  3.339539e-01   Rise     Simulated     1.000000e+00        
+Time_bin31  -0.004446922 0.01815235  -0.24497777  8.064736e-01   Rise     Simulated     1.000000e+00        
+Time_bin41   0.018223367 0.02537591   0.71813663  4.726730e-01   Rise     Simulated     1.000000e+00        
+Time_bin51  -0.044874741 0.03404143  -1.31823901  1.874237e-01   Rise     Simulated     1.000000e+00        
+Time_bin61   0.044007412 0.03905371   1.12684342  2.598087e-01   Rise     Simulated     1.000000e+00        
+Time_bin71   0.049720487 0.03015178   1.64900696  9.914621e-02   Rise     Simulated     1.000000e+00        
+Time_bin12   0.169792378 0.03442793   4.93182073  8.146667e-07   Rise Simulated low     6.843200e-05     ***
+Time_bin22   0.152631699 0.06276915   2.43163574  1.503082e-02   Rise Simulated low     1.000000e+00        
+Time_bin32   0.052151303 0.03487268   1.49547724  1.347899e-01   Rise Simulated low     1.000000e+00        
+Time_bin42   0.001338467 0.03630981   0.03686242  9.705947e-01   Rise Simulated low     1.000000e+00        
+Time_bin52   0.015439308 0.03337311   0.46262714  6.436317e-01   Rise Simulated low     1.000000e+00        
+Time_bin62  -0.076944848 0.02214869  -3.47401351  5.127352e-04   Rise Simulated low     4.306976e-02       *
+Time_bin72  -0.314408317 0.02599571 -12.09462540  1.127554e-33   Rise Simulated low     9.471453e-32     ***
+Time_bin13  -0.552746540 0.03361488 -16.44350885  9.335385e-61   Peak      Observed     7.841724e-59     ***
+Time_bin23   0.110019049 0.06181945   1.77968325  7.512781e-02   Peak      Observed     1.000000e+00        
+Time_bin33   0.058352150 0.02566038   2.27401755  2.296493e-02   Peak      Observed     1.000000e+00        
+Time_bin43  -0.059020971 0.02770232  -2.13054231  3.312687e-02   Peak      Observed     1.000000e+00        
+Time_bin53  -0.085929133 0.02692513  -3.19140957  1.415804e-03   Peak      Observed     1.189276e-01        
+Time_bin63   0.199566690 0.04717188   4.23062831  2.330395e-05   Peak      Observed     1.957532e-03      **
+Time_bin73   0.329758765 0.03351125   9.84024159  7.552925e-23   Peak      Observed     6.344457e-21     ***
+Time_bin14   0.017818242 0.06153138   0.28957978  7.721377e-01   Peak     Simulated     1.000000e+00        
+Time_bin24  -0.016480490 0.04810234  -0.34261306  7.318896e-01   Peak     Simulated     1.000000e+00        
+Time_bin34   0.006202574 0.02944290   0.21066452  8.331491e-01   Peak     Simulated     1.000000e+00        
+Time_bin44  -0.061581853 0.03084661  -1.99638950  4.589154e-02   Peak     Simulated     1.000000e+00        
+Time_bin54   0.010187445 0.04113708   0.24764629  8.044081e-01   Peak     Simulated     1.000000e+00        
+Time_bin64  -0.036798475 0.02884844  -1.27557954  2.021042e-01   Peak     Simulated     1.000000e+00        
+Time_bin74   0.080652608 0.03888804   2.07396939  3.808215e-02   Peak     Simulated     1.000000e+00        
+Time_bin15  -0.402930361 0.03333007 -12.08909507  1.206078e-33   Peak Simulated low     1.013106e-31     ***
+Time_bin25   0.124991565 0.04980660   2.50953795  1.208892e-02   Peak Simulated low     1.000000e+00        
+Time_bin35   0.074417528 0.03199435   2.32595813  2.002078e-02   Peak Simulated low     1.000000e+00        
+Time_bin45   0.029471233 0.02944850   1.00077182  3.169371e-01   Peak Simulated low     1.000000e+00        
+Time_bin55   0.072836520 0.03404152   2.13963752  3.238407e-02   Peak Simulated low     1.000000e+00        
+Time_bin65   0.054715126 0.02381507   2.29750051  2.159023e-02   Peak Simulated low     1.000000e+00        
+Time_bin75   0.046498371 0.04172371   1.11443511  2.650926e-01   Peak Simulated low     1.000000e+00        
+Time_bin16  -0.389715493 0.04842458  -8.04788643  8.423606e-16   Fall      Observed     7.075829e-14     ***
+Time_bin26  -0.178472480 0.02260582  -7.89498052  2.903606e-15   Fall      Observed     2.439029e-13     ***
+Time_bin36   0.082973676 0.05134685   1.61594491  1.061062e-01   Fall      Observed     1.000000e+00        
+Time_bin46   0.067846490 0.04007496   1.69298970  9.045743e-02   Fall      Observed     1.000000e+00        
+Time_bin56  -0.118203438 0.03771923  -3.13377130  1.725753e-03   Fall      Observed     1.449633e-01        
+Time_bin66  -0.123822576 0.02549823  -4.85612466  1.197054e-06   Fall      Observed     1.005525e-04     ***
+Time_bin76   0.659393868 0.03640080  18.11481710  2.434804e-73   Fall      Observed     2.045236e-71     ***
+Time_bin17   0.041968467 0.03209303   1.30771289  1.909707e-01   Fall     Simulated     1.000000e+00        
+Time_bin27   0.005180076 0.05563274   0.09311200  9.258146e-01   Fall     Simulated     1.000000e+00        
+Time_bin37  -0.033151731 0.04018663  -0.82494426  4.094032e-01   Fall     Simulated     1.000000e+00        
+Time_bin47   0.091504690 0.04653755   1.96625507  4.926915e-02   Fall     Simulated     1.000000e+00        
+Time_bin57  -0.024594422 0.03986697  -0.61691219  5.372926e-01   Fall     Simulated     1.000000e+00        
+Time_bin67   0.002410288 0.03776259   0.06382741  9.491077e-01   Fall     Simulated     1.000000e+00        
+Time_bin77  -0.083317386 0.01798294  -4.63313555  3.601685e-06   Fall     Simulated     3.025416e-04     ***
+Time_bin18  -0.416441920 0.02709381 -15.37037350  2.586737e-53   Fall Simulated low     2.172859e-51     ***
+Time_bin28  -0.074314249 0.03588261  -2.07103802  3.835524e-02   Fall Simulated low     1.000000e+00        
+Time_bin38  -0.031714432 0.05307712  -0.59751602  5.501629e-01   Fall Simulated low     1.000000e+00        
+Time_bin48   0.097527518 0.04156122   2.34659900  1.894563e-02   Fall Simulated low     1.000000e+00        
+Time_bin58   0.035277429 0.04875147   0.72361778  4.693004e-01   Fall Simulated low     1.000000e+00        
+Time_bin68   0.131179110 0.04132921   3.17400476  1.503512e-03   Fall Simulated low     1.262950e-01        
+Time_bin78   0.258486543 0.03461636   7.46717882  8.193239e-14   Fall Simulated low     6.882321e-12     ***
+Time_bin19   0.629996117 0.05333462  11.81214247  3.378412e-32 Trough      Observed     2.837866e-30     ***
+Time_bin29  -0.106369633 0.03268529  -3.25435764  1.136491e-03 Trough      Observed     9.546525e-02        
+Time_bin39  -0.134131084 0.03421433  -3.92031914  8.843178e-05 Trough      Observed     7.428270e-03      **
+Time_bin49   0.042577039 0.02939559   1.44841590  1.475008e-01 Trough      Observed     1.000000e+00        
+Time_bin59   0.043803625 0.04383100   0.99937545  3.176128e-01 Trough      Observed     1.000000e+00        
+Time_bin69  -0.178172018 0.03270140  -5.44845296  5.080982e-08 Trough      Observed     4.268025e-06     ***
+Time_bin79  -0.297704043 0.03737764  -7.96476365  1.655399e-15 Trough      Observed     1.390535e-13     ***
+Time_bin110 -0.026127992 0.03167196  -0.82495665  4.093962e-01 Trough     Simulated     1.000000e+00        
+Time_bin210  0.036603076 0.03499099   1.04607154  2.955280e-01 Trough     Simulated     1.000000e+00        
+Time_bin310  0.025628024 0.03032050   0.84523764  3.979782e-01 Trough     Simulated     1.000000e+00        
+Time_bin410 -0.045617117 0.02979605  -1.53097877  1.257746e-01 Trough     Simulated     1.000000e+00        
+Time_bin510  0.048654400 0.04425497   1.09941089  2.715889e-01 Trough     Simulated     1.000000e+00        
+Time_bin610 -0.010849270 0.02984250  -0.36355099  7.161933e-01 Trough     Simulated     1.000000e+00        
+Time_bin710 -0.028291121 0.02250789  -1.25694215  2.087746e-01 Trough     Simulated     1.000000e+00        
+Time_bin111  0.458974982 0.03595203  12.76631447  2.528459e-37 Trough Simulated low     2.123906e-35     ***
+Time_bin211 -0.147506682 0.03709499  -3.97645834  6.994925e-05 Trough Simulated low     5.875737e-03      **
+Time_bin311 -0.067589675 0.02576604  -2.62320750  8.710620e-03 Trough Simulated low     7.316921e-01        
+Time_bin411 -0.097531213 0.03666122  -2.66033714  7.806247e-03 Trough Simulated low     6.557247e-01        
+Time_bin511 -0.088584585 0.04030246  -2.19799440  2.794950e-02 Trough Simulated low     1.000000e+00        
+Time_bin611 -0.078315695 0.03717368  -2.10675133  3.513914e-02 Trough Simulated low     1.000000e+00        
+Time_bin711  0.020552867 0.04683647   0.43882185  6.607906e-01 Trough Simulated low     1.000000e+00        

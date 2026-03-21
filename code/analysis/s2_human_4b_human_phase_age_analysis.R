@@ -105,7 +105,7 @@ write.csv(sigma_phase_obs_simu, paste0("data/processed/", script_prefix, "_mean_
 sigma_phase_ratio <- sigma_phase_obs_simu %>%
   group_by(Type, data.ID, Phase) %>%
   mutate(
-    baseline = mean(Ratio[Time_bin %in% c(3:5)], na.rm = TRUE),
+    baseline = mean(Ratio, na.rm = TRUE),
     Ratio = Ratio / baseline
   ) %>%
   ungroup()

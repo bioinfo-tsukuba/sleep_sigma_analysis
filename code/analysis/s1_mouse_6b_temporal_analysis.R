@@ -414,7 +414,7 @@ df_simu_ratio_low$data.ID <- as.character(df_simu_ratio_low$data.ID)
 sigma_phase_ratio <- rbind(df_ratio, df_simu_ratio, df_simu_ratio_low) %>%
   group_by(Type, data.ID, Phase) %>%
   mutate(
-    baseline = mean(Ratio[Time_bin %in% c(3:5)], na.rm = TRUE),
+    baseline = mean(Ratio, na.rm = TRUE),
     Ratio = Ratio / baseline
   ) %>%
   ungroup()

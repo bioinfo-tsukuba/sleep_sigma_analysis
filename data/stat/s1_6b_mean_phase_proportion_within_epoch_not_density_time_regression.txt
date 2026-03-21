@@ -1,0 +1,13 @@
+                Estimate  Std. Error    z value     Pr(>|z|)  Phase          Type p.value.adjusted sig.lvl
+Time_bin   -0.0132695558 0.003607283 -3.6785460 2.345674e-04   Rise      Observed     2.814809e-03      **
+Time_bin1   0.0030381703 0.001438699  2.1117487 3.470801e-02   Rise     Simulated     4.164961e-01        
+Time_bin2  -0.0170728371 0.001960792 -8.7071108 3.117183e-18   Rise Simulated low     3.740619e-17     ***
+Time_bin3   0.0200283436 0.002853354  7.0192286 2.230964e-12   Peak      Observed     2.677157e-11     ***
+Time_bin4   0.0010843985 0.001744688  0.6215428 5.342425e-01   Peak     Simulated     1.000000e+00        
+Time_bin5   0.0090204758 0.002284015  3.9493944 7.834916e-05   Peak Simulated low     9.401900e-04     ***
+Time_bin6   0.0241603127 0.003429971  7.0438829 1.869552e-12   Fall      Observed     2.243463e-11     ***
+Time_bin7  -0.0032296082 0.001969084 -1.6401573 1.009725e-01   Fall     Simulated     1.000000e+00        
+Time_bin8   0.0212407223 0.002244874  9.4618757 3.024679e-21   Fall Simulated low     3.629614e-20     ***
+Time_bin9  -0.0309190998 0.004609463 -6.7077437 1.976566e-11 Trough      Observed     2.371880e-10     ***
+Time_bin10 -0.0008929557 0.001986155 -0.4495902 6.530060e-01 Trough     Simulated     1.000000e+00        
+Time_bin11 -0.0131883609 0.003866761 -3.4106994 6.479648e-04 Trough Simulated low     7.775578e-03      **
