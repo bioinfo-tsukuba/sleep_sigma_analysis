@@ -165,7 +165,7 @@ g5 <- tost_df %>%
   facet_grid(~Covariate) +
   ylab(expression(
     atop(" ",
-         "P("*Delta*italic(E)[contra] < epsilon ~ " |" ~ Delta*italic(E)[ipsi] < epsilon*" )"))) +
+         "P(|"*Delta*italic(E)[c]*'|' < epsilon ~ ";" ~ '|'*Delta*italic(E)[i]*'|' < epsilon*" )"))) +
   theme_minimal(base_size = 10) + 
   scale_y_continuous(labels = scales::label_percent(accuracy = 1), breaks = seq(-0.5,1.5,0.25)) +
   scale_x_continuous(labels = scales::label_percent(accuracy = 1), 
@@ -203,11 +203,11 @@ lightning <- data.frame(
 )
 lab_df2 <- data.frame(label = paste0(
   "Scenario H, ",
-  "<span style='color:skyblue;'><b>Trough</b></span>: contra; ",
-  "<span style='color:orange;'><b>Peak</b></span>: ipsi<br>",
+  "<span style='color:skyblue;'><b>Trough</b></span>: contra, c; ",
+  "<span style='color:orange;'><b>Peak</b></span>: ipsi, i<br>",
   "Scenario L, ",
-  "<span style='color:skyblue;'><b>Trough</b></span>: ipsi; ",
-  "<span style='color:orange;'><b>Peak</b></span>: contra"
+  "<span style='color:skyblue;'><b>Trough</b></span>: ipsi, i; ",
+  "<span style='color:orange;'><b>Peak</b></span>: contra, c"
 ))
 
 
@@ -216,13 +216,13 @@ g7 <- ggplot(mapping = aes(x,y)) +
   geom_polygon(aes(x = x * 6 + 8.5, y = y * 2 + 3.5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
   geom_path(data = data.frame(x=c(1,5,5,7,7,11,11,12,12,13,13) + 17,y=c(1,1,2,2,3,3,2,2,1,1,1))) +
   geom_path(data = data.frame(x=c(15, 18), y = 2), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_path(data = data.frame(x=c(15, 18) + 16, y = c(2,1)), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
+  geom_path(data = data.frame(x=c(15, 17) + 16, y = c(2,1.25)), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
   geom_text(aes(label = label), 
-            data.frame(x=58,y=1.25,
-                       label="1. Synthesis & ME &GLMM for % motif\n\n"), 
+            data.frame(x=58.5,y=1,
+                       label="1. Synthesis & ME & GLMM for % motif\n\n"), 
             size = 3) +
   geom_text(aes(label = label), 
-            data.frame(x = 58, y = 0.25,
+            data.frame(x = 58.5, y = 0,
                        label = "'2.'~Delta*italic(E)[motif] == frac(Effect[motif]^sim-Effect[motif]^emp,'|'~Effect[motif]^emp~'|')"), 
             size = 3.25, parse = T) +
   geom_text(aes(label = label), data.frame(x=13,y=4.25,label="Scenario H"), size = 4) +
@@ -235,9 +235,9 @@ g7 <- ggplot(mapping = aes(x,y)) +
   geom_polygon(aes(x = x * 6 + 13, y = y * 2 + 1.5-4), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
   geom_path(data = data.frame(x=c(1,3,3,5,5,7,7,8,8,9,9,12,12,13) + 17,y=c(1,1,2,2,3,3,2,2,1,1,2,2,3,3)-4)) +
   geom_path(data = data.frame(x=c(15, 18), y = 2-4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_path(data = data.frame(x=c(15, 18) + 16, y = c(2,3)-4), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
+  geom_path(data = data.frame(x=c(15, 17) + 16, y = c(2,2.75)-4), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
   geom_text(aes(label = label), data.frame(x=13,y=3.75-4,label="Scenario L"), size = 4) +
-  geom_richtext(aes(58, -2.5, label = label), lab_df2, fill = NA, label.color = NA, size = 3)
+  geom_richtext(aes(58, -3, label = label), lab_df2, fill = NA, label.color = NA, size = 2.5)
 
 
 
