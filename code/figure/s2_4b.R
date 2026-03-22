@@ -163,9 +163,7 @@ g5 <- tost_df %>%
   ggplot(aes(Delta, prob, color = Perturbation)) + 
   geom_line(linewidth = 1) + 
   facet_grid(~Covariate) +
-  ylab(expression(
-    atop(" ",
-         "P(|"*Delta*italic(E)[c]*'|' < epsilon ~ ";" ~ '|'*Delta*italic(E)[i]*'|' < epsilon*" )"))) +
+  ylab("\nExplainability") +
   theme_minimal(base_size = 10) + 
   scale_y_continuous(labels = scales::label_percent(accuracy = 1), breaks = seq(-0.5,1.5,0.25)) +
   scale_x_continuous(labels = scales::label_percent(accuracy = 1), 
@@ -203,11 +201,11 @@ lightning <- data.frame(
 )
 lab_df2 <- data.frame(label = paste0(
   "Scenario H, ",
-  "<span style='color:skyblue;'><b>Trough</b></span>: contra, c; ",
-  "<span style='color:orange;'><b>Peak</b></span>: ipsi, i<br>",
+  "<span style='color:skyblue;'><b>Trough</b></span>: contra; ",
+  "<span style='color:orange;'><b>Peak</b></span>: ipsi<br>",
   "Scenario L, ",
-  "<span style='color:skyblue;'><b>Trough</b></span>: ipsi, i; ",
-  "<span style='color:orange;'><b>Peak</b></span>: contra, c"
+  "<span style='color:skyblue;'><b>Trough</b></span>: ipsi; ",
+  "<span style='color:orange;'><b>Peak</b></span>: contra"
 ))
 
 
@@ -218,13 +216,21 @@ g7 <- ggplot(mapping = aes(x,y)) +
   geom_path(data = data.frame(x=c(15, 18), y = 2), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
   geom_path(data = data.frame(x=c(15, 17) + 16, y = c(2,1.25)), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
   geom_text(aes(label = label), 
-            data.frame(x=58.5,y=1,
+            data.frame(x=59,y=1.85,
                        label="1. Synthesis & ME & GLMM for % motif\n\n"), 
             size = 3) +
   geom_text(aes(label = label), 
-            data.frame(x = 58.5, y = 0,
+            data.frame(x = 59, y = 1.1,
                        label = "'2.'~Delta*italic(E)[motif] == frac(Effect[motif]^sim-Effect[motif]^emp,'|'~Effect[motif]^emp~'|')"), 
-            size = 3.25, parse = T) +
+            size = 3, parse = T) +
+  geom_text(aes(label = label), 
+            data.frame(x=46,y=-0.5,
+                       label="3. Explainability ="), 
+            size = 3) +
+  geom_text(aes(label = label), 
+            data.frame(x = 59, y = -1.5,
+                       label = "'P(|'*Delta*italic(E)[contra]*'|' < epsilon ~ ';' ~ '|'*Delta*italic(E)[ipsi]*'|' < epsilon*' )'"), 
+            size = 3, parse = T) +
   geom_text(aes(label = label), data.frame(x=13,y=4.25,label="Scenario H"), size = 4) +
   geom_polygon(aes(x = x * 6 + 30, y = y * 2 + 4.5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
   geom_text(aes(label = label), data.frame(x=32,y=4,label="Imposed age, time, and interaction effects"), size = 3, hjust = 0) +
@@ -237,7 +243,7 @@ g7 <- ggplot(mapping = aes(x,y)) +
   geom_path(data = data.frame(x=c(15, 18), y = 2-4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
   geom_path(data = data.frame(x=c(15, 17) + 16, y = c(2,2.75)-4), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
   geom_text(aes(label = label), data.frame(x=13,y=3.75-4,label="Scenario L"), size = 4) +
-  geom_richtext(aes(58, -3, label = label), lab_df2, fill = NA, label.color = NA, size = 2.5)
+  geom_richtext(aes(58, -3, label = label), lab_df2, fill = NA, label.color = NA, size = 3)
 
 
 
