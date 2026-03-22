@@ -27,12 +27,7 @@ model_sum_wide$Parameter <- c("Time", "Age", "Interaction")
 colnames(model_sum_wide)[1] <- "Covariate"
 ref_df <- data.frame(model_sum_wide$Peak[1],model_sum_wide$Peak[2],model_sum_wide$Peak[3],model_sum_wide$Trough[1],model_sum_wide$Trough[2],model_sum_wide$Trough[3])
 
-out_df <- subset(read.csv(paste0("data/processed/s2_5b_null_age_effect_on_peak", file, ".csv"), row.names = 1), Type == "Estimated")
-
-out_df$Peak_age <- out_df$Peak_age / 4
-out_df$Trough_age <- out_df$Trough_age / 4
-out_df$Peak_mix <- out_df$Peak_mix / 4
-out_df$Trough_mix <- out_df$Trough_mix / 4
+out_df <- subset(read.csv(paste0("data/processed/s2_5b_null_age_effect_on_peak_with_TFA.csv"), row.names = 1), Type == "Estimated")
 
 out_df[,9:11] <- out_df[,9:11] / out_df[,c(8,8,8)]
 out_df[,17:19] <- out_df[,17:19] / out_df[,c(16,16,16)]
@@ -42,12 +37,7 @@ colnames(out_df_peak_norm) <- paste0(colnames(out_df_peak_norm), "_norm")
 out_df_peak <- cbind(out_df_peak, out_df_peak_norm)
 out_df_peak$Perturbation <- "Peak"
 
-out_df <- subset(read.csv(paste0("data/processed/s2_5b_null_age_effect_on_trough", file, ".csv"), row.names = 1), Type == "Estimated")
-
-out_df$Peak_age <- out_df$Peak_age / 4
-out_df$Trough_age <- out_df$Trough_age / 4
-out_df$Peak_mix <- out_df$Peak_mix / 4
-out_df$Trough_mix <- out_df$Trough_mix / 4
+out_df <- subset(read.csv(paste0("data/processed/s2_5b_null_age_effect_on_trough_with_TFA.csv"), row.names = 1), Type == "Estimated")
 
 out_df[,9:11] <- out_df[,9:11] / out_df[,c(8,8,8)]
 out_df[,17:19] <- out_df[,17:19] / out_df[,c(16,16,16)]
@@ -117,12 +107,12 @@ for (del in seq(0.01,0.5,0.01)) {
   
   res <- out_df_sum %>%
     group_by(Perturbation, Covariate) %>%
-    summarise(tost_onesample(Dist, delta = del), .groups = "drop")
+    summarise(prob = sum(abs(Dist) < del) / length(Dist), .groups = "drop")
   res$Delta <- del
   stat_df <- rbind(stat_df, res)
 }
-write.csv(stat_df, paste0("data/figure/", script_prefix, "_effect_on_contra_tost.csv"))
-# stat_df %>% ggplot(aes(delta, p_tost, color = Perturbation)) + geom_line() + facet_grid(~Covariate)
+write.csv(stat_df, paste0("data/figure/", script_prefix, "_effect_on_contra_probability.csv"))
+# stat_df %>% ggplot(aes(Delta, prob, color = Perturbation)) + geom_line() + facet_grid(~Covariate)
 
 
 

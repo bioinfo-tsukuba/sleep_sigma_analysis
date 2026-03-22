@@ -1811,20 +1811,20 @@ single_perturbation_exp <- function(prob_trough,prob_peak,prob_mid,slope,offset,
       Tim = 728, # mean duration of N2 sleep
       seed = sample(1000000, 1200),
       data.ID = rep(1:120, each = 10),
-      Age = rep(seq(-1, 1, length.out = 10), each = 120)
+      Age = rep(seq(-3, 5, length.out = 10), each = 120)
     )
     
     if (prob_of == "Trough") {
       intercept <- runif(1, -0.15, -0.1)
       time_e    <- runif(1, -0.05, 0)
-      age_e     <- runif(1, -0.05, 0)
-      mix_e     <- runif(1, 0, 0.05)
+      age_e     <- runif(1, -0.05, 0) / 4
+      mix_e     <- runif(1, 0, 0.05) / 4
     }
     if (prob_of == "Peak") {
       intercept <- runif(1, -0.15, -0.1)
       time_e    <- runif(1, 0, 0.3)
-      age_e     <- runif(1, -0.1, 0.1)
-      mix_e     <- runif(1, -0.3, 0)
+      age_e     <- runif(1, -0.1, 0.1) / 4
+      mix_e     <- runif(1, -0.3, 0) / 4
     }
     
     

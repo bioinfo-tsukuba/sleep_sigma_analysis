@@ -2,6 +2,7 @@ library(dplyr)
 library(tidyr)
 library(ggplot2)
 library(patchwork)
+library(ggtext)
 
 setwd("~/Projects/Sigma_state_space/")
 script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
@@ -84,12 +85,11 @@ g2 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) +
                        Phase = factor(c("Rise", "Peak", "Fall", "Trough"), levels = c("Rise", "Peak", "Fall", "Trough"))), size = 3, hjust = 0) +
   geom_line(aes(color = Type)) + geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd, color = Type), width = 0, linewidth = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
-                     name = "NREM sleep episode", limits = c(0, 7)) +
+                     name = "N2 sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::label_percent(accuracy = 1), limits = c(0.05,0.6)) +
-  ylab(expression(atop("Mean motif proportion", "(mean" %+-% "sd)"))) +
+  ylab(expression(atop("Mean motif proportion     ", "(mean" %+-% "sd)"))) +
   scale_color_manual(values = col3, name = "Data type", labels = c("Empirical", "Simulation low", "Simulation stationary")) +
-  theme(panel.grid.minor.x = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
-        axis.title.x = element_blank()) + facet_wrap(~Phase, nrow = 1) +
+  theme(panel.grid.minor.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1)) + facet_wrap(~Phase, nrow = 1) +
   guides(color = guide_legend(override.aes = list(size = c(0,0,0))))
 
 g2 <- wrap_elements(full = g2)
@@ -156,16 +156,24 @@ g4 <- wrap_elements(full = wrap_plots(plot2, nrow = 1))
 
 
 
-tost_df <- read.csv(paste0("data/figure/s2_5c_effect_on_contra_tost.csv"))
+tost_df <- read.csv(paste0("data/figure/s2_5c_effect_on_contra_probability.csv"))
 tost_df$Covariate <- factor(tost_df$Covariate, levels = c("Age", "Time", "Interaction"))
-g5 <- tost_df %>% ggplot(aes(delta, p_tost, color = Perturbation)) + 
-  geom_line(linewidth = 0.5) + geom_hline(yintercept = 0.05, linewidth = 0.25, color = "gray30") +
-  facet_grid(~Covariate) +ylab("p value") + theme_minimal(base_size = 12) + 
-  scale_x_continuous(labels = scales::label_percent(accuracy = 1), breaks = seq(0.05,0.5,0.2),
-                     name = expression(Allowable~error~'for'~norm.~Delta[empirical~effect])) +
-  scale_color_manual(values = c("skyblue", "orange"), labels = c("Trough % in Scenrio 1  ", "Peak % in Scenrio 2"), name = "p value for") +
-  theme(legend.position = "top",legend.title = element_blank(),legend.box.margin = margin(b = -20),
-        legend.key.size = unit(0.5, "lines"))
+
+g5 <- tost_df %>% 
+  ggplot(aes(Delta, prob, color = Perturbation)) + 
+  geom_line(linewidth = 1) + 
+  facet_grid(~Covariate) +
+  ylab(expression(
+    atop(" ",
+         "P("*Delta*italic(E)[contra] < epsilon ~ " |" ~ Delta*italic(E)[ipsi] < epsilon*" )"))) +
+  theme_minimal(base_size = 10) + 
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1), breaks = seq(-0.5,1.5,0.25)) +
+  scale_x_continuous(labels = scales::label_percent(accuracy = 1), 
+                     breaks = seq(0.05,0.5,0.2), name = expression(Shared~allowable~error~epsilon)) +
+  scale_color_manual(values = c("skyblue", "orange"), name = "Condition",
+                     labels = c("Scenario H", "Scenario L")) +
+  theme(legend.position = "top",legend.title = element_blank(),
+        legend.box.margin = margin(b = -10),legend.key.size = unit(0.5, "lines"))
 
 
 simu_df <- read.csv(paste0("data/figure/s2_5c_effect_on_contra.csv"))
@@ -173,13 +181,16 @@ simu_df$Covariate <- factor(simu_df$Covariate, levels = c("Age", "Time", "Intera
 g6 <- ggplot(simu_df, aes(Perturbation, Dist, color = Perturbation)) + 
   geom_hline(yintercept = 0, linewidth = 0.25, color = "gray30") +
   geom_violin(scale = "width") + 
-  geom_jitter(width = 0.2, size = 0.1) + facet_grid(~Covariate) +
-  theme_minimal(base_size = 12) +
+  geom_jitter(width = 0.2, size = 0.05) + facet_grid(~Covariate) +
+  theme_minimal(base_size = 10) +
   scale_x_discrete(name = "Scenario", labels = c(1,2)) +
-  theme(legend.position = "top", legend.title = element_blank(), legend.box.margin = margin(b = -20),
+  theme(legend.position = "top", legend.title = element_blank(), legend.box.margin = margin(b = -10),
+        panel.grid.minor.y = element_blank(),
         legend.key.size = unit(0.5, "lines"), axis.text.x = element_blank(), axis.title.x = element_blank()) +
-  scale_color_manual(values = c("skyblue", "orange"), labels = c("Trough % in Scenrio 1  ", "Peak % in Scenrio 2")) +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 1), name = expression(Norm.~Delta[empirical~effect]))
+  scale_color_manual(values = c("skyblue", "orange"), labels = c("Scenario H  ", "Scenario L")) +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1), 
+                     name = expression(atop("",Cond.~Delta*italic(E)[contra])),
+                     breaks = seq(-0.5,1.5,0.5))
 
 
 g5 <- wrap_elements(full = g5)
@@ -190,33 +201,50 @@ lightning <- data.frame(
   x = c(0.00, 0.05, -0.025, 0.1, 0.05, 0.125) * (-2),
   y = c(0.00, -0.33, -0.66, -1.00, -0.67, -0.33) * 0.5
 )
+lab_df2 <- data.frame(label = paste0(
+  "Scenario H, ",
+  "<span style='color:skyblue;'><b>Trough</b></span>: contra; ",
+  "<span style='color:orange;'><b>Peak</b></span>: ipsi<br>",
+  "Scenario L, ",
+  "<span style='color:skyblue;'><b>Trough</b></span>: ipsi; ",
+  "<span style='color:orange;'><b>Peak</b></span>: contra"
+))
 
-g7_1 <- ggplot(mapping = aes(x,y)) +
+
+g7 <- ggplot(mapping = aes(x,y)) +
   geom_path(data = data.frame(x=c(1,5,5,7,7,9,9,10,10,15),y=c(1,1,2,2,3,3,2,2,1,1))) +
-  geom_polygon(aes(x = x * 6 + 9, y = y * 2 + 3.5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
-  geom_path(data = data.frame(x=c(1,5,5,7,7,11,11,12,12,13,13) + 20,y=c(1,1,2,2,3,3,2,2,1,1,1))) +
-  geom_path(data = data.frame(x=c(16.5, 19.5), y = 2), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_path(data = data.frame(x=c(16.5, 19.5) + 18, y = 2), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=50,y=2,label="Data synthesis & MI &\nGLMM for % Trough"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=10,y=4.5,label="Scenario 1"), size = 4) +
-  geom_polygon(aes(x = x * 6 + 20, y = y * 2 + 5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
-  geom_text(aes(label = label), data.frame(x=21,y=4.5,label="Imposed age, time, and interaction effects"), size = 3, hjust = 0) +
-  theme_void() + xlim(0,60) + scale_y_continuous(expand = expansion(mult = c(0,0)), limits = c(0.5,5))
-g7_2 <- ggplot(mapping = aes(x,y)) +
-  geom_path(data = data.frame(x=c(1,5,5,7,7,9,9,10,10,15),y=c(1,1,2,2,3,3,2,2,1,1))) +
-  geom_polygon(aes(x = x * 6 + 3.5, y = y * 2 + 1.5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
-  geom_polygon(aes(x = x * 6 + 13, y = y * 2 + 1.5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
-  geom_path(data = data.frame(x=c(1,3,3,5,5,7,7,8,8,9,9,12,12,13) + 20,y=c(1,1,2,2,3,3,2,2,1,1,2,2,3,3))) +
-  geom_path(data = data.frame(x=c(16.5, 19.5), y = 2), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_path(data = data.frame(x=c(16.5, 19.5) + 18, y = 2), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=50,y=2,label="Data synthesis & MI &\nGLMM for % Peak"), size = 3) +
-  theme_void() + xlim(0,60) + scale_y_continuous(expand = expansion(mult = c(0,0)), limits = c(0.5,5)) +
-  geom_text(aes(label = label), data.frame(x=10,y=3.75,label="Scenario 2"), size = 4)
+  geom_polygon(aes(x = x * 6 + 8.5, y = y * 2 + 3.5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
+  geom_path(data = data.frame(x=c(1,5,5,7,7,11,11,12,12,13,13) + 17,y=c(1,1,2,2,3,3,2,2,1,1,1))) +
+  geom_path(data = data.frame(x=c(15, 18), y = 2), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_path(data = data.frame(x=c(15, 18) + 16, y = c(2,1)), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), 
+            data.frame(x=58,y=1.25,
+                       label="1. Synthesis & ME &GLMM for % motif\n\n"), 
+            size = 3) +
+  geom_text(aes(label = label), 
+            data.frame(x = 58, y = 0.25,
+                       label = "'2.'~Delta*italic(E)[motif] == frac(Effect[motif]^sim-Effect[motif]^emp,'|'~Effect[motif]^emp~'|')"), 
+            size = 3.25, parse = T) +
+  geom_text(aes(label = label), data.frame(x=13,y=4.25,label="Scenario H"), size = 4) +
+  geom_polygon(aes(x = x * 6 + 30, y = y * 2 + 4.5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
+  geom_text(aes(label = label), data.frame(x=32,y=4,label="Imposed age, time, and interaction effects"), size = 3, hjust = 0) +
+  theme_void() + xlim(0,80) + scale_y_continuous(expand = expansion(mult = c(0,0)), limits = c(-4,5)) +
+  
+  geom_path(data = data.frame(x=c(1,5,5,7,7,9,9,10,10,15),y=c(1,1,2,2,3,3,2,2,1,1)-4)) +
+  geom_polygon(aes(x = x * 6 + 3.5, y = y * 2 + 1.5-4), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
+  geom_polygon(aes(x = x * 6 + 13, y = y * 2 + 1.5-4), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
+  geom_path(data = data.frame(x=c(1,3,3,5,5,7,7,8,8,9,9,12,12,13) + 17,y=c(1,1,2,2,3,3,2,2,1,1,2,2,3,3)-4)) +
+  geom_path(data = data.frame(x=c(15, 18), y = 2-4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_path(data = data.frame(x=c(15, 18) + 16, y = c(2,3)-4), arrow = arrow(length = unit(0.25, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=13,y=3.75-4,label="Scenario L"), size = 4) +
+  geom_richtext(aes(58, -2.5, label = label), lab_df2, fill = NA, label.color = NA, size = 3)
 
-g7 <- wrap_elements(full = (g7_1 / g7_2))
 
 
-p2 <- (g2 / (((g3 / g4) | ((g7 / g6 / g5) + plot_layout(heights = c(1,1.5,1.25)))) + plot_layout(widths = c(4,2)))) + plot_layout(heights = c(1.5,3)) +
+g7 <- wrap_elements(full = g7)
+
+
+p2 <- (g2 / (((g3 / g4) | ((g7 / g6 / g5) + plot_layout(heights = c(1.1,1,1.25)))) + plot_layout(widths = c(4,2)))) + plot_layout(heights = c(1.5,3)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
