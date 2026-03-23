@@ -229,7 +229,7 @@ g7 <- ggplot(mapping = aes(x,y)) +
             size = 3) +
   geom_text(aes(label = label), 
             data.frame(x = 59, y = -1.5,
-                       label = "'P(|'*Delta*italic(E)[contra]*'|' < epsilon ~ ';' ~ '|'*Delta*italic(E)[ipsi]*'|' < epsilon*' )'"), 
+                       label = "'P(|'*Delta*italic(E)[contra]*'|' < epsilon ~ 'given' ~ '|'*Delta*italic(E)[ipsi]*'|' < epsilon*' )'"), 
             size = 3, parse = T) +
   geom_text(aes(label = label), data.frame(x=13,y=4.25,label="Scenario H"), size = 4) +
   geom_polygon(aes(x = x * 6 + 30, y = y * 2 + 4.5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +
