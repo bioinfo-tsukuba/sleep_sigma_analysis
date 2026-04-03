@@ -16,10 +16,42 @@ col8 <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E6
 df_ori <- read.csv(paste0("data/figure/", script_prefix, "_null_effect_test.csv"))
 df <- subset(df_ori, Perturbation == "Peak")
 
-g1 <- ggplot(df, aes(Original_age, Peak_age_norm, color = Original_mix)) +
-  geom_point(size = 0.1) +
+ggplot(subset(df, abs(Original_mix+0.003)<0.0005), aes(Original_age, Peak_age_norm, color = Original_mix)) +
+  geom_point(size = 1) + geom_smooth(method = "lm", fill = NA) +
   theme_minimal(base_size = 12) + 
-  scale_color_manual(values = col8[c(8,4,3)]) +
+  scale_color_viridis_c(option = "H")
+ggplot(df, aes(Original_age, Peak_age_norm, color = Original_mix)) +
+  geom_point(size = 1) +
+  theme_minimal(base_size = 12) + 
+  scale_color_viridis_c(option = "H")
+ggplot(df, aes(Original_time, Peak_time_norm, color = Original_age)) +
+  geom_point(size = 1) +
+  theme_minimal(base_size = 12) + 
+  scale_color_viridis_c(option = "H")
+ggplot(df, aes(Original_mix, Peak_mix_norm, color = Original_age)) +
+  geom_point(size = 1) + geom_smooth(method = "lm") +
+  theme_minimal(base_size = 12) + 
+  scale_color_viridis_c(option = "H")
+
+
+
+ggplot(df, aes(Original_age, Peak_age_norm, color = Original_mix)) +
+  geom_point(size = 1) +
+  theme_minimal(base_size = 12) + 
+  scale_color_viridis_c(option = "H")
+ggplot(df, aes(Original_time, Peak_time_norm, color = Original_age)) +
+  geom_point(size = 1) +
+  theme_minimal(base_size = 12) + 
+  scale_color_viridis_c(option = "H")
+ggplot(df, aes(Original_mix, Trough_mix_norm, color = Original_age)) +
+  geom_point(size = 1) + geom_smooth(method = "lm") +
+  theme_minimal(base_size = 12) + 
+  scale_color_viridis_c(option = "H")
+
+g1 <- ggplot(df, aes(Trough_age_norm, Peak_age_norm, color = Original_mix)) +
+  geom_point(size = 1) +
+  theme_minimal(base_size = 12) + 
+  scale_color_viridis_c(option = "H") +
   scale_x_continuous(name = expression(Delta*italic(E)[ipsi]~'('*Delta*italic(E)[Trough]*')'),
                      labels = scales::label_percent(accuracy = 1), limits = c(-1,1)) + 
   scale_y_continuous(name = expression(Delta*italic(E)[contra]~'('*Delta*italic(E)[Peak]*')'),
@@ -62,7 +94,11 @@ g0 <- ggplot() + geom_text(aes(1,1,label="Scenario P"), angle = 90, size = 6) + 
 df <- subset(df_ori, Perturbation == "Peak")
 df$Class <- ifelse(abs(df$Age_ipsi) >= 0.25, "Other", ifelse(abs(df$Age_contra) < 0.25, "In delta", "Out delta"))
 df$Class <- factor(df$Class, levels = c("In delta", "Out delta", "Other"))
+df_den <- data.frame(x = c(density(df$Age_contra, from = -1, to = 1)$y * 0.1 - 1,seq(-1,1,length.out=512)), 
+                     y = c(seq(-1,1,length.out=512), density(df$Age_ipsi, from = -1, to = 1)$y * 0.1 - 1),
+                     group = rep(1:2,each = 512))
 g1 <- ggplot(df, aes(Age_ipsi, Age_contra)) +
+  geom_polygon(aes(x,y,group = group), df_den, fill = "gray80") +
   geom_point(aes(color = Class), size = 0.1) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
@@ -70,7 +106,7 @@ g1 <- ggplot(df, aes(Age_ipsi, Age_contra)) +
   geom_path(aes(x,1),data.frame(x=c(-0.2375,0.2375)), arrow = arrow(length = unit(0.25,"lines"), ends="both")) +
   theme_minimal(base_size = 12) + 
   geom_text(aes(x,y,label=label, hjust = c(1,0)),
-            data = data.frame(x=c(1,0.45), y=c(0.5,1), label = c("'\u00B1'*epsilon[~contra]","'\u00B1'*italic(epsilon)[~ipsi]")),parse=T) +
+            data = data.frame(x=c(1,0.3), y=c(0.375,1), label = c("'\u00B1'~epsilon[~contra]","'\u00B1'~italic(epsilon)[~ipsi]")),parse=T) +
   scale_color_manual(values = col8[c(8,4,3)]) +
   scale_x_continuous(name = expression(Delta*italic(E)[ipsi]~'('*Delta*italic(E)[Peak]*')'),
                      labels = scales::label_percent(accuracy = 1), limits = c(-1,1)) + 
@@ -82,7 +118,11 @@ g1 <- ggplot(df, aes(Age_ipsi, Age_contra)) +
 
 df$Class <- ifelse(abs(df$Time_ipsi) >= 0.25, "Other", ifelse(abs(df$Time_contra) < 0.25, "In delta", "Out delta"))
 df$Class <- factor(df$Class, levels = c("In delta", "Out delta", "Other"))
+df_den <- data.frame(x = c(density(df$Time_contra, from = -1, to = 1)$y * 0.1 - 1,seq(-1,1,length.out=512)), 
+                     y = c(seq(-1,1,length.out=512), density(df$Time_ipsi, from = -1, to = 1)$y * 0.1 - 1),
+                     group = rep(1:2,each = 512))
 g2 <- ggplot(df, aes(Time_ipsi, Time_contra)) +
+  geom_polygon(aes(x,y,group = group), df_den, fill = "gray80") +
   geom_point(aes(color = Class), size = 0.1) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
@@ -100,8 +140,12 @@ g2 <- ggplot(df, aes(Time_ipsi, Time_contra)) +
 
 df$Class <- ifelse(abs(df$Interaction_ipsi) >= 0.25, "Other", ifelse(abs(df$Interaction_contra) < 0.25, "In delta", "Out delta"))
 df$Class <- factor(df$Class, levels = c("In delta", "Out delta", "Other"))
+df_den <- data.frame(x = c(density(df$Interaction_contra, from = -1, to = 1)$y * 0.1 - 1,seq(-1,1,length.out=512)), 
+                     y = c(seq(-1,1,length.out=512), density(df$Interaction_ipsi, from = -1, to = 1)$y * 0.1 - 1),
+                     group = rep(1:2,each = 512))
 g3 <- ggplot(df, aes(Interaction_ipsi, Interaction_contra)) +
   geom_point(aes(color = Class), size = 0.1) +
+  geom_polygon(aes(x,y,group = group), df_den, fill = "gray80") +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
   theme_minimal(base_size = 12) + 
@@ -128,7 +172,11 @@ g0 <- ggplot() + geom_text(aes(1,1,label="Scenario T"), angle = 90, size = 6) + 
 df <- subset(df_ori, Perturbation == "Trough")
 df$Class <- ifelse(abs(df$Age_ipsi) >= 0.25, "Other", ifelse(abs(df$Age_contra) < 0.25, "In delta", "Out delta"))
 df$Class <- factor(df$Class, levels = c("In delta", "Out delta", "Other"))
+df_den <- data.frame(x = c(density(df$Age_contra, from = -1, to = 1)$y * 0.1 - 1,seq(-1,1,length.out=512)), 
+                     y = c(seq(-1,1,length.out=512), density(df$Age_ipsi, from = -1, to = 1)$y * 0.1 - 1),
+                     group = rep(1:2,each = 512))
 g4 <- ggplot(df, aes(Age_ipsi, Age_contra)) +
+  geom_polygon(aes(x,y,group = group), df_den, fill = "gray80") +
   geom_point(aes(color = Class), size = 0.1) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
@@ -142,7 +190,11 @@ g4 <- ggplot(df, aes(Age_ipsi, Age_contra)) +
 
 df$Class <- ifelse(abs(df$Time_ipsi) >= 0.25, "Other", ifelse(abs(df$Time_contra) < 0.25, "In delta", "Out delta"))
 df$Class <- factor(df$Class, levels = c("In delta", "Out delta", "Other"))
+df_den <- data.frame(x = c(density(df$Time_contra, from = -1, to = 1)$y * 0.1 - 1,seq(-1,1,length.out=512)), 
+                     y = c(seq(-1,1,length.out=512), density(df$Time_ipsi, from = -1, to = 1)$y * 0.1 - 1),
+                     group = rep(1:2,each = 512))
 g5 <- ggplot(df, aes(Time_ipsi, Time_contra)) +
+  geom_polygon(aes(x,y,group = group), df_den, fill = "gray80") +
   geom_point(aes(color = Class), size = 0.1) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
@@ -156,7 +208,11 @@ g5 <- ggplot(df, aes(Time_ipsi, Time_contra)) +
 
 df$Class <- ifelse(abs(df$Interaction_ipsi) >= 0.25, "Other", ifelse(abs(df$Interaction_contra) < 0.25, "In delta", "Out delta"))
 df$Class <- factor(df$Class, levels = c("In delta", "Out delta", "Other"))
+df_den <- data.frame(x = c(density(df$Interaction_contra, from = -1, to = 1)$y * 0.1 - 1,seq(-1,1,length.out=512)), 
+                     y = c(seq(-1,1,length.out=512), density(df$Interaction_ipsi, from = -1, to = 1)$y * 0.1 - 1),
+                     group = rep(1:2,each = 512))
 g6 <- ggplot(df, aes(Interaction_ipsi, Interaction_contra)) +
+  geom_polygon(aes(x,y,group = group), df_den, fill = "gray80") +
   geom_point(aes(color = Class), size = 0.1) +
   geom_hline(yintercept = c(-0.25,0.25), linewidth = 0.5) +
   geom_vline(xintercept = c(-0.25,0.25), linewidth = 0.5) +
@@ -374,7 +430,7 @@ g7 <- ggplot(mapping = aes(x,y)) +
             size = 3) +
   geom_text(aes(label = label), 
             data.frame(x = 59, y = -1.5,
-                       label = "'P(|'*Delta*italic(E)[contra]*'|' < epsilon ~ 'given' ~ '|'*Delta*italic(E)[ipsi]*'|' < epsilon*' )'"), 
+                       label = "'P(|'*Delta*italic(E)[contra]*'|' < epsilon ~ ' given' ~ '|'*Delta*italic(E)[ipsi]*'|' < epsilon*' )'"), 
             size = 3, parse = T) +
   geom_text(aes(label = label), data.frame(x=13,y=4.25,label="Scenario P"), size = 4) +
   geom_polygon(aes(x = x * 6 + 30, y = y * 2 + 4.5), lightning, fill = "yellow",color = "black", linewidth = 0.2) +

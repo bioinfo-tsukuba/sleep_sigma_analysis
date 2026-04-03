@@ -1,0 +1,118 @@
+
+
+Rise
+
+ Family: gaussian  ( identity )
+Formula:          Ratio ~ Time_bin * Age + (1 | data.ID)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+  -4863.8   -4833.1    2437.9   -4875.8      1229 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 1.477e-12 1.215e-06
+ Residual             1.130e-03 3.361e-02
+Number of obs: 1235, groups:  data.ID, 247
+
+Dispersion estimate for gaussian family (sigma^2): 0.00113 
+
+Conditional model:
+               Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   0.1875453  0.0030375   61.74  < 2e-16 ***
+Time_bin      0.0030211  0.0007159    4.22 2.45e-05 ***
+Age          -0.0038124  0.0014166   -2.69  0.00712 ** 
+Time_bin:Age  0.0006293  0.0003339    1.88  0.05947 .  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Peak
+
+ Family: gaussian  ( identity )
+Formula:          Ratio ~ Time_bin * Age + (1 | data.ID)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+  -5249.5   -5218.8    2630.7   -5261.5      1229 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev.
+ data.ID  (Intercept) 0.0002147 0.01465 
+ Residual             0.0006845 0.02616 
+Number of obs: 1235, groups:  data.ID, 247
+
+Dispersion estimate for gaussian family (sigma^2): 0.000685 
+
+Conditional model:
+               Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   0.1433772  0.0025623   55.96  < 2e-16 ***
+Time_bin      0.0036005  0.0005573    6.46 1.05e-10 ***
+Age           0.0041843  0.0011950    3.50 0.000462 ***
+Time_bin:Age -0.0011741  0.0002599   -4.52 6.27e-06 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Fall
+
+ Family: gaussian  ( identity )
+Formula:          Ratio ~ Time_bin * Age + (1 | data.ID)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+  -4962.0   -4931.3    2487.0   -4974.0      1229 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev. 
+ data.ID  (Intercept) 2.126e-12 1.458e-06
+ Residual             1.043e-03 3.230e-02
+Number of obs: 1235, groups:  data.ID, 247
+
+Dispersion estimate for gaussian family (sigma^2): 0.00104 
+
+Conditional model:
+               Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   0.1790372  0.0029191   61.33  < 2e-16 ***
+Time_bin      0.0034971  0.0006880    5.08 3.72e-07 ***
+Age           0.0080890  0.0013614    5.94 2.82e-09 ***
+Time_bin:Age -0.0017054  0.0003209   -5.31 1.07e-07 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+Trough
+
+ Family: gaussian  ( identity )
+Formula:          Ratio ~ Time_bin * Age + (1 | data.ID)
+Data: df
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+  -3237.4   -3206.7    1624.7   -3249.4      1229 
+
+Random effects:
+
+Conditional model:
+ Groups   Name        Variance  Std.Dev.
+ data.ID  (Intercept) 9.172e-05 0.009577
+ Residual             4.128e-03 0.064247
+Number of obs: 1235, groups:  data.ID, 247
+
+Dispersion estimate for gaussian family (sigma^2): 0.00413 
+
+Conditional model:
+               Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   0.4900402  0.0058422   83.88  < 2e-16 ***
+Time_bin     -0.0101187  0.0013686   -7.39 1.43e-13 ***
+Age          -0.0084609  0.0027246   -3.11 0.001900 ** 
+Time_bin:Age  0.0022501  0.0006383    3.53 0.000423 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+

@@ -468,7 +468,7 @@ plot_peak_trough_blend <- function(df, model_row, base,
       fill = "white", color = "black", stroke = 1
     ) +
     theme_minimal(base_size = 12) +
-    labs(subtitle = "Perturbation on both",
+    labs(subtitle = "red: trough; blue: peak",
          x = xcol,
          y = ycol) +
     theme(plot.subtitle = element_text(hjust = 0.5, size = 10))

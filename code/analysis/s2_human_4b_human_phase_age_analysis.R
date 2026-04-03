@@ -183,3 +183,31 @@ write.csv(model_sum, paste0("data/figure/", script_prefix, "_N2_predicted_mean_p
 
 
 
+
+NR_sigma_ratio <- read.csv(paste0("data/figure/s2_4b_N2_mean_phase_proportion_with_metadata.csv"), row.names = 1)
+sigma_duration_ratio <- subset(NR_sigma_ratio, Time_bin %in% 2:6)
+sigma_duration_ratio$Age <- (sigma_duration_ratio$Age - 50) / 10
+
+model_list <- list()
+
+for (ph in unique(sigma_duration_ratio$Phase)) {
+  df <- sigma_duration_ratio %>% filter(Phase == ph)
+  model <- glmmTMB(Ratio ~ Time_bin * Age + (1 | data.ID), data = df)
+  model_list[[ph]] <- model
+}
+
+saveRDS(model_list, paste0("data/processed/s2_4b_N2_mean_phase_proportion_with_age_model_2_to_6_timebin.rds"))
+
+model_list <- readRDS(paste0("data/processed/s2_4b_N2_mean_phase_proportion_with_age_model_2_to_6_timebin.rds"))
+model_sum <- do.call(rbind, lapply(model_list, function(x) {
+  y <- as.data.frame(coefficients(summary(x))$cond); y$Parameter <- rownames(y); y
+}))
+model_sum$Phase <- rep(names(model_list), each = 4)
+model_sum$ci.low <- model_sum$Estimate - 1.96 * model_sum$`Std. Error`
+model_sum$ci.high <- model_sum$Estimate + 1.96 * model_sum$`Std. Error`
+model_sum$p_adj <- pmin(1, model_sum$`Pr(>|z|)` * 4) # 4 types of phases
+model_sum$sig.lvl <- ifelse(model_sum$p_adj < 0.05, ifelse(model_sum$p_adj < 0.01, ifelse(model_sum$p_adj < 0.001, "***", "**"), "*"), "")
+write.csv(model_sum, paste0("data/figure/s2_4b_N2_predicted_mean_phase_proportion_with_age_effect_size_summary_2_to_6_timebin.csv"))
+
+
+
