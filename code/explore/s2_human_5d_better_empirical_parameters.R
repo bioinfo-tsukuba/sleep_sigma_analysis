@@ -610,3 +610,121 @@ dist_df <- do.call(rbind, dist_ls)
 dist_df <- read.csv(paste0("data/processed/", script_prefix, "_empirical_bootstrap.csv"))
 
 density_df <- dist_df[, c("Peak_intercept", "Peak_time", "Peak_age", "Peak_mix", "Trough_intercept", "Trough_time", "Trough_age", "Trough_mix")]
+
+
+
+
+
+
+col_names <- c("Peak_intercept", "Peak_time", "Peak_age", "Peak_mix", "Trough_intercept", "Trough_time", "Trough_age", "Trough_mix")
+weights <- read.csv(paste0("data/processed/", script_prefix, "_H_peak_BO_weights.csv"), row.names = 1)
+
+weights_ <- weights
+weights_$MD <- NA
+weights_$MLD <- NA
+out_df_peak_ <- data.frame()
+for (i in 1 : 5) {
+  print(i)
+  out_df_peak <- get_summary_single_perturbation(prob_trough,prob_peak,prob_mid,slope,offset,
+                                                 prob_of="Peak",weights=weights[i,])
+  out_df_peak$Config <- i
+  out_df_peak_ <- rbind(out_df_peak_, out_df_peak)
+  
+  obs <- density_df[, col_names]
+  sim <- out_df_peak[, col_names]
+  
+  score <- get_sim_logscore_mvnorm(obs, sim)
+  print(score[, 2])
+  weights_$MD[i] <- score[, 1]
+  weights_$MLD[i] <- score[, 2]
+  
+  write.csv(out_df_peak_, paste0("data/processed/", script_prefix, "_fixed_age_effect_on_peak.csv"))
+  write.csv(weights_, paste0("data/processed/", script_prefix, "_H_peak_BO_weights_with_MD_and_MLD.csv"))
+}
+
+
+weights <- read.csv(paste0("data/processed/", script_prefix, "_H_trough_BO_weights.csv"), row.names = 1)
+
+weights_ <- weights
+weights_$MD <- NA
+weights_$MLD <- NA
+out_df_trough_ <- data.frame()
+for (i in 1 : 5) {
+  print(i)
+  out_df_trough <- get_summary_single_perturbation(prob_trough,prob_peak,prob_mid,slope,offset,
+                                                   prob_of="Trough",weights=weights[i,])
+  out_df_trough$Config <- i
+  out_df_trough_ <- rbind(out_df_trough_, out_df_trough)
+  
+  obs <- density_df[, col_names]
+  sim <- out_df_trough[, col_names]
+  
+  score <- get_sim_logscore_mvnorm(obs, sim)
+  print(score[, 2])
+  
+  weights_$MD[i] <- score[, 1]
+  weights_$MLD[i] <- score[, 2]
+  
+  write.csv(out_df_trough_, paste0("data/processed/", script_prefix, "_fixed_age_effect_on_trough.csv"))
+  write.csv(weights_, paste0("data/processed/", script_prefix, "_H_trough_BO_weights_with_MD_and_MLD.csv"))
+}
+
+
+
+
+
+weight_t <- read.csv(paste0("data/processed/", script_prefix, "_H_trough_BO_weights_with_MD_and_MLD.csv"), row.names = 1)[1:5,]
+weight_p <- read.csv(paste0("data/processed/", script_prefix, "_H_peak_BO_weights_with_MD_and_MLD.csv"), row.names = 1)[1:5,]
+
+weight_t <- weight_t[which.max(weight_t$MLD), ]
+weight_p <- weight_p[which.max(weight_p$MLD), ]
+
+out_df_both <- BO_hypothesis_both(prob_trough,prob_peak,prob_mid,slope,offset,
+                                  ref_df_mean = ref_df_mean, ref_df_sd = ref_df_sd, density_df_z = density_df_z,
+                                  weight_t = weight_t, weight_p = weight_p,
+                                  time_e_t=c(-0.02, 0),age_e_t=c(0,0.005),mix_e_t=c(0, 0.01),
+                                  time_e_p=c(0, 0.01),age_e_p=c(-0.001, 0),mix_e_p=c(-0.01, 0))
+saveRDS(out_df_both, paste0("data/processed/", script_prefix, "_H_both_BO.rds"))
+
+weights <- get_predicted_covariate_weights(out_df_both, col_names = c("time_e_t","age_e_t","mix_e_t","time_e_p","age_e_p","mix_e_p"))
+write.csv(weights, paste0("data/processed/", script_prefix, "_H_both_BO_weights.csv"))
+
+
+
+weights_ <- weights
+weights_$MD <- NA
+weights_$MLD <- NA
+out_df_both_ <- data.frame()
+time_e_t_vec <- as.numeric(weights_$time_e_t)
+age_e_t_vec <- as.numeric(weights_$age_e_t)
+mix_e_t_vec <- as.numeric(weights_$mix_e_t)
+time_e_p_vec <- as.numeric(weights_$time_e_p)
+age_e_p_vec <- as.numeric(weights_$age_e_p)
+mix_e_p_vec <- as.numeric(weights_$mix_e_p)
+for (i in 1 : 5) {
+  print(i)
+  out_df_both <- get_summary_dual_perturbation(prob_trough,prob_peak,prob_mid,slope,offset,
+                                               weight_t=weight_t,weight_p=weight_p,
+                                               time_e_t=time_e_t_vec[i],age_e_t=age_e_t_vec[i],mix_e_t=mix_e_t_vec[i],
+                                               time_e_p=time_e_p_vec[i],age_e_p=age_e_p_vec[i],mix_e_p=mix_e_p_vec[i])
+  out_df_both$Config <- i
+  out_df_both_ <- rbind(out_df_both_, out_df_both)
+  
+  obs <- density_df_z[, colnames(density_df_z)]
+  sim <- out_df_both[, colnames(density_df_z)]
+  sim <- (sim - ref_df_mean[rep(1,nrow(sim)), ]) / ref_df_sd[rep(1,nrow(sim)), ]
+  
+  score <- get_sim_logscore_mvnorm(obs, sim)
+  
+  weights_$MD[i] <- score[, 1]
+  weights_$MLD[i] <- score[, 2]
+}
+write.csv(out_df_both_, paste0("data/processed/", script_prefix, "_fixed_age_effect_on_both.csv"))
+write.csv(weights_, paste0("data/processed/", script_prefix, "_H_both_BO_weights_with_MD_and_MLD.csv"))
+
+
+head(weights_)
+head(weight_t)
+head(weight_p)
+
+

@@ -2474,17 +2474,20 @@ get_summary_dual_perturbation <- function(prob_trough,prob_peak,prob_mid,slope,o
 }
 
 
-get_predicted_covariate_weights <- function(out_df_peak, col_names = c("time_e", "age_e", "mix_e", "intercept")) {
-  y <- unlist(lapply(out_df_peak, function(x) x$History$Value))
-  X <- as.matrix(do.call(rbind, lapply(out_df_peak, function(x) as.data.frame(x$History)[,col_names])))
-  X_scaled <- apply(X, 2, function(col) {
-    (col - min(col)) / (max(col) - min(col))
-  })
-  
-  gp_model <- GP_fit(X_scaled, y)
-  pred <- predict(gp_model, newdata = X_scaled)
-  mu <- pred$Y_hat
-  cbind(X, data.frame(mu = mu))[order(-mu), ]
+get_predicted_covariate_weights <- function(out_df_peak, col_names = c("time_e", "age_e", "mix_e", "intercept"), n = 10) {
+  df <- data.frame()
+  for (i in 1 : n) {
+    y <- out_df_peak[[i]]$History$Value
+    X <- as.matrix(as.data.frame(out_df_peak[[i]]$History)[,col_names])
+    X_scaled <- apply(X, 2, function(col) {
+      (col - min(col)) / (max(col) - min(col))
+    })
+    gp_model <- GP_fit(X_scaled, y)
+    pred <- predict(gp_model, newdata = X_scaled)
+    mu <- pred$Y_hat
+    df <- rbind(df, cbind(X, data.frame(mu = mu, run = i, Rank = rank(-mu))))
+  }
+  df[order(df$Rank),]
 }
 
 
@@ -2552,7 +2555,7 @@ get_sim_logscore_mvnorm <- function(obs_df, sim_df, eps = 1e-8) {
 
 
 
-get_summary_single_perturbation_for_BO <- function(prob_trough,prob_peak,prob_mid,slope,offset,ori_points_z,
+get_summary_single_perturbation_for_BO <- function(prob_trough,prob_peak,prob_mid,slope,offset,ori_points,
                                                    time_e,age_e,mix_e,intercept) {
   # ---- parallel backend ----
   ncore <- 25
@@ -2573,7 +2576,7 @@ get_summary_single_perturbation_for_BO <- function(prob_trough,prob_peak,prob_mi
   
   # ループ回数（例: 1000サンプリング）
   seed_offset <- sample(10000000,1)
-  seeds <- 1 : nrow(ori_points_z)
+  seeds <- 1 : nrow(ori_points)
   
   logfile <- paste0("data/processed/", script_prefix, "_progress_log.txt")
   if (file.exists(logfile)) file.remove(logfile)
@@ -2583,10 +2586,10 @@ get_summary_single_perturbation_for_BO <- function(prob_trough,prob_peak,prob_mi
     set.seed(seed + seed_offset)
     
     comb <- data.frame(
-      Tim = 728, # mean duration of N2 sleep
+      Tim = 1000, # mean duration of N2 sleep
       seed = sample(1000000, 5),
       data.ID = seed,
-      Age = ori_points_z$Age[seed]
+      Age = ori_points$Age[seed]
     )
     
     res <- do.call(rbind, lapply(split(comb, comb$seed), function(comb_row) {
@@ -2611,37 +2614,33 @@ get_summary_single_perturbation_for_BO <- function(prob_trough,prob_peak,prob_mi
 
 
 BO_hypothesis <- function(prob_trough,prob_peak,prob_mid,slope,offset,prob_of="both",
-                          ori_points_mean,ori_points_sd,ori_points_z,
+                          ori_points, model_sum,
                           time_e,age_e,mix_e,intercept,
-                          n_iter = 30, n_run = 5, verbose = 1) {
+                          n_iter = 30, n_run = 10, verbose = 1) {
   
   objective_fun <- function(time_e, age_e, mix_e, intercept) {
     
+    
+    # time_e = 0.3222201;	age_e = 0.2220872;	mix_e = -0.0573977;	intercept = -0.560987
+    # time_e = 0.6651289;	age_e = 1;	mix_e = -0.2445482;	intercept = 0.6383164
+    # time_e = 0.18886600;	age_e = 0.28644958;	mix_e = -0.06476300;	intercept = -0.9089149
+    
     out_df <- get_summary_single_perturbation_for_BO(
       
-      prob_trough,prob_peak,prob_mid,slope,offset,ori_points_z = ori_points_z,
+      prob_trough,prob_peak,prob_mid,slope,offset,ori_points = ori_points,
       time_e = time_e,age_e = age_e,mix_e = mix_e,intercept = intercept
-      
+    
     )
     
-    out_df$data.ID <- ori_points_z$data.ID[out_df$data.ID]
-    out_df$Dim <- paste0(out_df$Phase, "_", out_df$Time_bin)
-    out_df <- out_df %>% pivot_wider(id_cols = c(data.ID, Age), names_from = Dim, values_from = Ratio)
-    
     tb <- 2:6
-    col_names <- paste0(rep(c("Rise_", "Peak_", "Fall_", "Trough_"),each=5),rep(tb,4))
-    obs <- ori_points_z[, col_names]
-    sim <- out_df[, col_names]
-    sim <- (sim - rep(ori_points_mean, each = length(tb) * nrow(sim))) / rep(ori_points_sd, each = length(tb) * nrow(sim))
+    sim <- subset(out_df, Time_bin %in% tb & Phase == prob_of)
+    model <- glmmTMB(Ratio ~ Time_bin * Age, data = sim)
+    y <- as.data.frame(coefficients(summary(model))$cond)
+    emp <- model_sum %>% dplyr::filter(Phase == prob_of)
+    sim$Class <- paste0(sim$Phase, "_", sim$Time_bin)
+    # (ori_points[,c("Age",col_names[grepl(prob_of, col_names)])] %>% pivot_longer(!Age, names_to = "Class", values_to = "Ratio") %>% ggplot(aes(Age, Ratio)) + geom_point() + geom_point(data = sim, color = "red") + facet_grid(~Class))
     
-    if (prob_of %in% c("Rise", "Peak", "Fall", "Trough")) col_names <- col_names[grepl(prob_of,col_names)]
-    obs <- obs[, col_names]
-    sim <- sim[, col_names]
-    
-    ori_mat <- as.matrix(obs)
-    hat_mat <- as.matrix(sim)
-    
-    score <- sqrt(sum((hat_mat - ori_mat)^2, na.rm = T) / (nrow(hat_mat) * ncol(hat_mat) - sum(is.nan(hat_mat))))
+    score <- sqrt(sum(((y$Estimate - emp$mean) / emp$sd)^2))
     
     list(Score = -score, Pred = c(time_e,age_e,mix_e,intercept,score))
   }
@@ -2862,9 +2861,10 @@ simulate_time_age_power_fluctuation_two_phases_v3 <- function(prob_rise = 0.75, 
     res <- reconstruct_from_events(events)
     res_df <- data.frame(Time = res$t_out, y_true = res$x_out)
   }
-  
+  # intercept = 0; age_e     = 0.4; time_e    = 0.5; mix_e     = -0.1
   e_mu <- intercept + age_e * age + time_e * (1:Tim - 0.5) / Tim * 7 + mix_e * age * (1:Tim - 0.5) / Tim * 7
   mu <- 1 + (res_df$y_true + 1) / 2 * inv_logit(e_mu)
+  # plot(mu, type = "l")
   sdlog <- offset + slope * (mu - 1)
   obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
   
@@ -2905,7 +2905,7 @@ simulate_time_age_power_fluctuation_two_phases_v3 <- function(prob_rise = 0.75, 
 }
 
 
-get_summary_single_perturbation_v2 <- function(prob_trough,prob_peak,prob_mid,slope,offset,weights=NULL,ori_points_z = ori_points_z) {
+get_summary_single_perturbation_v2 <- function(prob_trough,prob_peak,prob_mid,slope,offset,weights=NULL,ori_points = ori_points) {
   # ---- parallel backend ----
   ncore <- 25
   cl <- parallel::makeCluster(ncore)
@@ -2924,19 +2924,19 @@ get_summary_single_perturbation_v2 <- function(prob_trough,prob_peak,prob_mid,sl
   })
   
   # ループ回数（例: 1000サンプリング）
-  seeds <- 1:200
+  seeds <- 1:100
   logfile <- paste0("data/processed/", script_prefix, "_progress_log.txt")
   if (file.exists(logfile)) file.remove(logfile)
   
-  out_df <- foreach::foreach(seed = seeds, .combine = rbind) %dopar% {
-    cat(sprintf("[%s] seed=%d start\n", Sys.time(), seed), file = logfile, append = TRUE)
-    set.seed(seed)
+  out_df <- foreach::foreach(seed_config = seeds, .combine = rbind) %dopar% {
+    cat(sprintf("[%s] seed=%d start\n", Sys.time(), seed_config), file = logfile, append = TRUE)
+    set.seed(seed_config)
     
     comb <- data.frame(
-      Tim = 728, # mean duration of N2 sleep
-      seed = sample(10000000, nrow(ori_points_z) * 5),
-      data.ID = rep(ori_points_z$data.ID, each = 5),
-      Age = rep(ori_points_z$Age, each = 5)
+      Tim = 1000, # mean duration of N2 sleep
+      seed = sample(10000000, nrow(ori_points) * 5),
+      data.ID = rep(ori_points$data.ID, each = 5),
+      Age = rep(ori_points$Age, each = 5)
     )
     
     if (is.null(weights)) {
@@ -2959,13 +2959,7 @@ get_summary_single_perturbation_v2 <- function(prob_trough,prob_peak,prob_mid,sl
       )
     }))
     
-    res_sum <- res %>%
-      group_by(Type, Phase, data.ID, Time_bin, Age) %>%
-      summarise(Ratio = mean(Ratio), .groups = "drop")
-    
-    res_sum$Dim <- paste0(res_sum$Phase, "_", res_sum$Time_bin)
-    res_sum <- res_sum %>% pivot_wider(id_cols = c(data.ID, Age), names_from = Dim, values_from = Ratio)
-    res_sum <- res_sum[match(ori_points_z$data.ID, res_sum$data.ID), ]
+    res_sum <- res %>% group_by(Type, Phase, data.ID, Time_bin, Age) %>% summarise(Ratio = mean(Ratio), Run = seed_config, .groups = "drop")
     
     res_sum
   }

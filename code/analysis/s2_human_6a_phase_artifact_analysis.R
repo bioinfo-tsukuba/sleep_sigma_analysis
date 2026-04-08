@@ -14,6 +14,7 @@ library(ggeffects)
 library(doParallel)
 library(foreach)
 library(mgcv)
+library(mvtnorm)
 library(rBayesianOptimization)
 library(GPfit)
 
@@ -60,11 +61,24 @@ NR_sigma_ratio_ori <- NR_sigma_ratio_ori %>% group_by(Phase, data.ID, Time_bin, 
   summarise(Ratio = sum(Ratio), .groups = "drop") %>% group_by(data.ID, episode, Phase) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0)) %>% ungroup()
 
 
-NR_sigma_ratio_ori <- NR_sigma_ratio_ori %>% group_by(Phase, data.ID, Time_bin) %>% summarise(Ratio = mean(Ratio), .groups = "drop")
-NR_sigma_ratio_ori <- NR_sigma_ratio_ori %>% group_by(data.ID, Time_bin) %>% mutate(Ratio = Ratio / sum(Ratio))
-NR_sigma_ratio_ori$Age <- metadata$Age[match(NR_sigma_ratio_ori$data.ID, metadata$Data_ID)]
 
-# write.csv(NR_sigma_ratio_ori, paste0("data/processed/", script_prefix, "_empirical_raw_points.csv"))
+# write.csv(NR_sigma_ratio_ori_sum, paste0("data/processed/", script_prefix, "_empirical_raw_points.csv"))
+
+
+
+model_sum <- read.csv(paste0("data/figure/s2_4b_N2_predicted_mean_phase_proportion_with_age_effect_size_summary_2_to_6_timebin.csv"))
+model_sum$Phase <- factor(model_sum$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+
+set.seed(42)
+density_mat <- apply(model_sum[,c("Estimate", "Std..Error")], 1, function(x) (rnorm(10000, mean = x[1], sd = x[2])))
+colnames(density_mat) <- paste0(rep(c("Rise", "Peak", "Fall", "Trough"), each = 4), "_", rep(c("int", "time", "age", "mix"),2))
+density_df <- as.data.frame(density_mat)
+
+ref_df_mean <- as.data.frame(t(apply(density_df, 2, mean)))
+ref_df_sd <- as.data.frame(t(apply(density_df, 2, sd)))
+
+model_sum$mean <- as.numeric(ref_df_mean)
+model_sum$sd <- as.numeric(ref_df_sd)
 
 tb <- 2:6
 ori_points <- read.csv(paste0("data/processed/", script_prefix, "_empirical_raw_points.csv"), row.names = 1)
@@ -73,197 +87,255 @@ ori_points$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(ori_points$Phase, 
 ori_points$Dim <- paste0(ori_points$Phase, "_", ori_points$Time_bin)
 ori_points <- ori_points %>% pivot_wider(id_cols = c(data.ID, Age), names_from = Dim, values_from = Ratio)
 
-ori_points_mean <- c(mean(as.matrix(ori_points[,grepl("Rise", colnames(ori_points))])), 
-                     mean(as.matrix(ori_points[,grepl("Peak", colnames(ori_points))])), 
-                     mean(as.matrix(ori_points[,grepl("Fall", colnames(ori_points))])), 
-                     mean(as.matrix(ori_points[,grepl("Trough", colnames(ori_points))])))
-ori_points_sd <- c(sd(as.matrix(ori_points[,grepl("Rise", colnames(ori_points))])), 
-                   sd(as.matrix(ori_points[,grepl("Peak", colnames(ori_points))])), 
-                   sd(as.matrix(ori_points[,grepl("Fall", colnames(ori_points))])), 
-                   sd(as.matrix(ori_points[,grepl("Trough", colnames(ori_points))])))
-ori_points_z <- ori_points
-ori_points_z[,-1:-2] <- (ori_points[,-1:-2] - rep(ori_points_mean, each = length(tb) * nrow(ori_points))) / rep(ori_points_sd, each = length(tb) * nrow(ori_points))
-ori_points_z$Age <- (ori_points_z$Age - 50) / 10
+ori_points$Age <- (ori_points$Age - 50) / 10
 
 
-# baseline <- get_summary_single_perturbation(prob_trough,prob_peak,prob_mid,slope,offset,ori_points_mean=ori_points_mean,ori_points_sd=ori_points_sd,ori_points_z=ori_points_z)
-# write.csv(baseline, paste0("data/processed/", script_prefix, "_baseline_RMSE.csv"))
-# mean(baseline$RMSE) # 1.602553
-# sd(baseline$RMSE) # 0.01540992
 
+out_df_peak <- BO_hypothesis(prob_trough,prob_peak,prob_mid,slope,offset,prob_of="Peak",
+                             ori_points = ori_points, model_sum = model_sum,
+                             time_e = c(-1,1), age_e = c(-1,1), mix_e = c(-1,1), intercept = c(-2,2))
+saveRDS(out_df_peak, paste0("data/processed/", script_prefix, "_H_peak_BO.rds"))
+weights <- get_predicted_covariate_weights(out_df_peak, col_names = c("time_e", "age_e", "mix_e", "intercept"))
+write.csv(weights, paste0("data/processed/", script_prefix, "_H_peak_BO_weights.csv"))
 
+out_df_trough <- BO_hypothesis(prob_trough,prob_peak,prob_mid,slope,offset,prob_of="Trough",
+                               ori_points = ori_points, model_sum = model_sum,
+                               time_e = c(-1,1), age_e = c(-1,1), mix_e = c(-1,1), intercept = c(-2,2))
+saveRDS(out_df_trough, paste0("data/processed/", script_prefix, "_H_trough_BO.rds"))
+weights <- get_predicted_covariate_weights(out_df_trough, col_names = c("time_e", "age_e", "mix_e", "intercept"))
+write.csv(weights, paste0("data/processed/", script_prefix, "_H_trough_BO_weights.csv"))
 
 out_df_rise <- BO_hypothesis(prob_trough,prob_peak,prob_mid,slope,offset,prob_of="Rise",
-                             ori_points_mean = ori_points_mean, ori_points_sd = ori_points_sd, ori_points_z = ori_points_z,
+                             ori_points = ori_points, model_sum = model_sum,
                              time_e = c(-1,1), age_e = c(-1,1), mix_e = c(-1,1), intercept = c(-2,2))
 saveRDS(out_df_rise, paste0("data/processed/", script_prefix, "_H_rise_BO.rds"))
 weights <- get_predicted_covariate_weights(out_df_rise, col_names = c("time_e", "age_e", "mix_e", "intercept"))
 write.csv(weights, paste0("data/processed/", script_prefix, "_H_rise_BO_weights.csv"))
 
-
 out_df_fall <- BO_hypothesis(prob_trough,prob_peak,prob_mid,slope,offset,prob_of="Fall",
-                             ori_points_mean = ori_points_mean, ori_points_sd = ori_points_sd, ori_points_z = ori_points_z,
+                             ori_points = ori_points, model_sum = model_sum,
                              time_e = c(-1,1), age_e = c(-1,1), mix_e = c(-1,1), intercept = c(-2,2))
 saveRDS(out_df_fall, paste0("data/processed/", script_prefix, "_H_fall_BO.rds"))
 weights <- get_predicted_covariate_weights(out_df_fall, col_names = c("time_e", "age_e", "mix_e", "intercept"))
 write.csv(weights, paste0("data/processed/", script_prefix, "_H_fall_BO_weights.csv"))
 
 
-out_df_trough <- BO_hypothesis(prob_trough,prob_peak,prob_mid,slope,offset,prob_of="Trough",
-                               ori_points_mean = ori_points_mean, ori_points_sd = ori_points_sd, ori_points_z = ori_points_z,
-                               time_e = c(-1,1), age_e = c(-1,1), mix_e = c(-1,1), intercept = c(-2,2))
-saveRDS(out_df_trough, paste0("data/processed/", script_prefix, "_H_trough_BO.rds"))
-weights <- get_predicted_covariate_weights(out_df_trough, col_names = c("time_e", "age_e", "mix_e", "intercept"))
-write.csv(weights, paste0("data/processed/", script_prefix, "_H_trough_BO_weights.csv"))
-
-
-out_df_peak <- BO_hypothesis(prob_trough,prob_peak,prob_mid,slope,offset,prob_of="Peak",
-                             ori_points_mean = ori_points_mean, ori_points_sd = ori_points_sd, ori_points_z = ori_points_z,
-                             time_e = c(-1,1), age_e = c(-1,1), mix_e = c(-1,1), intercept = c(-2,2))
-saveRDS(out_df_peak, paste0("data/processed/", script_prefix, "_H_peak_BO.rds"))
-weights <- get_predicted_covariate_weights(out_df_peak, col_names = c("time_e", "age_e", "mix_e", "intercept"))
-write.csv(weights, paste0("data/processed/", script_prefix, "_H_peak_BO_weights.csv"))
-
-
-out_df_all <- BO_hypothesis(prob_trough,prob_peak,prob_mid,slope,offset,prob_of="all",
-                            ori_points_mean = ori_points_mean, ori_points_sd = ori_points_sd, ori_points_z = ori_points_z,
-                            time_e = c(-1,1), age_e = c(-1,1), mix_e = c(-1,1), intercept = c(-2,2))
-saveRDS(out_df_all, paste0("data/processed/", script_prefix, "_H_all_BO.rds"))
-weights <- get_predicted_covariate_weights(out_df_all, col_names = c("time_e", "age_e", "mix_e", "intercept"))
-write.csv(weights, paste0("data/processed/", script_prefix, "_H_all_BO_weights.csv"))
-
-
-out_df_ <- data.frame()
-for (motif in c("Baseline", "all", "rise", "peak", "fall", "trough")) {
-  weights <- read.csv(paste0("data/processed/", script_prefix, "_H_", motif, "_BO_weights.csv"), row.names = 1)
+eps <- 1e-6
+res <- data.frame()
+tb <- 2:6
+n_subj <- 247
+col_names <- paste0(rep(c("Rise_", "Peak_", "Fall_", "Trough_"),each=5),rep(tb,4))
+for (motif in c("Baseline", "rise", "peak", "fall", "trough")) {
   print(motif)
   i <- 1
-  while (i < 6) {
+  while (i < 3) {
     print(i)
     if (motif == "Baseline") {
-      out_df <- get_summary_single_perturbation_v2(prob_trough,prob_peak,prob_mid,slope,offset,ori_points_z=ori_points_z)
-      i <- 5
+      out_df <- get_summary_single_perturbation_v2(prob_trough,prob_peak,prob_mid,slope,offset,ori_points=ori_points)
+      i <- 3
     } else {
-      out_df <- get_summary_single_perturbation_v2(prob_trough,prob_peak,prob_mid,slope,offset,weights=weights[i,],ori_points_z=ori_points_z)
+      weights <- read.csv(paste0("data/processed/", script_prefix, "_H_", motif, "_BO_weights.csv"), row.names = 1)
+      weights <- subset(weights, Rank == 1)
+      weights <- weights[order(-weights$mu),]
+      out_df <- get_summary_single_perturbation_v2(prob_trough,prob_peak,prob_mid,slope,offset,weights=weights[i,],ori_points=ori_points)
     }
-    out_df$Config <- i
-    out_df$Loss <- motif
-    out_df_ <- rbind(out_df_, out_df)
-    write.csv(out_df_, paste0("data/processed/", script_prefix, "_perturbation_sampling.csv"))
+    
+    df <- out_df
+    
+    for (phase in c("Rise", "Peak", "Fall", "Trough")) {
+      for (run in 1:100) {
+        sim <- subset(df, Run == run & Phase == phase & Time_bin %in% tb)
+        model <- glmmTMB(Ratio ~ Time_bin * Age, data = sim)
+        y <- as.data.frame(coefficients(summary(model))$cond)
+        emp <- model_sum %>% dplyr::filter(Phase == phase)
+        sim$Class <- paste0(sim$Phase, "_", sim$Time_bin)
+        score <- sqrt(sum(((y$Estimate - emp$mean) / emp$sd)^2) / nrow(y))
+        res <- rbind(res, data.frame(Config = i, Sample = run, Constrain = str_to_title(motif), Target = phase, RMSE = score))
+      }
+    }
     i <- i + 1
   }
 }
 
+write.csv(res, paste0("data/processed/", script_prefix, "_RMSE_five_configs.csv"))
 
-col_names <- c("Peak_intercept", "Peak_time", "Peak_age", "Peak_mix", "Trough_intercept", "Trough_time", "Trough_age", "Trough_mix")
-weights <- read.csv(paste0("data/processed/", script_prefix, "_H_peak_BO_weights.csv"), row.names = 1)
 
-weights_ <- weights
-weights_$MD <- NA
-weights_$MLD <- NA
-out_df_peak_ <- data.frame()
-for (i in 1 : 5) {
-  print(i)
-  out_df_peak <- get_summary_single_perturbation(prob_trough,prob_peak,prob_mid,slope,offset,
-                                                 prob_of="Peak",weights=weights[i,])
-  out_df_peak$Config <- i
-  out_df_peak_ <- rbind(out_df_peak_, out_df_peak)
+
+res <- data.frame()
+for (i in 1:100) {
+  set.seed(i)
+  subset_df <- NR_sigma_ratio_ori %>%
+    group_by(data.ID) %>%
+    group_modify(~{
+      episodes <- unique(.x$episode)
+      sampled_episodes <- sample(episodes, size = ceiling(0.6 * length(episodes)))
+      .x %>% filter(episode %in% sampled_episodes, Time_bin %in% 2:6)
+    }) %>%
+    ungroup()
+  subset_df <- subset_df %>% group_by(Phase, data.ID, Time_bin) %>% summarise(Ratio = mean(Ratio), .groups = "drop")
+  subset_df <- subset_df %>% group_by(data.ID, Time_bin) %>% mutate(Ratio = Ratio / sum(Ratio))
+  subset_df$Age <- (metadata$Age[match(subset_df$data.ID, metadata$Data_ID)] - 50) / 10
   
-  obs <- density_df[, col_names]
-  sim <- out_df_peak[, col_names]
-  
-  score <- get_sim_logscore_mvnorm(obs, sim)
-  print(score[, 2])
-  weights_$MD[i] <- score[, 1]
-  weights_$MLD[i] <- score[, 2]
-  
-  write.csv(out_df_peak_, paste0("data/processed/", script_prefix, "_fixed_age_effect_on_peak.csv"))
-  write.csv(weights_, paste0("data/processed/", script_prefix, "_H_peak_BO_weights_with_MD_and_MLD.csv"))
+  for (phase in 1:4) {
+    sim <- subset(subset_df, Phase == phase)
+    model <- glmmTMB(Ratio ~ Time_bin * Age, data = sim)
+    y <- as.data.frame(coefficients(summary(model))$cond)
+    emp <- model_sum %>% dplyr::filter(Phase == c("Rise","Peak","Fall","Trough")[phase])
+    sim$Class <- paste0(sim$Phase, "_", sim$Time_bin)
+    score <- sqrt(sum(((y$Estimate - emp$mean) / emp$sd)^2) / nrow(y))
+    res <- rbind(res, data.frame(Config = i, Sample = i, Constrain = "Bootstrap", Target = c("Rise","Peak","Fall","Trough")[phase], RMSE = score))
+  }
 }
 
+write.csv(res, paste0("data/processed/", script_prefix, "_RMSE_bootstrap.csv"))
 
-weights <- read.csv(paste0("data/processed/", script_prefix, "_H_trough_BO_weights.csv"), row.names = 1)
 
-weights_ <- weights
-weights_$MD <- NA
-weights_$MLD <- NA
-out_df_trough_ <- data.frame()
-for (i in 1 : 5) {
-  print(i)
-  out_df_trough <- get_summary_single_perturbation(prob_trough,prob_peak,prob_mid,slope,offset,
-                                                   prob_of="Trough",weights=weights[i,])
-  out_df_trough$Config <- i
-  out_df_trough_ <- rbind(out_df_trough_, out_df_trough)
+
+res <- read.csv(paste0("data/processed/", script_prefix, "_RMSE_five_configs.csv"))
+res_2 <- read.csv(paste0("data/processed/", script_prefix, "_RMSE_bootstrap.csv"))
+
+res_sum_all <- res %>%
+  group_by(Constrain, Config, Target) %>%
+  summarise(
+    mean = mean(RMSE),
+    sd = sd(RMSE),
+    rank_weight = ifelse(grepl(unique(Target), unique(Constrain)), mean, 1000000),
+    .groups = "drop"
+  )
+
+res_sum_config <- res_sum_all %>%
+  group_by(Constrain) %>%
+  mutate(Rank = rank(rank_weight, ties.method = "min")) %>%
+  filter(Rank == 1) %>%
+  ungroup()
+
+res_sum <- res %>%
+  filter(paste0(Constrain, "_", Config) %in%
+           paste0(res_sum_config$Constrain, "_", res_sum_config$Config))
+
+bootstrap_ref <- res_2 %>%
+  group_by(Target) %>%
+  summarise(
+    ref_mean = mean(RMSE),
+    ref_sd = sd(RMSE),
+    .groups = "drop"
+  )
+
+combined <- bind_rows(res_sum, res_2) %>%
+  left_join(bootstrap_ref, by = "Target")
+
+combined$rel_mean <- combined$ref_mean / combined$RMSE
+
+write.csv(combined, paste0("data/figure/", script_prefix, "_RMSE_comparison.csv"))
+
+
+
+res <- list()
+tb <- 2:6
+n_subj <- 247
+col_names <- paste0(rep(c("Rise_", "Peak_", "Fall_", "Trough_"),each=5),rep(tb,4))
+
+for (motif in c("Baseline", "rise", "peak", "fall", "trough")) {
+  print(motif)
   
-  obs <- density_df[, col_names]
-  sim <- out_df_trough[, col_names]
+  if (motif == "Baseline") {
+    out_df <- get_summary_single_perturbation_v2(prob_trough,prob_peak,prob_mid,slope,offset,ori_points=ori_points)
+  } else {
+    weights <- read.csv(paste0("data/processed/", script_prefix, "_H_", motif, "_BO_weights.csv"), row.names = 1)
+    weights <- subset(weights, Rank == 1)
+    weights <- weights[order(-weights$mu),]
+    i <- res_sum_config$Config[res_sum_config$Constrain == str_to_title(motif)]
+    out_df <- get_summary_single_perturbation_v2(prob_trough,prob_peak,prob_mid,slope,offset,weights=weights[i,],ori_points=ori_points)
+  }
   
-  score <- get_sim_logscore_mvnorm(obs, sim)
-  print(score[, 2])
-  
-  weights_$MD[i] <- score[, 1]
-  weights_$MLD[i] <- score[, 2]
-  
-  write.csv(out_df_trough_, paste0("data/processed/", script_prefix, "_fixed_age_effect_on_trough.csv"))
-  write.csv(weights_, paste0("data/processed/", script_prefix, "_H_trough_BO_weights_with_MD_and_MLD.csv"))
+  res[[motif]] <- out_df
 }
 
+saveRDS(res, paste0("data/processed/", script_prefix, "_perturbation_sampling.rds"))
 
 
 
+ori_points <- read.csv(paste0("data/processed/", script_prefix, "_empirical_raw_points.csv"), row.names = 1)
+ori_points$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(ori_points$Phase, 1:4)]
+ori_points$Age <- (ori_points$Age - 50) / 10
+ori_points$Type <- "Empirical"
+res <- readRDS(paste0("data/processed/", script_prefix, "_perturbation_sampling.rds"))
 
-weight_t <- read.csv(paste0("data/processed/", script_prefix, "_H_trough_BO_weights_with_MD_and_MLD.csv"), row.names = 1)[1:5,]
-weight_p <- read.csv(paste0("data/processed/", script_prefix, "_H_peak_BO_weights_with_MD_and_MLD.csv"), row.names = 1)[1:5,]
-
-weight_t <- weight_t[which.max(weight_t$MLD), ]
-weight_p <- weight_p[which.max(weight_p$MLD), ]
-
-out_df_both <- BO_hypothesis_both(prob_trough,prob_peak,prob_mid,slope,offset,
-                                  ref_df_mean = ref_df_mean, ref_df_sd = ref_df_sd, density_df_z = density_df_z,
-                                  weight_t = weight_t, weight_p = weight_p,
-                                  time_e_t=c(-0.02, 0),age_e_t=c(0,0.005),mix_e_t=c(0, 0.01),
-                                  time_e_p=c(0, 0.01),age_e_p=c(-0.001, 0),mix_e_p=c(-0.01, 0))
-saveRDS(out_df_both, paste0("data/processed/", script_prefix, "_H_both_BO.rds"))
-
-weights <- get_predicted_covariate_weights(out_df_both, col_names = c("time_e_t","age_e_t","mix_e_t","time_e_p","age_e_p","mix_e_p"))
-write.csv(weights, paste0("data/processed/", script_prefix, "_H_both_BO_weights.csv"))
-
-
-
-weights_ <- weights
-weights_$MD <- NA
-weights_$MLD <- NA
-out_df_both_ <- data.frame()
-time_e_t_vec <- as.numeric(weights_$time_e_t)
-age_e_t_vec <- as.numeric(weights_$age_e_t)
-mix_e_t_vec <- as.numeric(weights_$mix_e_t)
-time_e_p_vec <- as.numeric(weights_$time_e_p)
-age_e_p_vec <- as.numeric(weights_$age_e_p)
-mix_e_p_vec <- as.numeric(weights_$mix_e_p)
-for (i in 1 : 5) {
-  print(i)
-  out_df_both <- get_summary_dual_perturbation(prob_trough,prob_peak,prob_mid,slope,offset,
-                                               weight_t=weight_t,weight_p=weight_p,
-                                               time_e_t=time_e_t_vec[i],age_e_t=age_e_t_vec[i],mix_e_t=mix_e_t_vec[i],
-                                               time_e_p=time_e_p_vec[i],age_e_p=age_e_p_vec[i],mix_e_p=mix_e_p_vec[i])
-  out_df_both$Config <- i
-  out_df_both_ <- rbind(out_df_both_, out_df_both)
-  
-  obs <- density_df_z[, colnames(density_df_z)]
-  sim <- out_df_both[, colnames(density_df_z)]
-  sim <- (sim - ref_df_mean[rep(1,nrow(sim)), ]) / ref_df_sd[rep(1,nrow(sim)), ]
-  
-  score <- get_sim_logscore_mvnorm(obs, sim)
-  
-  weights_$MD[i] <- score[, 1]
-  weights_$MLD[i] <- score[, 2]
+out_df <- data.frame()
+for (i in names(res)[-1]){
+  ori_df <- subset(ori_points, Phase == str_to_title(i) & Time_bin %in% 2:6)
+  df <- subset(res[[i]], Run == 1 & Phase == str_to_title(i) & Time_bin %in% 2:6)[,colnames(ori_df)]
+  df$Type <- str_to_title(i)
+  out_df <- rbind(out_df, ori_df, df)
 }
-write.csv(out_df_both_, paste0("data/processed/", script_prefix, "_fixed_age_effect_on_both.csv"))
-write.csv(weights_, paste0("data/processed/", script_prefix, "_H_both_BO_weights_with_MD_and_MLD.csv"))
+
+write.csv(out_df, paste0("data/figure/", script_prefix, "_raw_points_simulated.csv"))
 
 
-head(weights_)
-head(weight_t)
-head(weight_p)
+
+res <- readRDS(paste0("data/processed/", script_prefix, "_perturbation_sampling.rds"))
+
+out_df <- data.frame()
+for (i in names(res)[-1]){
+  for (phase in c("Rise", "Peak", "Fall", "Trough")) {
+    df <- subset(res[[i]], Run == 1 & Phase == phase & Time_bin %in% 2:6)[,colnames(ori_df)]
+    
+    model <- glmmTMB(Ratio ~ Time_bin * Age, data = df)
+    y <- as.data.frame(coefficients(summary(model))$cond)
+    emp <- model_sum %>% dplyr::filter(Phase == phase)
+    y$Est_scaled <- (y$Estimate - emp$mean) / emp$sd
+  }
+  
+  
+  df$Type <- str_to_title(i)
+  out_df <- rbind(out_df, ori_df, df)
+}
+
+write.csv(out_df, paste0("data/figure/", script_prefix, "_raw_points_simulated.csv"))
+
+
+
+exp_df <- data.frame()
+
+for (age in c(-3, 5)) {
+  Tim <- 1000
+  seed <- 1
+  
+  prob_mat <- matrix(c(prob_mid, 1 - prob_mid,0,0,
+                       0,prob_peak, 1 - prob_peak,0,
+                       0,0,prob_mid, 1 - prob_mid,
+                       1 - prob_trough, 0,0, prob_trough), 
+                     byrow = T, ncol = 4)
+  rownames(prob_mat) <- c("Rise", "Peak", "Fall", "Trough")
+  
+  states <- c("Trough")
+  
+  set.seed(abs(age))
+  for (i in 1 : (Tim - 1)) {
+    states <- c(states, c("Rise", "Peak", "Fall", "Trough")[sample(4,1,prob = prob_mat[states[i],])])
+  }
+  events <- data.frame(time = 1:Tim, label = states)
+  if (length(unique(states)) == 1) {
+    res_df <- data.frame(Time = 1 : Tim, y_true = c(1, -1)[match(states, c("Peak", "Trough"))])
+  } else {
+    res <- reconstruct_from_events(events)
+    res_df <- data.frame(Time = res$t_out, y_true = res$x_out)
+  }
+  mu <- 1 + (res_df$y_true + 1) / 2
+  exp_df <- rbind(exp_df, data.frame(Age = age, mu = mu, Time = 1 : Tim, Type = "Baseline"))
+  
+  weights <- read.csv(paste0("data/processed/", script_prefix, "_H_peak_BO_weights.csv"), row.names = 1)
+  weights <- subset(weights, Rank == 1)
+  weights <- weights[order(-weights$mu),]
+  
+  intercept = weights$intercept[1]; age_e     = weights$age_e[1]; time_e    = weights$time_e[1]; mix_e     = weights$mix_e[1]
+  e_mu <- intercept + age_e * age + time_e * (1:Tim - 0.5) / Tim * 7 + mix_e * age * (1:Tim - 0.5) / Tim * 7
+  mu <- 1 + (res_df$y_true + 1) / 2 * inv_logit(e_mu)
+  
+  exp_df <- rbind(exp_df, data.frame(Age = age, mu = mu, Time = 1 : Tim, Type = "Perturbed"))
+}
+
+write.csv(exp_df, paste0("data/figure/", script_prefix, "_perturbation_example.csv"))
+
 
 
