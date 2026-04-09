@@ -116,23 +116,35 @@ g4 <- wrap_elements(full = wrap_plots(plot2, nrow = 1))
 
 
 
-
 combined <- read.csv(paste0("data/figure/", script_prefix, "_RMSE_comparison.csv"))
 combined$Constrain[combined$Constrain == "Bootstrap"] <- "Emp. subsampling"
 combined$Constrain[combined$Constrain %in% c("Rise","Peak","Fall","Trough")] <- paste0("scenario ", combined$Constrain[combined$Constrain %in% c("Rise","Peak","Fall","Trough")])
 combined$Target <- paste0(ifelse(combined$Target == "Rise", "RMSE for ", "for "), combined$Target, " %")
-g5 <- ggplot(combined, 
-       aes(factor(Constrain, levels = c("Emp. subsampling", "scenario Rise","scenario Peak","scenario Fall","scenario Trough","Baseline")), 1 / rel_mean, 
-           color = factor(Constrain, levels = c("Emp. subsampling", "scenario Rise","scenario Peak","scenario Fall","scenario Trough","Baseline")), 
-           group = factor(Constrain, levels = c("Emp. subsampling", "scenario Rise","scenario Peak","scenario Fall","scenario Trough","Baseline")))) +
-  geom_hline(yintercept = 1, linetype = "dashed") +
+combined$Constrain <- factor(combined$Constrain, levels = c("Emp. subsampling", "scenario Rise","scenario Peak","scenario Fall","scenario Trough","Baseline"))
+
+result <- read.csv(paste0("data/stat/", script_prefix, "_RMSE_based_reproducibility_summary.csv"))
+result$Target <- paste0(ifelse(result$Target == "Rise", "RMSE for ", "for "), result$Target, " %")
+result$rel_threshold <- result$threshold / rep(subset(combined, Sample == 1)$ref_mean[c(3,2,1,4)], 6)
+result$Constrain[result$Constrain == "Bootstrap"] <- "Emp. subsampling"
+result$Constrain[result$Constrain %in% c("Rise","Peak","Fall","Trough")] <- paste0("scenario ", result$Constrain[result$Constrain %in% c("Rise","Peak","Fall","Trough")])
+
+ref_combind <- combined %>% group_by(Constrain, Target) %>% summarise(m = max(1 / rel_mean))
+result$y <- ref_combind$m[rep(c(2,3,1,4),6) + rep(c(5,0,3,2,1,4),each=4) * 4]
+result$Constrain <- factor(result$Constrain, levels = c("Emp. subsampling", "scenario Rise","scenario Peak","scenario Fall","scenario Trough","Baseline"))
+
+g5 <- ggplot(combined, aes(Constrain, 1 / rel_mean, color = Constrain, group = Constrain)) +
+  geom_hline(yintercept = 1, linewidth = 0.5) +
+  geom_hline(aes(yintercept = rel_threshold), result, linetype = "dashed", linewidth = 0.25) +
   geom_jitter(width = 0.3, size = 0.1) + 
   geom_text(aes(5.5, 0.65, label = round(ref_mean, 3)), subset(combined, Sample == 1 & Constrain == "Emp. subsampling"), size = 3) +
+  geom_text(aes(y=y*1.2, label = paste0(round(prop_within / 0.95 * 100,1), "%")), 
+            subset(result, prop_within > 0.01 & prop_within < 0.95), 
+            angle = 90, color = "gray10", size = 3, hjust = 0) +
   facet_grid(~factor(Target, levels = c("RMSE for Rise %","for Peak %","for Fall %","for Trough %"))) + 
   theme_classic(base_size = 12) + theme(axis.text.x = element_blank(), axis.title.x = element_blank(), axis.ticks.x = element_blank()) +
   scale_color_manual(values = c("black", "gray50", "orange", "gray80", "skyblue", "gray92"), name = "") +
   scale_y_continuous(name = "       RMSE normalized by mean\n       emp. subsampling RMSE", trans = "log2", 
-                     breaks = c(1/9,1/3,1,3,9,27), labels = c("1/9", "1/3", "1", "3", "9","27")) +
+                     breaks = c(1/9,1/3,1,3,9,27), labels = c("1/9", "1/3", "1", "3", "9","27"), limits = c(1/9,54)) +
   theme(strip.background = element_rect(color = NA), strip.text = element_text(size = 10), 
         legend.box.margin = margin(b = -15), legend.position = "top") +
   guides(color = guide_legend(override.aes = list(size = 2)))

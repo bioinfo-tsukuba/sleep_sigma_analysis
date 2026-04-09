@@ -229,6 +229,29 @@ combined$rel_mean <- combined$ref_mean / combined$RMSE
 write.csv(combined, paste0("data/figure/", script_prefix, "_RMSE_comparison.csv"))
 
 
+combined <- read.csv(paste0("data/figure/", script_prefix, "_RMSE_comparison.csv"), row.names = 1)
+combined_sum <- combined %>% group_by(Constrain, Target) %>% summarise(mean = mean(RMSE), sd = sd(RMSE))
+write.csv(combined_sum, paste0("data/stat/", script_prefix, "_RMSE_comparison_summary.csv"))
+
+
+threshold_df <- combined %>%
+  dplyr::filter(Constrain == "Bootstrap") %>%
+  dplyr::group_by(Target) %>%
+  dplyr::summarise(threshold = quantile(RMSE, 0.95), .groups = "drop")
+
+result <- combined %>%
+  dplyr::left_join(threshold_df, by = "Target") %>%
+  dplyr::group_by(Constrain, Target) %>%
+  dplyr::summarise(
+    n = dplyr::n(),
+    n_within = sum(RMSE <= threshold),
+    prop_within = mean(RMSE <= threshold),
+    threshold = unique(threshold),
+    .groups = "drop"
+  )
+
+write.csv(result, paste0("data/stat/", script_prefix, "_RMSE_based_reproducibility_summary.csv"))
+
 
 res <- list()
 tb <- 2:6
