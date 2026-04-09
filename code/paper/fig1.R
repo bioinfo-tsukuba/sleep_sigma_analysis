@@ -723,8 +723,8 @@ source(paste0("code/analysis/s0_functions.R"))
     scale_fill_manual(values = c("pink", "skyblue", "gray70"),
                       name = "MIO",
                       labels = c("via Loess → MIO*", "via band-pass", "via ...")) +
-    ggtitle(expression(MIO~performance~'for'~italic(M)[ref]~recovery)) + ylim(0,1) +
-    theme(plot.title = element_text(hjust = 0, size = 10)) +
+    ggtitle(expression(MIO~performance~(italic(M)[ref]~vs~italic(M)[sim]))) + ylim(0,1) +
+    theme(plot.title = element_text(hjust = 0, size = 10), legend.text = element_text(size = 10)) +
     theme(
       legend.key.size = unit(0.4, "lines"),
       legend.key.width = unit(0.4, "lines"),
