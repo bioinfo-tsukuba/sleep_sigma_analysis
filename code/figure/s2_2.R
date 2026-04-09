@@ -318,8 +318,8 @@ g17 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "
                            "gray10", "gray95")) + 
   theme_minimal(base_size = 12) +
   facet_wrap(~Type, nrow = 1) +
-  labs(x = expression("Phase motifs of processed " ~ sigma[~~sim]),
-      y = expression("Phase motifs of " ~ sigma[~~ref])) + guides(color = "none")
+  labs(x = expression(italic(M)[sim]),
+      y = expression(italic(M)[ref])) + guides(color = "none")
 
 g15 <- ggplot(subset(d1, Metric == "F1"), aes(Span, mean, fill = mean == max(mean))) + 
   geom_bar(stat = "identity") + 
@@ -346,6 +346,23 @@ ggsave(paste0("figure/", script_prefix, "_4_confusion_matrix.png"),
 
 
 
+g17 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")), 
+                         factor(Event_true, levels = c("Rise", "Peak", "Fall", "Trough")[4:1]), 
+                         fill = mean)) + 
+  geom_tile() + 
+  scale_fill_viridis_c(option = "E", label = scales::label_percent(accuracy = 1), name = "Mean density    ",
+                       breaks = c(0,0.25,0.5), limits = c(0,0.5)) +
+  geom_text(aes(label = round(100 * mean, 2), color = mean), size = 3,
+            color = ifelse(cm_df$Event_true == "Trough" & 
+                             cm_df$Event_pred == "Trough",
+                           "gray10", "gray95")) + 
+  theme_minimal(base_size = 12) +
+  facet_wrap(~Type, nrow = 1) +
+  labs(x = expression(italic(M)[sim]),
+       y = expression(italic(M)[ref])) + guides(color = "none") +
+  theme(legend.position = "top", legend.box.margin = margin(b = -20)) +
+  guides(fill = guide_colorbar(direction = "horizontal", barheight = unit(0.5, "lines"), barwidth = unit(4, "lines")))
+
 out_df <- read.csv("data/figure/s2_2a_loess_vs_baseline_pareto_seed.csv")
 out_df$linetype <- ifelse(grepl("rule", out_df$Type), "solid", "none")
 out_df$Method <- gsub(" \\+ rule", "", out_df$Type)
@@ -353,15 +370,36 @@ g2 <- ggplot(subset(out_df, Metric != "Delta phi" & seed == 6),
              aes(Type, mean, ymin = mean - sd, ymax = mean + sd, fill = Type)) +
   geom_bar(stat = "identity") + facet_grid(~Metric) +
   geom_errorbar(width = 0.1, position = position_dodge(width = 0.9)) + 
-  scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "ME via",
-                    labels = c("Baseline", "Baseline\n+ correction", "Loess", "Loess\n+ correction")) +
-  theme_minimal(base_size = 12) +
+  scale_fill_manual(values = c("gray90", "gray70", "#FFE0E5", "#CC9AA2"), name = "",
+                    labels = c("Baseline", "Baseline\n+ correction   ", "MIO via Loess", "MIO via\nLoess + correction")) +
+  theme_minimal(base_size = 12) + xlab(" ") +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
-  theme(axis.text.x = element_blank(), axis.title.x = element_blank()) +
-  ylab(expression("Mean" %+-% "s.d."))
+  theme(axis.text.x = element_blank(), legend.position = "top") +
+  ylab(expression("Mean" %+-% "s.d.")) +
+  guides(fill = guide_legend(nrow = 2)) +
+  theme(
+    legend.spacing.x = unit(0.15, "lines"),
+    legend.text = element_text(lineheight = 0.8),
+    legend.margin = margin(0, 0, 0, 0),
+    legend.box.margin = margin(0, 0, 0, 0)
+  )
 
-p9 <- (g2 | g17) +
-  plot_layout(widths = c(1,1.5)) +
+g15 <- ggplot(subset(d1, Metric == "F1"), aes(Span, mean, fill = mean == max(mean))) + 
+  geom_bar(stat = "identity") + 
+  scale_fill_manual(values = c("gray10", "red")) + 
+  scale_y_continuous(breaks = seq(0,0.6,0.1),limits = c(0,0.6)) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle("\n\nLoess + correction") + 
+  theme_minimal(base_size = 12) + theme(plot.title = element_text(size = 10), axis.title.y = element_blank(), axis.text.y = element_blank())
+
+g16 <- ggplot(subset(d2, Metric == "F1"), aes(Span, mean, fill = mean == max(mean))) + 
+  geom_bar(stat = "identity") + 
+  scale_fill_manual(values = c("gray10", "red")) + 
+  scale_y_continuous(breaks = seq(0,0.6,0.1),limits = c(0,0.6)) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle("\n\nLoess") + theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(size = 10))
+
+p9 <- (wrap_elements(full = g2) | wrap_elements(full = g17) | wrap_elements(full = g16 | g15)) +
+  plot_layout(widths = c(1,1.2,1.2)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 

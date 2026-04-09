@@ -1,3 +1,4 @@
+library(ggrepel)
 library(ggplot2)
 library(patchwork)
 library(dplyr)
@@ -639,7 +640,7 @@ source(paste0("code/analysis/s0_functions.R"))
                hjust = 0.5, vjust = 1, alpha = 0.5) +
     geom_text(aes(label = label),
               data.frame(x = c(7.35,8.6,8), y = c(-1.85,-1.8,-1.6),
-                         label = c("sigma", "italic(M)", "MIO")), 
+                         label = c("sigma", "italic(M)", "'MIO*'")), 
               parse = T) +
     geom_path(data = data.frame(x = c(7.575,8.4),y = -1.8), 
               linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
@@ -721,10 +722,9 @@ source(paste0("code/analysis/s0_functions.R"))
     theme(axis.title.x = element_blank(), axis.text.x = element_blank(), axis.ticks.x = element_blank()) +
     scale_fill_manual(values = c("pink", "skyblue", "gray70"),
                       name = "MIO",
-                      labels = c("via Loess", "via band-pass", "via ...")) +
+                      labels = c("via Loess → MIO*", "via band-pass", "via ...")) +
     ggtitle(expression(MIO~performance~'for'~italic(M)[ref]~recovery)) + ylim(0,1) +
-    theme(legend.text = element_text(hjust = 0, size = 11), 
-          plot.title = element_text(hjust = 0, size = 10)) +
+    theme(plot.title = element_text(hjust = 0, size = 10)) +
     theme(
       legend.key.size = unit(0.4, "lines"),
       legend.key.width = unit(0.4, "lines"),
@@ -893,5 +893,130 @@ source(paste0("code/analysis/s0_functions.R"))
   
   
   ggsave(paste0("figure/0s_fig_2_BO_summary.png"), plot = p5, width = 11, height = 8)
+}
+
+# main fig 2
+{
+  script_prefix <- "s1_3a"
+  
+  # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+  col8 <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+  
+  simu_dist <- read.csv(paste0("data/figure/s1_3_NR_sigma_simulated_at_best_parameter.csv"))
+  
+  g1 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), Power, fill = Type)) + 
+    geom_boxplot(outlier.size = 0.1, linewidth = 0.25) +
+    theme_minimal(base_size = 12) + ylab(paste0("Power (a.u.)")) +
+    scale_x_discrete(label = c(0,rep("",5),30,rep("",5),60,rep("",5),90,rep("",2)), name = "mHz") +
+    coord_cartesian(ylim = c(0, 20)) +
+    theme(legend.position = c(1,1), legend.justification = c(1,0.7)) +
+    scale_fill_manual(values = c("orange", "lightblue"), name = "",
+                      labels = c("Empirical\n(n=9; 1,183 SPFs)", "Simulated\n(1,200 SPFs)")) +
+    theme(plot.title = element_text(size = 12, hjust = 0.5)) +
+    ggtitle("SPF power spectra (mouse NREM vs simulated)")
+  
+  pareto <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto.csv"))
+  pareto_sum <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto_summary_with_sim_null.csv"))
+  pareto_param <- read.csv(paste0("data/figure/", script_prefix, "_5_pareto_parameters.csv"))
+  pareto_param$Parameter <- factor(pareto_param$Parameter, levels = c("prob_peak", "prob_mid", "prob_trough", "slope"))
+  
+  g2 <- ggplot(mapping = aes(KL, km)) +
+    geom_point(data = dplyr::filter(pareto, !pareto), alpha = 0.35) +
+    geom_point(aes(color = seed), dplyr::filter(pareto, pareto), size = 2.5) +
+    geom_step(
+      data = dplyr::filter(pareto, pareto) %>% arrange(KL, km),
+      aes(KL, km),
+      inherit.aes = FALSE
+    ) + theme_minimal(base_size = 12) + theme(legend.position = "") +
+    scale_color_manual(values = col8[c(1,2,4,5,8)]) +
+    labs(
+      x = "Mean wsKL",
+      y = "Mean WFD"
+    )
+  
+  
+  g3 <- ggplot(mapping = aes(KL, km, color = seed)) + 
+    geom_text_repel(aes(label = "Subsampling of\nempirical data"), 
+                    subset(pareto_sum, Type == "Obs vs Obs"), color = "gray10", size = 3, nudge_x = 0.75, nudge_y = 0.1) +
+    geom_text_repel(aes(label = "Randomized\nparameter null"), 
+                    subset(pareto_sum, Type == "Obs vs Sim null"), color = "gray10", size = 3, nudge_x = -1, nudge_y = 0.1) +
+    geom_point(data = subset(pareto_sum, seed %in% pareto$seed[pareto$pareto])) +
+    geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), height = 0) + 
+    scale_color_manual(values = col8[c(1,2,4,5,8)], name = "Config", labels = 1:5) +
+    geom_point(data = subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10") +
+    geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", height = 0) +
+    theme_minimal(base_size = 12) +
+    labs(y = expression("Mean" %+-% "s.d. (log scale)"), x = expression("Mean" %+-% "s.d. (log scale)")) +
+    scale_y_continuous(trans = "log10") +
+    scale_x_continuous(trans = "log10")
+  
+  p1 <- (g1 | wrap_elements(full = g2 | g3)) + plot_layout(width = c(1,1.75))
+  
+  
+  
+  script_prefix <- "s2_2"
+  
+  simu_dist <- read.csv(paste0("data/figure/", script_prefix, "_N2_sigma_simulated_at_best_parameter_v2_seed_6.csv"))
+  
+  g5 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), 1 + Power, fill = Type)) + 
+    geom_boxplot(outlier.size = 0.1, linewidth = 0.25) +
+    theme_minimal(base_size = 12) + ylab(paste0("1 + Power (a.u.; log scale)")) +
+    scale_x_discrete(label = c(0,rep("",5),30,rep("",5),60,rep("",5),90,rep("",2)), name = "mHz") +
+    scale_y_continuous(trans = "log10") + 
+    scale_fill_manual(values = c("orange", "lightblue"), name = "", guide = guide_legend(nrow = 1),
+                      labels = c("Empirical\n(n = 247; 4,496 SPFs)", "Simulated\n(1,200 SPFs)")) +
+    theme(legend.position = c(0.5, 1), legend.justification = c(0.5,0.5)) +
+    theme(plot.title = element_text(size = 12, hjust = 0.5)) +
+    ggtitle("SPF power spectra (human N2 vs simulated)")
+  
+  pareto <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto.csv"))
+  pareto_sum <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto_summary_with_sim_null.csv"))
+  pareto_param <- read.csv(paste0("data/figure/", script_prefix, "_5_pareto_parameters.csv"))
+  pareto_param$Parameter <- factor(pareto_param$Parameter, levels = c("prob_peak", "prob_mid", "prob_trough", "slope"))
+  
+  g6 <- ggplot(mapping = aes(KL, km)) +
+    geom_point(data = dplyr::filter(pareto, !pareto), alpha = 0.35) +
+    geom_point(aes(color = seed), dplyr::filter(pareto, pareto), size = 2.5) +
+    geom_step(
+      data = dplyr::filter(pareto, pareto) %>% arrange(KL, km),
+      aes(KL, km),
+      inherit.aes = FALSE
+    ) + theme_minimal(base_size = 12) + theme(legend.position = "") +
+    scale_color_manual(values = col8[c(4,5,8,1,2)]) +
+    labs(
+      x = "Mean wsKL",
+      y = "Mean WFD"
+    )
+  
+  
+  g7 <- ggplot(mapping = aes(KL, km, color = seed)) + 
+    geom_text_repel(aes(label = "Subsampling of\nempirical data"), 
+                    subset(pareto_sum, Type == "Obs vs Obs"), color = "gray10", size = 3, nudge_x = 0.75, nudge_y = 0.1) +
+    geom_text_repel(aes(label = "Randomized\nparameter null"), 
+                    subset(pareto_sum, Type == "Obs vs Sim null"), color = "gray10", size = 3, nudge_x = -1, nudge_y = 0.1) +
+    geom_point(data = subset(pareto_sum, seed %in% pareto$seed[pareto$pareto])) +
+    geom_errorbar(aes(ymin = ifelse(km - sd_km < 0, 0.03, km - sd_km), ymax = km + sd_km), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), height = 0) + 
+    scale_color_manual(values = col8[c(1,2,4,5,8)], name = "Config", labels = 1:5,
+                       breaks = c("seed_6", "seed_8", "seed_33", "seed_42", "seed_44")) +
+    geom_point(data = subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10") +
+    geom_errorbar(aes(ymin = ifelse(km - sd_km < 0, 0.03, km - sd_km), ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", height = 0) +
+    theme_minimal(base_size = 12) +
+    labs(y = expression("Mean" %+-% "s.d. (log scale)"), x = expression("Mean" %+-% "s.d. (log scale)")) +
+    scale_y_continuous(trans = "log10") +
+    scale_x_continuous(trans = "log10")
+  
+  p2 <- (g5 | wrap_elements(full = g6 | g7)) + plot_layout(width = c(1,1.75))
+  
+  
+  p5 <- (p1 / p2) +
+    plot_annotation(tag_levels = "a") &
+    theme(plot.tag = element_text(face = 'bold', size = 20))
+  
+  
+  ggsave(paste0("figure/0s_fig_2_BO_summary_ver2.png"), plot = p5, width = 11, height = 6)
 }
 

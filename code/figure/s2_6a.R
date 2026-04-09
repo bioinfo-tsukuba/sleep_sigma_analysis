@@ -211,7 +211,7 @@ g1 <- ggplot() +
   geom_ribbon(aes(Age, ymin = conf.low, ymax = conf.high), N2_pred, alpha = 0.2, fill = "blue") +
   geom_line(aes(Age, predicted), N2_pred, alpha = 0.8, color = "blue") +
   facet_grid(Phase ~ paste0("Time bin ", Time_bin), scales = "free") + theme_minimal(base_size = 12) +
-  scale_y_continuous(name = "Mean phase proportion", labels = scales::label_percent(accuracy = 1)) +
+  scale_y_continuous(name = "Mean motif proportion", labels = scales::label_percent(accuracy = 1)) +
   theme(legend.position = "top") + xlab("Age (year)") + 
   guides(color = guide_legend(override.aes = list(size = 1.5), nrow = 1))
 
@@ -225,7 +225,7 @@ g2 <- ggplot(out_df[sample(nrow(out_df)),], aes(Age * 10 + 50, Ratio, color = Ty
   geom_point(size = 0.1) + 
   scale_color_manual(values = c("black", "gray50", "orange", "gray80", "skyblue"), name = "Motif proportion") +
   facet_grid(Phase ~ paste0("Time bin ", Time_bin), scales = "free") + theme_minimal(base_size = 12) +
-  scale_y_continuous(name = "Mean phase proportion", labels = scales::label_percent(accuracy = 1)) +
+  scale_y_continuous(name = "Mean motif proportion", labels = scales::label_percent(accuracy = 1)) +
   theme(legend.position = "top") + xlab("Age (year)") + 
   guides(color = guide_legend(override.aes = list(size = 1.5), nrow = 1))
 

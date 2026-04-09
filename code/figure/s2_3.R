@@ -350,7 +350,7 @@ g1 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
-    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~real])) + theme(legend.position = "")
+    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~emp])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g2 <- (
   example_df %>% dplyr::filter(data.ID == "3_Terzano_Healthy_4") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
@@ -366,7 +366,7 @@ g2 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
-    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~real])) + theme(legend.position = "")
+    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~emp])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g3 <- (
   example_df %>% dplyr::filter(data.ID == "4_Rezaei_Healthy_1") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
@@ -381,7 +381,7 @@ g3 <- (
     geom_line(linewidth = 0.25) +
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
-    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
+    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
     theme_classic(base_size = 12) + theme(axis.title.y = element_blank())
 ) + plot_layout(heights = c(1, 1.25))
 g4 <- (
@@ -428,9 +428,9 @@ g5 <- ggplot(subset(phase_ratio, Type != "Simulated_true"), aes(Phase, Ratio, ym
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
   scale_fill_manual(values = col3, 
                     labels = c(
-                      expression(italic(sigma)[~~real]),
-                      expression(italic(sigma)[~~syn])
-                    ), name = "Data of") +
+                      expression(italic(sigma)[~~emp]),
+                      expression(italic(sigma)[~~sim])
+                    ), name = "SPF type") +
   theme_minimal(base_size = 12) + 
   ggtitle(expression(atop("Mean motif proportion", "(mean" %+-% "sd)"))) +
   scale_y_continuous(breaks = seq(0,0.4,0.1), labels = scales::label_percent(accuracy = 1)) +
@@ -456,9 +456,9 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
     geom_errorbar(width = 0.05, position = position_dodge(0.9)) +
     scale_fill_manual(values = col3, 
                       labels = c(
-                        expression(italic(sigma)[~~real]),
-                        expression(italic(sigma)[~~syn])
-                      ), name = "Data of") +
+                        expression(italic(sigma)[~~emp]),
+                        expression(italic(sigma)[~~sim])
+                      ), name = "SPF type") +
     scale_y_continuous(labels = scales::label_percent()) +
     coord_cartesian(ylim = ylim_list[[p]]) +
     ggtitle(p) +
@@ -517,7 +517,7 @@ g3 <- ggplot(subset(sigma_power_phase, Type != "Simulated_true"), aes(Phase, Sig
   scale_color_manual(values = col3) +
   theme_minimal(base_size = 12) + theme(legend.position = "") + 
   ylab(expression(atop("1-sec z-score " * sigma * "  power (mean;", "central 95% of distribution; a.u.)"))) +
-  ggtitle("Obs.: 52,050 1-sec epochs on avg.\nSimu.: 52,813 1-sec epochs on avg.") +
+  ggtitle("Emp.: 744,448 1-sec epochs on avg.\nSim.: 190,490 1-sec epochs on avg.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         axis.title.y = element_text(size = 10))
@@ -529,7 +529,7 @@ g4 <- ggplot(subset(phase_duration, Type != "Simulated_true"), aes(Phase, Durati
   scale_color_manual(values = col3) +
   theme_minimal(base_size = 12) + theme(legend.position = "") +
   ylab(expression(atop("Motif-bout duration (mean;", "central 95% of distribution; sec)"))) +
-  ggtitle("Obs.: 5,264 bouts on avg.\nSimu.: 4,914 bouts on avg.") +
+  ggtitle("Emp.: 183,692 bouts on avg.\nSim.: 37,936 bouts on avg.") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         axis.title.y = element_text(size = 10))
@@ -537,15 +537,15 @@ g4 <- ggplot(subset(phase_duration, Type != "Simulated_true"), aes(Phase, Durati
 g5 <- ggplot(subset(phase_ratio, Type != "Simulated_true"), aes(Phase, Ratio)) + 
   geom_point(aes(color = Type), position = position_dodge(width = 0.75), size = 2) +
   geom_errorbar(aes(color = Type, ymin = ymin, ymax = ymax), width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-  scale_color_manual(values = col3, name = "Data of", 
+  scale_color_manual(values = col3, name = "SPF type", 
                      labels = c(
-                       expression(italic(sigma)[~~real]),
-                       expression(italic(sigma)[~~syn])
+                       expression(italic(sigma)[~~emp]),
+                       expression(italic(sigma)[~~sim])
                      )) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
   theme_minimal(base_size = 12) +
   ylab(expression(atop("Motif proportion (mean;", "central 95% of distribution)"))) +
-  ggtitle("Obs.: 1,183 NREM sleep epi.\nSimu.: 1,200 simulated epi.") +
+  ggtitle("Emp.: 4,496 N2 sleep SPFs\nSim.: 1,200 simulated SPFs") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         axis.title.y = element_text(size = 10))
@@ -556,7 +556,7 @@ g6 <- ggplot(subset(phase_count, Type != "Simulated_true"), aes(Phase, Count)) +
   scale_color_manual(values = col3, labels = c("Observed", "Simulated", "Simulated latent")) +
   theme_minimal(base_size = 12) +
   ylab(expression(atop("Motif bout # / min (mean;", "central 95% of distribution)"))) +
-  ggtitle("Obs.: 1,183 NREM sleep epi.\nSimu.: 1,200 simulated epi.") +
+  ggtitle("Emp.: 4,496 N2 sleep SPFs\nSim.: 1,200 simulated SPFs") +
   theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 7), 
         axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(),
         legend.position = "", axis.title.y = element_text(size = 10))
@@ -567,10 +567,10 @@ plots <- lapply(unique(transition_df$Pattern), function(p) {
               aes(Direction, Ratio, color = Type, ymin = ymin, ymax = ymax)) +
     geom_point(position = position_dodge(width = 0.75), size = 2) +
     geom_errorbar(width = 0, position = position_dodge(width = 0.75), linewidth = 1) +
-    scale_color_manual(values = col3, name = "Data of",
+    scale_color_manual(values = col3, name = "SPF type",
                        labels = c(
-                         expression(italic(sigma)[~~plain(real)] * " (1183 epi.)"),
-                         expression(italic(sigma)[~~plain(syn)] * " (1200 epi.)")
+                         expression(italic(sigma)[~~plain(emp)] * " (4,496 SPFs)"),
+                         expression(italic(sigma)[~~plain(sim)] * " (1,200 SPFs)")
                        )) +
     scale_y_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0.05, 0.05))) +
     ggtitle(p) +
