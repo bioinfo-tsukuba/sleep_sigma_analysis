@@ -98,7 +98,7 @@ plot2 <- lapply(unique(model_sum$Phase), function(p) {
     geom_text(aes(y = ci.high, label = sig.lvl), position = position_nudge(y = 0.001)) +
     geom_point() + geom_errorbar(width = 0.05) + 
     theme_minimal(base_size = 12) + 
-    scale_x_discrete(labels = c("Age", "Time", "Intrxn.")) +
+    scale_x_discrete(labels = c("Age", "Time", "Interaction")) +
     theme(axis.title.x = element_blank(), plot.title = element_text(size = 10, hjust = 0.5), 
           axis.text.x = element_text(angle = 45, hjust = 1)) +
     scale_y_continuous(breaks = seq(-0.015, 0.01, 0.005), limits = c(-0.015, 0.012), 
@@ -118,18 +118,21 @@ g4 <- wrap_elements(full = wrap_plots(plot2, nrow = 1))
 
 
 combined <- read.csv(paste0("data/figure/", script_prefix, "_RMSE_comparison.csv"))
-
+combined$Constrain[combined$Constrain == "Bootstrap"] <- "Emp. subsampling"
+combined$Constrain[combined$Constrain %in% c("Rise","Peak","Fall","Trough")] <- paste0("scenario ", combined$Constrain[combined$Constrain %in% c("Rise","Peak","Fall","Trough")])
+combined$Target <- paste0(ifelse(combined$Target == "Rise", "RMSE for ", "for "), combined$Target, " %")
 g5 <- ggplot(combined, 
-       aes(factor(Constrain, levels = c("Bootstrap", "Rise","Peak","Fall","Trough","Baseline")), rel_mean, 
-           color = factor(Constrain, levels = c("Bootstrap", "Rise","Peak","Fall","Trough","Baseline")), 
-           group = factor(Constrain, levels = c("Bootstrap", "Rise","Peak","Fall","Trough","Baseline")))) +
+       aes(factor(Constrain, levels = c("Emp. subsampling", "scenario Rise","scenario Peak","scenario Fall","scenario Trough","Baseline")), 1 / rel_mean, 
+           color = factor(Constrain, levels = c("Emp. subsampling", "scenario Rise","scenario Peak","scenario Fall","scenario Trough","Baseline")), 
+           group = factor(Constrain, levels = c("Emp. subsampling", "scenario Rise","scenario Peak","scenario Fall","scenario Trough","Baseline")))) +
   geom_hline(yintercept = 1, linetype = "dashed") +
   geom_jitter(width = 0.3, size = 0.1) + 
-  facet_grid(~factor(Target, levels = c("Rise","Peak","Fall","Trough"))) + 
+  geom_text(aes(5.5, 0.65, label = round(ref_mean, 3)), subset(combined, Sample == 1 & Constrain == "Emp. subsampling"), size = 3) +
+  facet_grid(~factor(Target, levels = c("RMSE for Rise %","for Peak %","for Fall %","for Trough %"))) + 
   theme_classic(base_size = 12) + theme(axis.text.x = element_blank(), axis.title.x = element_blank(), axis.ticks.x = element_blank()) +
-  scale_color_manual(values = c("black", "gray50", "orange", "gray80", "skyblue", "gray92"), name = "Scenario") +
-  scale_y_continuous(name = expression("      "~frac(Mean~RMSE[Bootstrap*","~Motif], RMSE[Scenario*","~Motif])), trans = "log2", 
-                     breaks = c(1/27,1/9,1/3,1,3,9), labels = c("1/27", "1/9", "1/3", "1", "3", "9")) +
+  scale_color_manual(values = c("black", "gray50", "orange", "gray80", "skyblue", "gray92"), name = "") +
+  scale_y_continuous(name = "       RMSE normalized by mean\n       emp. subsampling RMSE", trans = "log2", 
+                     breaks = c(1/9,1/3,1,3,9,27), labels = c("1/9", "1/3", "1", "3", "9","27")) +
   theme(strip.background = element_rect(color = NA), strip.text = element_text(size = 10), 
         legend.box.margin = margin(b = -15), legend.position = "top") +
   guides(color = guide_legend(override.aes = list(size = 2)))
@@ -172,7 +175,7 @@ g6 <- ggplot(mapping = aes(x,y)) +
             data.frame(x=2650,y=1.3, 
                        label="atop('Compare coefficients'~hat(beta^{~motif})~with,'empircal ones'~beta^{~motif}~'using RMSE')"), size = 3, vjust = 1, parse = T) +
   
-  geom_text(aes(label = label), data.frame(x=2650,y=-0.2, label="When target motif is q (Scenario q)"), size = 3, vjust = 1) +
+  geom_text(aes(label = label), data.frame(x=2650,y=-0.2, label="When target motif is q (scenario q)"), size = 3, vjust = 1) +
   geom_text(aes(x = 2650, y = -0.45),label = "gamma^{~q}==argmin~RMSE(hat(beta[gamma]^{~q}), beta^{~q})", parse = TRUE, size = 3, vjust = 1) +
   geom_text(aes(x = 2490, y = -0.9),label = "gamma", parse = TRUE, size = 2.5, vjust = 1) +
   xlim(250, 3100) + ylim(-1,2.75)
@@ -215,11 +218,12 @@ g1 <- ggplot() +
 
 out_df <- read.csv(paste0("data/figure/", script_prefix, "_raw_points_simulated.csv"))
 out_df$Phase <- factor(out_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
-out_df$Type <- factor(out_df$Type, levels = c("Empirical", "Rise", "Peak", "Fall", "Trough"))
+out_df$Type[out_df$Type != "Empirical"] <- paste0("scenario ", out_df$Type[out_df$Type != "Empirical"])
+out_df$Type <- factor(out_df$Type, levels = c("Empirical", "scenario Rise", "scenario Peak", "scenario Fall", "scenario Trough"))
 
 g2 <- ggplot(out_df[sample(nrow(out_df)),], aes(Age * 10 + 50, Ratio, color = Type)) +
   geom_point(size = 0.1) + 
-  scale_color_manual(values = c("black", "gray50", "orange", "gray80", "skyblue"), name = "Scenario") +
+  scale_color_manual(values = c("black", "gray50", "orange", "gray80", "skyblue"), name = "Motif proportion") +
   facet_grid(Phase ~ paste0("Time bin ", Time_bin), scales = "free") + theme_minimal(base_size = 12) +
   scale_y_continuous(name = "Mean phase proportion", labels = scales::label_percent(accuracy = 1)) +
   theme(legend.position = "top") + xlab("Age (year)") + 
@@ -231,3 +235,4 @@ p1 <- (g1 / g2) +
 
 
 ggsave(paste0("figure/", script_prefix, "_1_emp_sim_proportion_points.png"), plot = p1, width = 8, height = 10)
+

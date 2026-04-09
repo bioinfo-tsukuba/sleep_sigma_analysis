@@ -546,6 +546,203 @@ source(paste0("code/analysis/s0_functions.R"))
   ggsave(paste0("figure/0m_fig_1_graphical_abstract_v2.png"), plot = p3, width = 11, height = 5.25)
 }
 
+
+# main fig 1 v2
+{
+  
+  triangle <- data.frame(
+    x = c(0, 0.05, 0.025, 0),
+    y = c(0, 0, 0.025, 0)
+  )
+  crown <- data.frame(
+    x = c(0, 1, 1, 0.75,0.5,0.25,0),
+    y = c(0, 0, 1,0.75,1,0.75,1)
+  )
+  
+  script_prefix <- "s1_5"
+  example_df <- read.csv(paste0("data/figure/", script_prefix, "_example_EEGs.csv"))
+  example_df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(example_df$Phase, 1:4)]
+  example_df$Phase <- factor(example_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  m_df <- example_df %>% dplyr::filter(data.ID == "M27904")
+  
+  script_prefix <- "s2_3"
+  
+  example_df <- read.csv(paste0("data/figure/", script_prefix, "_example_EEGs.csv"))
+  example_df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(example_df$Phase, 1:4)]
+  example_df$Phase <- factor(example_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  h_df <- example_df %>% dplyr::filter(data.ID == "7_Mourtazaev_Healthy_48")
+  
+  script_prefix <- "s1_3"
+  
+  simulated_and_actual_signal <- read.csv(paste0("data/figure/s1_3_NR_sigma_simulated_example.csv"))
+  simu_dist <- read.csv(paste0("data/figure/s1_3_NR_sigma_simulated_at_best_parameter.csv"))
+  
+  simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "Trough"] <- "Low"
+  simulated_and_actual_signal$Event[simulated_and_actual_signal$Event == "Peak"] <- "High"
+  simulated_and_actual_signal$Event[simulated_and_actual_signal$Event %in% c("Rise", "Fall")] <- "Up/Down"
+  simulated_and_actual_signal$Event <- factor(simulated_and_actual_signal$Event, c("High", "Up/Down", "Low")[c(3,2,1)])
+  simulated_and_actual_signal <- subset(simulated_and_actual_signal, Time <= 75)
+  simulated_and_actual_signal$Phase <- hilbert_phase_custom(simulated_and_actual_signal$y_true_scaled)
+  
+  
+  
+  p0 <- ggplot(mapping = aes(x,y)) + xlim(-1.1,13) + ylim(-4.5,-0.4) +
+    theme_void() + 
+    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
+    
+    geom_text(aes(label = label), 
+              data.frame(x = c(0,4,8,12), y = c(-0.5, -1.5, -0.95, -0.5),
+                         label = c("SPF~observation~model", "Simulated~SPF~(sigma[~~sim])", "Motif~identification", "Empirical~SPF~(sigma[~~emp])")),
+              size = 5, parse = T) +
+    geom_label(aes(label = label),
+               data.frame(x = 0, y = -0.8,
+                          label = "                                                \n\n\n\n\n\n\n\n"),
+               hjust = 0.5, vjust = 1, alpha = 0.5) +
+    geom_line(aes(Time*0.03-1.15, y_true*0.15-1.9), simulated_and_actual_signal) +
+    geom_path(data = data.frame(x = c(-1.1,-0.7),y = -2.2), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
+    geom_text(aes(-0.9,-2.4,label="Time"), size = 3) +
+    geom_text(aes(0,-1.3,label="Reference~trajectory~(sigma[~~ref])"), parse = T) +
+    geom_text(aes(0, -3.15, label = "SPF~'~'~italic(LN)*\"(\"*median*\", \"*sd*\")\""), parse = TRUE) +
+    geom_text(aes(0, -3.65, label = "median==f[1](sigma[~~ref])*','~sd==f[2](sigma[~~ref])"), parse = TRUE, size = 3.5) +
+    geom_polygon(aes(x = (x - 0.025) * 7.5, y = -y*7.5-2.5), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    
+    geom_polygon(aes(x = y * 7 + 2.05, y = -x*7.5-2.5), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    geom_point(aes(2.1, -2.22), size = 7, shape = 21) +
+    geom_text(aes(2.1, -2.22, label = "1")) +
+    geom_label(aes(label = label),
+               data.frame(x = 4, y = -1.8,
+                          label = "                                       \n\n\n\n"),
+               hjust = 0.5, vjust = 1, alpha = 0.5) +
+    geom_line(aes(Time*0.03+2.85, y_obs*0.15-3.2), simulated_and_actual_signal) +
+    geom_point(aes(3.6, -4.2), size = 7, shape = 21) +
+    geom_text(aes(3.6, -4.2, label = "2")) +
+    geom_polygon(aes(x = (x - 0.025) * 7.5 + 4, y = -y*7.5-4.2), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    
+    geom_polygon(aes(x = -y * 7 + 10.2, y = -x*7.5-2.5), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    geom_point(aes(10.1, -2.22), size = 7, shape = 21) +
+    geom_text(aes(10.1, -2.22, label = "3")) +
+    geom_label(aes(label = label),
+               data.frame(x = 12, y = -0.8,
+                          label = "                                       \n\n\n\n\n\n\n"),
+               hjust = 0.5, vjust = 1, alpha = 0.5) +
+    geom_text(aes(12,-1.2,label="Mouse~NREM~SPF"), parse = T) +
+    geom_text(aes(12,-2.75,label="Human~N2~SPF"), parse = T) +
+    geom_line(aes(Time*0.03+10.875, Sigma*0.1-2), subset(m_df, Time < 75)) +
+    geom_line(aes(Time*0.03+10.875, Sigma*0.1-3.6), subset(h_df, Time < 75)) +
+    
+    geom_polygon(aes(x = y * 7 + 5.75, y = -x*7.5-2.5), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    geom_point(aes(5.8, -2.22), size = 7, shape = 21) +
+    geom_text(aes(5.8, -2.22, label = "3")) +
+    geom_label(aes(label = label),
+               data.frame(x = 8, y = -1.25,
+                          label = "                                                 \n\n\n\n"),
+               hjust = 0.5, vjust = 1, alpha = 0.5) +
+    geom_text(aes(label = label),
+              data.frame(x = c(7.35,8.6,8), y = c(-1.85,-1.8,-1.6),
+                         label = c("sigma", "italic(M)", "MIO")), 
+              parse = T) +
+    geom_path(data = data.frame(x = c(7.575,8.4),y = -1.8), 
+              linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
+    geom_path(aes(Time*0.025+7.55, -2.8, group = 1, color = Phase), subset(m_df, Time < 75), linewidth = 3, show.legend = F) +
+    geom_path(aes(Time*0.025+7.55, -2.2, group = 1, color = Phase), subset(simulated_and_actual_signal, Time < 75), linewidth = 3, show.legend = F) +
+    geom_text(aes(label = label),
+              data.frame(x = 6.9, y = c(-2.2,-2.8),
+                         label = c("italic(M)[sim]","italic(M)[emp]")), 
+              parse = T) +
+    
+    geom_polygon(aes(x = (x - 0.025) * 7.5 + 6.6, y = -y*7.5-3.65), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    geom_polygon(aes(x = (x - 0.025) * 7.5 + 9.4, y = -y*7.5-3.65), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    geom_text(aes(x,y,label = label),
+              data.frame(x=c(8,6.6,9.4),y=c(-3.7,-4.25,-4.25),label=c("Temporal analysis","emp. vs sim.", "within emp.")))
+  p0 <- wrap_elements(full = p0)
+  
+  
+  
+  script_prefix <- "s1_4"
+  out_df <- read.csv(paste0("data/figure/", script_prefix, "_loess_vs_butter.csv"))
+  out_df <- subset(out_df, Group == 1 & Metric == "F1")[c(1,2,2),]
+  out_df$Type[3] <- "..."
+  out_df$Value[3] <- 0.5
+  smooth_simu_df <- read.csv(paste0("data/figure/", script_prefix, "_smooth_fit_loess_vs_butter.csv"))
+  df <- data.frame(y = c(smooth_simu_df$y_obs[seq(1,400,2)], smooth_simu_df$y_true_scaled[seq(1,400,2)],
+                         smooth_simu_df$Smooth[seq(1,400,2)], smooth_simu_df$Smooth[seq(2,400,2)]),
+                   Type = rep(c("y_sim", "y_true", "Loess", "Butter"), each = 200),
+                   Time = rep(1:200, 4))
+  df$Type <- factor(df$Type, levels = c("y_sim", "y_true", "Loess", "Butter"))
+  df <- subset(df, Time <= 100)
+  g1 <- ggplot(subset(df, Type == "y_sim"), aes(Time, y)) + 
+    geom_line() + theme_void() + 
+    geom_text(aes(x,y,label = label), data.frame(x=50,y=3,label="sigma[~~sim]"), parse = T, size = 4) +
+    geom_path(data = data.frame(Time = c(3,21),y = -2.2), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
+    geom_text(aes(label="Time"),data = data.frame(Time = 12,y = -3.5), size = 3) +
+    theme(legend.position = "", strip.text = element_blank()) + 
+    xlim(0,101) + ylim(-7,9)
+  g1.5 <- ggplot(mapping = aes(x,y,group = group)) + 
+    geom_path(data = data.frame(x = rep(c(0,1),4),y = c(0.3,0.7,0,0,-0.3,-0.7,-0.5,-1.25), group = rep(1:4,each=2)), 
+              linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
+    geom_text(aes(label = label), 
+              data.frame(x = 0.5,y = c(0.65,0.15,-0.35,-0.7),group = 1:4,
+                         label = c("sigma[~~ref]", "Loess", "band*'-'*pass", "'...'")),
+              size = c(4,3,3,4),parse = T, angle = c(30,0,-20,-30)) +
+    theme_void() + theme(legend.position = "") + 
+    theme(legend.position = "", strip.text = element_blank()) + ylim(-1.25,1.25) + xlim(0,1)
+  
+  df <- df %>% group_by(Type) %>% mutate(Phase = hilbert_phase_custom(y))
+  df$Phase <- factor(df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  df_sub <- df
+  
+  g2 <- ggplot(subset(df_sub, Type != "y_sim"), aes(Time, y)) + 
+    geom_line(aes(color = Type)) + theme_void() + facet_grid(Type~.) +
+    scale_color_manual(values = c("gray30", "pink", "skyblue")) +
+    theme(legend.position = "", strip.text = element_blank()) + xlim(0,101)
+  g3 <- ggplot(mapping = aes(x,y)) + 
+    geom_path(data = data.frame(x = rep(c(0,1),3),y = 1,group = rep(1:3,each=2)), 
+              linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
+    geom_text(aes(label = label), data.frame(x = rep(0.5,3),y = 1.1,group = 1:3,label = "HT"), size = 3,vjust = 0) +
+    theme_void() + theme(legend.position = "") + facet_grid(group~., scales = "free_y") +
+    theme(legend.position = "", strip.text = element_blank()) + ylim(0.9,1.5) + xlim(-0.25,1.1)
+  g4 <- ggplot(subset(df_sub, Type != "y_sim"), aes(Time, 1)) + 
+    geom_bar(aes(fill = Phase), stat = "identity", width = 1) + theme_void() + facet_grid(Type~.) +
+    geom_text(aes(0,2,label=label), 
+              data.frame(label=c("italic(M)[ref]","italic(M)[sim]","italic(M)[sim]"),
+                         Type=factor(c("y_true", "Loess", "Butter"),c("y_true", "Loess", "Butter"))), 
+              hjust = 0, parse = T) +
+    scale_fill_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "") +
+    theme(strip.text = element_blank(), legend.text = element_text(size = 8),
+          legend.position = c(1,1), legend.justification = c(1,0.3)) +
+    ylim(-0.25,4) + xlim(0,101) +
+    guides(fill = guide_legend(keywidth = unit(0.6, "lines"), keyheight = unit(0.6, "lines"), nrow = 1,byrow = TRUE))
+  g4.5 <- ggplot() + theme_void() + xlim(-0.0125,0.0375) + ylim(-0.17,0.18) +
+    geom_polygon(aes(x = y, y = -x), data = triangle, fill = "gray92", color = "black", linewidth = 0.25)
+  g5 <- ggplot() +
+    geom_bar(aes(factor(Type, levels = c("Loess", "Butter", "...")), Value, fill = factor(Type, levels = c("Loess", "Butter", "..."))),
+             out_df, stat = "identity") + theme_classic() + ylab("F1 score") +
+    geom_polygon(aes(x*0.7+0.65,y*0.1 + 0.8),crown, fill = "yellow", color = "gray30") +
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank(), axis.ticks.x = element_blank()) +
+    scale_fill_manual(values = c("pink", "skyblue", "gray70"),
+                      name = "MIO",
+                      labels = c("via Loess", "via band-pass", "via ...")) +
+    ggtitle(expression(MIO~performance~'for'~italic(M)[ref]~recovery)) + ylim(0,1) +
+    theme(legend.text = element_text(hjust = 0, size = 11), 
+          plot.title = element_text(hjust = 0, size = 10)) +
+    theme(
+      legend.key.size = unit(0.4, "lines"),
+      legend.key.width = unit(0.4, "lines"),
+      legend.key.height = unit(0.4, "lines"),
+      legend.margin = margin(0, 0, 0, 0),
+      legend.box.margin = margin(0, 0, 0, 0),
+      legend.spacing = unit(0, "lines")
+    )
+  g6 <- wrap_elements(full = ((g1 | g1.5 | g2 | g3 | g4 | g4.5) + plot_layout(widths = c(5,1.5,5,1.5,5,0.5))))
+  g7 <- ggplot() + geom_text(aes(1,1,label="Motif identification operator (MIO) evaluation"), size = 5, hjust = 0.8) + theme_void()
+  g8 <- ggplot() + geom_text(aes(1,1,label=" "), size = 6) + theme_void()
+  p1 <- wrap_elements(full = ((g7 / g8 / ((g6 | wrap_elements(full = g5)) + plot_layout(widths = c(6,2)))) + plot_layout(heights = c(1,0.4,7))))
+  
+  p2 <- wrap_elements(full = (p0 / p1) + plot_layout(heights = c(1.25,1.1)))
+  
+  ggsave(paste0("figure/0m_fig_1_graphical_abstract_v3.png"), plot = p2, width = 11, height = 5)
+}
+
 # main fig 2
 {
   script_prefix <- "s1_3a"
