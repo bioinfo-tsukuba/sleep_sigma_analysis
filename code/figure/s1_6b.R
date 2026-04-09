@@ -548,14 +548,14 @@ lab_df <- stat_df %>%
 
 g5 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) + 
   theme_minimal(base_size = 12) +
-  geom_richtext(aes(x = 0, y = 0.67, label = label), lab_df, fill = "white", label.color = NA, hjust = 0, vjust = 1, size = 3) +
-  geom_text(aes(0.5, 0.69, label = label), 
+  geom_richtext(aes(x = 0, y = c(0.51,0.51,0.51,0.13), label = label), lab_df, fill = "white", label.color = NA, hjust = 0, vjust = 1, size = 3) +
+  geom_text(aes(0.5, c(0.53,0.53,0.53,0.15), label = label), 
             data.frame(label = "Time effect (unit: %/bin)", 
                        Phase = factor(c("Rise", "Peak", "Fall", "Trough"), levels = c("Rise", "Peak", "Fall", "Trough"))), size = 3, hjust = 0) +
   geom_line(aes(color = Type)) + geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd, color = Type), width = 0, linewidth = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep episode", limits = c(0, 7)) +
-  scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::label_percent(accuracy = 1), limits = c(0.05,0.7)) +
+  scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::label_percent(accuracy = 1), limits = c(0.05,0.6)) +
   ylab(expression(atop("Mean motif proportion", "(mean" %+-% "sd)"))) +
   scale_color_manual(values = col3, name = "Motif proportion", labels = c("Empirical", "Simulation low", "Simulation stationary")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
