@@ -793,7 +793,7 @@ source(paste0("code/analysis/s0_functions.R"))
     
     geom_label(aes(label = label),
                data.frame(x = 0, y = -0.4,
-                          label = "                                                    \n\n\n\n\n\n\n\n\n\n"),
+                          label = "                                               \n\n\n\n\n\n\n\n\n\n"),
                hjust = 0.5, vjust = 1, alpha = 0.5) +
     geom_label(aes(label = label),
                data.frame(x = 5.5, y = -0.4,
@@ -804,13 +804,17 @@ source(paste0("code/analysis/s0_functions.R"))
                           label = "                                                 \n\n\n\n"),
                hjust = 0.5, vjust = 1, alpha = 0.5) +
     geom_label(aes(label = label),
+               data.frame(x = 4.75, y = -3.15,
+                          label = "                                                                             \n\n"),
+               hjust = 0.5, vjust = 1, alpha = 0.5) +
+    geom_label(aes(label = label),
                data.frame(x = 10, y = -0.4,
                           label = "                                                 \n\n\n"),
                hjust = 0.5, vjust = 1, alpha = 0.5) +
     
     geom_text(aes(label = label), 
               data.frame(x = c(0,5.5), y = c(-0.75, -0.75),
-                         label = c("SPF~observation~model", "Empirical~SPF~sigma[~~emp]")),
+                         label = c("SPF~simulation", "Empirical~SPF~sigma[~~emp]")),
               size = 5, parse = T) +
     
     geom_line(aes(Time*0.03-1.15, y_true*0.15-1.9), simulated_and_actual_signal) +
@@ -818,18 +822,17 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_text(aes(-0.9,-2.4,label="Time"), size = 3) +
     geom_text(aes(0,-1.4,label="Reference~trajectory~sigma[~~ref]"), parse = T) +
     geom_text(aes(0, -3.15, label = "SPF~'~'~italic(LN)*\"(\"*median*\", \"*sd*\")\""), parse = TRUE) +
-    geom_text(aes(0, -3.65, label = "median==f[1](sigma[~~ref])*','~sd==f[2](sigma[~~ref])"), parse = TRUE, size = 3.5) +
+    geom_text(aes(0, -3.55, label = "median==f[1](sigma[~~ref])*','~sd==f[2](sigma[~~ref])"), parse = TRUE, size = 3.5) +
     geom_polygon(aes(x = (x - 0.025) * 7.5, y = -y*7.5-2.5), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
     
-    geom_polygon(aes(x = y * 7 + 2.7, y = -x*7.5-3.5), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
-    geom_text(aes(2.75, -3.2, label = "SPF simulation")) +
-    geom_text(aes(4.3, -3.6, label = "sigma[~~sim]"), parse = T, size = 5) +
+    geom_polygon(aes(x = y * 7 + 1.85, y = -x*7.5-3.4), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    geom_text(aes(3.75, -3.5, label = "Simulated~SPF~sigma[~~sim]"), size = 5, parse = T) +
     geom_line(aes(Time*0.03+4.75, y_obs*0.08-3.85), simulated_and_actual_signal) +
-    geom_text(aes(5.5, -4.275, label = "2. MIO evaluation"), hjust = 1) +
-    geom_polygon(aes(x = (x - 0.025) * 7.5 + 5.9, y = -y*7.5-4.2), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    geom_text(aes(5.5, -4.325, label = "2. MIO evaluation"), hjust = 1) +
+    geom_polygon(aes(x = (x - 0.025) * 7.5 + 5.9, y = -y*7.5-4.21), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
     
-    geom_polygon(aes(x = -y * 7 + 2.835, y = -x*7.5-1.65), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
-    geom_text(aes(2.75, -1.3, label = "1. Parameter tuning")) +
+    geom_polygon(aes(x = -y * 7 + 2.735, y = -x*7.5-1.65), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
+    geom_text(aes(2.65, -1.3, label = "1. Parameter tuning")) +
     geom_text(aes(4.3,-1.55,label="Mouse")) +
     geom_text(aes(4.3,-2.55,label="Human")) +
     geom_line(aes(Time*0.03+4.75, Sigma*0.1-1.7), subset(m_df, Time < 75)) +
