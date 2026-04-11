@@ -413,7 +413,7 @@ g6 <- ggplot(mapping = aes(x,y)) +
   geom_text(aes(label = label), data.frame(x=2650,y=1.1, label="'2. compute coefficients'~beta~'for % motif q'"), size = 3, vjust = 1, parse = T) +
   geom_text(aes(x = 2650, y = 0.5),label = "'3.'~gamma^{~q}*' tuning: '*argmin~RMSE(beta[gamma]^{~q}, beta^{~q})", parse = TRUE, size = 3, vjust = 1) +
   geom_text(aes(x = 2613, y = 0.1),label = "gamma", parse = TRUE, size = 2.5, vjust = 1) +
-  geom_text(aes(x = c(2813,3022), y = c(1.2,0.57)),label = "^", size = 2.5, vjust = 1) +
+  geom_text(aes(x = c(2813,2985), y = c(1.2,0.57)),label = "^", size = 2.5, vjust = 1) +
   geom_text(aes(label = label), data.frame(x=2650,y=-0.2, label="atop('4. Consistency score for a motif =           ',Pr(RMSE^{motif} < threshold~'| Scenario q'))"), 
             size = 3, vjust = 1, parse = T) +
   xlim(250, 3100) + ylim(-1,2.75)
