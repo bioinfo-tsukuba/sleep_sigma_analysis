@@ -408,13 +408,13 @@ g6 <- ggplot(mapping = aes(x,y)) +
             size = 3, hjust = 0, parse = T) +
   geom_text(aes(label = label), data.frame(x=400,y=-0.9,label="..."), size = 3, hjust = 0, angle = 90) +
   
-  geom_text(aes(label = label), data.frame(x=2650,y=2.3, label="When target motif is q (scenario q)"), size = 3, vjust = 1) +
+  geom_text(aes(label = label), data.frame(x=2650,y=2.3, label="When target motif is q (Scenario q)"), size = 3, vjust = 1) +
   geom_text(aes(label = label), data.frame(x=2650,y=1.7, label="'1. SPF simulation via'~gamma~' for motif q'"), size = 3, vjust = 1, parse = T) +
   geom_text(aes(label = label), data.frame(x=2650,y=1.1, label="'2. compute coefficients'~beta~'for % motif q'"), size = 3, vjust = 1, parse = T) +
   geom_text(aes(x = 2650, y = 0.5),label = "'3. optimize'~gamma^{~q}*': '*argmin~RMSE(beta[gamma]^{~q}, beta^{~q})", parse = TRUE, size = 3, vjust = 1) +
   geom_text(aes(x = 2650, y = 0.1),label = "gamma", parse = TRUE, size = 2.5, vjust = 1) +
-  geom_text(aes(x = c(2813,3022,2717), y = c(1.2,0.57,-0.525)),label = "^", size = 2.5, vjust = 1) +
-  geom_text(aes(label = label), data.frame(x=2650,y=-0.2, label="atop('4. Consistency score for a motif =       ','                          '~Pr(~beta*''^{~motif} < threshold~''))"), 
+  geom_text(aes(x = c(2813,3022,2194), y = c(1.2,0.57,-0.525)),label = "^", size = 2.5, vjust = 1) +
+  geom_text(aes(label = label), data.frame(x=2650,y=-0.2, label="atop('4. Consistency score for a motif =       ',Pr(~beta*''^{~motif} < threshold~'given Scenario q '))"), 
             size = 3, vjust = 1, parse = T) +
   xlim(250, 3100) + ylim(-1,2.75)
 g6 <- wrap_elements(full = g6)
