@@ -354,7 +354,7 @@ plot2 <- wrap_plots(lapply(unique(model_sum$Phase), function(p) {
   g2
 }), nrow = 1)
 g4 <- wrap_elements(full = plot2)
-g4_2 <- g4 + labs(caption = "Coefficients") + theme(plot.caption = element_text(hjust = 0.55, size = 12))
+g4_2 <- g4 + labs(caption = "Coefficients except for intercept") + theme(plot.caption = element_text(hjust = 0.55, size = 12))
 
 
 
@@ -413,7 +413,7 @@ g6 <- ggplot(mapping = aes(x,y)) +
   geom_text(aes(label = label), data.frame(x=2650,y=1.1, label="'2. compute coefficients'~beta~'for % motif q'"), size = 3, vjust = 1, parse = T) +
   geom_text(aes(x = 2650, y = 0.5),label = "'3. optimize'~gamma^{~q}*': '*argmin~RMSE(beta[gamma]^{~q}, beta^{~q})", parse = TRUE, size = 3, vjust = 1) +
   geom_text(aes(x = 2650, y = 0.1),label = "gamma", parse = TRUE, size = 2.5, vjust = 1) +
-  geom_text(aes(x = c(2813,3022,2718), y = c(1.2,0.57,-0.525)),label = "^", size = 2.5, vjust = 1) +
+  geom_text(aes(x = c(2813,3022,2717), y = c(1.2,0.57,-0.525)),label = "^", size = 2.5, vjust = 1) +
   geom_text(aes(label = label), data.frame(x=2650,y=-0.2, label="atop('4. Consistency score for a motif =       ','                          '~Pr(~beta*''^{~motif} < threshold~''))"), 
             size = 3, vjust = 1, parse = T) +
   xlim(250, 3100) + ylim(-1,2.75)
