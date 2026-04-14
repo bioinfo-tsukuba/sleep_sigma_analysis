@@ -743,7 +743,7 @@ source(paste0("code/analysis/s0_functions.R"))
   ggsave(paste0("figure/0m_fig_1_graphical_abstract_v3.png"), plot = p2, width = 11, height = 5)
 }
 
-# main fig 1 v3
+# main fig 1 v4
 {
   p0 <- ggplot(mapping = aes(x,y)) + xlim(-2,12) + ylim(-4.4,-0.4) +
     theme_void() + 
@@ -790,7 +790,7 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_polygon(aes(x = y * 7 + 1.85, y = -x*7.5-3.4), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
     geom_text(aes(3.75, -3.5, label = "Simulated~SPF~sigma[~~sim]"), size = 5, parse = T) +
     geom_line(aes(Time*0.03+4.75, y_obs*0.08-3.85), simulated_and_actual_signal) +
-    geom_text(aes(5.5, -4.325, label = "2. MIO evaluation"), hjust = 1) +
+    geom_text(aes(5.5, -4.325, label = "2. MAO evaluation"), hjust = 1) +
     geom_polygon(aes(x = (x - 0.025) * 7.5 + 5.9, y = -y*7.5-4.21), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
     
     geom_polygon(aes(x = -y * 7 + 2.735, y = -x*7.5-1.65), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
@@ -801,11 +801,11 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_line(aes(Time*0.03+4.75, Sigma*0.1-2.7), subset(h_df, Time < 75)) +
     
     geom_polygon(aes(x = (x - 0.025) * 7.5 + 9, y = y*7.5-4.3875), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
-    geom_text(aes(9.4,-4.325,label="3. MIO* application"), hjust = 0) +
+    geom_text(aes(9.4,-4.325,label="3. MAO* application"), hjust = 0) +
     
     geom_text(aes(label = label),
               data.frame(x = c(9.35,10.6,10), y = c(-1.85,-1.8,-1.6)-1.975,
-                         label = c("sigma", "italic(M)", "'MIO*'")), 
+                         label = c("sigma", "italic(M)", "'MAO*'")), 
               parse = T) +
     geom_path(data = data.frame(x = c(9.575,10.4),y = -1.8-1.975), 
               linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
@@ -896,9 +896,9 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_polygon(aes(x*0.7+0.65,y*0.1 + 0.8),crown, fill = "yellow", color = "gray30") +
     theme(axis.title.x = element_blank(), axis.text.x = element_blank(), axis.ticks.x = element_blank()) +
     scale_fill_manual(values = c("pink", "skyblue", "gray70"),
-                      name = "MIO",
-                      labels = c("via Loess → MIO*", "via band-pass", "via ...")) +
-    ggtitle(expression(MIO~performance~(italic(M)[ref]~vs~italic(M)[sim]))) + ylim(0,1) +
+                      name = "MAO",
+                      labels = c("via Loess → MAO*", "via band-pass", "via ...")) +
+    ggtitle(expression(MAO~performance~(italic(M)[ref]~vs~italic(M)[sim]))) + ylim(0,1) +
     theme(plot.title = element_text(hjust = 0, size = 10), legend.text = element_text(size = 10)) +
     theme(
       legend.key.size = unit(0.4, "lines"),
