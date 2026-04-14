@@ -790,7 +790,7 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_polygon(aes(x = y * 7 + 1.85, y = -x*7.5-3.4), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
     geom_text(aes(3.75, -3.5, label = "Simulated~SPF~sigma[~~sim]"), size = 5, parse = T) +
     geom_line(aes(Time*0.03+4.75, y_obs*0.08-3.85), simulated_and_actual_signal) +
-    geom_text(aes(5.5, -4.325, label = "2. MAO evaluation"), hjust = 1) +
+    geom_text(aes(5.5, -4.325, label = "2. Evaluation of MAOs"), hjust = 1) +
     geom_polygon(aes(x = (x - 0.025) * 7.5 + 5.9, y = -y*7.5-4.21), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
     
     geom_polygon(aes(x = -y * 7 + 2.735, y = -x*7.5-1.65), data = triangle, fill = "gray92", color = "black", linewidth = 0.25) +
