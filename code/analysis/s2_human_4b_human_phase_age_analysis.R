@@ -211,3 +211,111 @@ write.csv(model_sum, paste0("data/figure/s2_4b_N2_predicted_mean_phase_proportio
 
 
 
+
+
+
+NR_sigma_ratio <- do.call(rbind, apply(NR_sigma, 1, function(x) {
+  r <- rle(strsplit(x["Phase"], "")[[1]])
+  l <- r$lengths
+  time <- (cumsum(l) + cumsum(c(0, l[-length(l)]))) / 2 / sum(l)
+  
+  data.frame(Ratio = l / sum(l), Duration = l, L = sum(l),
+             Phase = r$values, Time = time, data.ID = x["data.ID"], episode = x["Episode"])
+}))
+NR_sigma_ratio$Time_bin <- cut(NR_sigma_ratio$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
+
+test <- NR_sigma_ratio
+test$Type <- ifelse(test$L > 728, "Long", "Short")
+test <- test %>% group_by(Phase, data.ID, Time_bin, episode, Type) %>% 
+  summarise(Ratio = sum(Ratio)) %>% group_by(data.ID, episode, Phase, Type) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0)) %>% ungroup() %>%
+  group_by(Phase, data.ID, Time_bin, Type) %>% summarise(Ratio = mean(Ratio))
+test <- test %>% group_by(data.ID, Time_bin, Type) %>% mutate(Ratio = Ratio / sum(Ratio))
+
+test$Age <- (metadata$Age[match(test$data.ID, metadata$Data_ID)] - 50) / 10
+test %>% ggplot(aes(Age, Ratio, color = Type)) + geom_point(size = 0.1, alpha = 0.5) +
+  geom_smooth(method = "lm") + theme_minimal() +
+  facet_grid(Phase ~ Time_bin, scales = "free_y")
+
+
+out <- data.frame()
+for (stage in c("Long", "Short")) {
+  for (phase in 1:4) {
+    model <- glmmTMB(Ratio ~ Age * Time_bin + (1 | data.ID), subset(test, Type == stage & Phase == phase & Time_bin %in% 2:6))
+    y <- as.data.frame(coefficients(summary(model))$cond)
+    y$Coefficient <- c("Intercept", "Age", "Time", "Interaction")
+    y$Next <- stage
+    y$Phase <- c("Rise", "Peak", "Fall", "Trough")[phase]
+    out <- rbind(out, y)
+  }
+}
+
+out$P <- pmin(1, out$`Pr(>|z|)` * 8)
+out$Sig <- ifelse(out$P < 0.05, "*", "")
+out$CI <- out$`Std. Error` * 1.96
+out %>% dplyr::filter(Coefficient != "Intercept") %>% 
+  ggplot(aes(Coefficient, Estimate, ymin = Estimate - CI, ymax = Estimate + CI, color = Next)) +
+  geom_text(aes(y = Estimate + CI + 0.005, label = Sig), position = position_dodge(width = 0.7)) +
+  geom_point(position = position_dodge(width = 0.7)) + geom_errorbar(width = 0.25, position = position_dodge(width = 0.7)) +
+  theme_minimal() + facet_grid(~Phase)
+
+
+
+
+NR_sigma <- infraslow_df[, -1:-10]
+NR_sigma <- NR_sigma %>% group_by(data.ID, Episode, Next) %>% summarise(Phase = paste(Phase, collapse = ""))
+NR_sigma <- NR_sigma %>% group_by(data.ID) %>% mutate(n = length(data.ID)) %>% dplyr::filter(n >= 5)
+
+NR_sigma_ratio <- do.call(rbind, apply(NR_sigma, 1, function(x) {
+  r <- rle(strsplit(x["Phase"], "")[[1]])
+  l <- r$lengths
+  time <- (cumsum(l) + cumsum(c(0, l[-length(l)]))) / 2 / sum(l)
+  
+  data.frame(Ratio = l / sum(l), Duration = l, L = sum(l), Next = x["Next"],
+             Phase = r$values, Time = time, data.ID = x["data.ID"], episode = x["Episode"])
+}))
+NR_sigma_ratio$Time_bin <- cut(NR_sigma_ratio$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
+
+test <- NR_sigma_ratio
+test$Type <- test$Next
+test <- test %>% group_by(Phase, data.ID, Time_bin, episode, Type) %>% 
+  summarise(Ratio = sum(Ratio)) %>% group_by(data.ID, episode, Phase, Type) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0)) %>% ungroup() %>%
+  group_by(Phase, data.ID, Time_bin, Type) %>% summarise(Ratio = mean(Ratio))
+test <- test %>% group_by(data.ID, Time_bin, Type) %>% mutate(Ratio = Ratio / sum(Ratio))
+
+test$Age <- (metadata$Age[match(test$data.ID, metadata$Data_ID)] - 50) / 10
+
+test %>% ggplot(aes(Age, Ratio, color = Type)) + #geom_point(size = 0.1, alpha = 0.5) +
+  geom_smooth(method = "lm") + theme_minimal() +
+  facet_grid(Phase ~ Time_bin, scales = "free_y")
+
+test %>% dplyr::filter(Phase == 4, Time_bin %in% c(1,7), Type %in% c("W", "R")) %>% 
+  ggplot(aes(Age, Ratio, color = Type)) + geom_point(size = 1, alpha = 0.5) +
+  theme_minimal() +
+  facet_grid(Type ~ Time_bin, scales = "free_y")
+
+
+out <- data.frame()
+for (stage in c("W", "N1", "N3", "R")) {
+  for (phase in 1:4) {
+    model <- glmmTMB(Ratio ~ Age * Time_bin + (1 | data.ID), subset(test, Type == stage & Phase == phase & Time_bin %in% 2:6))
+    y <- as.data.frame(coefficients(summary(model))$cond)
+    y$Coefficient <- c("Intercept", "Age", "Time", "Interaction")
+    y$Next <- stage
+    y$Phase <- c("Rise", "Peak", "Fall", "Trough")[phase]
+    out <- rbind(out, y)
+  }
+}
+
+out$P <- pmin(1, out$`Pr(>|z|)` * 16)
+out$Sig <- ifelse(out$P < 0.05, "*", "")
+out$CI <- out$`Std. Error` * 1.96
+out %>% dplyr::filter(Coefficient != "Intercept") %>% 
+  ggplot(aes(Coefficient, Estimate, ymin = Estimate - CI, ymax = Estimate + CI, color = Next)) +
+  geom_text(aes(y = Estimate + CI + 0.005, label = Sig), position = position_dodge(width = 0.7)) +
+  geom_point(position = position_dodge(width = 0.7)) + geom_errorbar(width = 0.1, position = position_dodge(width = 0.7)) +
+  theme_minimal() + facet_grid(~Phase)
+
+test$Motif <- c("Rise", "Peak", "Fall", "Trough")[as.numeric(test$Phase)]
+
+write.csv(out, paste0("data/figure/", script_prefix, "_subsequent_stage_motif_age_time_glmm.csv"))
+write.csv(test, paste0("data/figure/", script_prefix, "_subsequent_stage_motif_age_time_raw_points.csv"))

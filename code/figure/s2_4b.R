@@ -257,3 +257,32 @@ p2 <- (g2 / (((g3 / g4) | ((g7 / g6 / g5) + plot_layout(heights = c(1.1,1,1.25))
 ggsave(paste0("figure/", script_prefix, "_2_proportion_and_perturbation.png"), p2, width = 11, height = 7.5)
 
 
+
+
+
+NR_sigma_count <- read.csv(paste0("data/figure/", script_prefix, "_subsequent_stage_motif_age_time_raw_points.csv"))
+out <- read.csv(paste0("data/figure/", script_prefix, "_subsequent_stage_motif_age_time_glmm.csv"))
+out$Next[out$Next == "R"] <- "REM"
+out$Next[out$Next == "W"] <- "Wake"
+out$Next <- factor(out$Next, c("REM", "Wake", "N1", "N3"))
+out$Coefficient <- factor(out$Coefficient, levels = c("Intercept", "Age", "Time", "Interaction"))
+out$Motif <- factor(out$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+
+subset(NR_sigma_count, grepl(4, Phase) & Time_bin %in% c(2,7) & Type %in% c("W", "R")) %>% 
+  ggplot(aes(Age * 10 + 50, Ratio)) + geom_point(size = 0.25) + 
+  facet_grid(factor(ifelse(Type == "R", "REM", "Wake"), c("REM", "Wake"))~Time_bin) +
+  geom_smooth(aes(color = factor(ifelse(Type == "R", "REM", "Wake"), c("REM", "Wake"))), method = "lm") +
+  scale_color_manual(values = c("red", "blue")) +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1), name = "Peak proportion") +
+  theme_minimal() + theme(legend.position = "") + xlab("Age")
+
+out %>% dplyr::filter(Coefficient != "Intercept") %>% 
+  ggplot(aes(Coefficient, Estimate, ymin = Estimate - CI, ymax = Estimate + CI, color = Next)) +
+  geom_text(aes(y = Estimate + CI + 0.005, label = Sig), position = position_dodge(width = 0.7), 
+            size = 6, show.legend = F) +
+  geom_point(position = position_dodge(width = 0.7)) + geom_errorbar(width = 0.1, position = position_dodge(width = 0.7)) +
+  theme_minimal() + facet_wrap(Coefficient~Motif, scales = "free_x") + theme_minimal(base_size = 12) +
+  scale_y_continuous(name = "Effect size", labels = scales::label_percent(accuracy = 0.1), breaks = seq(-0.03,0.03,0.015)) + 
+  scale_color_manual(values = c("red", "blue", "gray80", "gray30"), name = "Subsequent") +
+  theme(strip.text = element_blank())
+
