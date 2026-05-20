@@ -1,13 +1,13 @@
-                Estimate   Std. Error     z value     Pr(>|z|)  Phase          Type p.value.adjusted sig.lvl
-Time_bin    1.252843e-03 0.0006264003  2.00006742 4.549298e-02   Rise      Observed     5.459158e-01        
-Time_bin1  -7.861730e-04 0.0006614894 -1.18848919 2.346407e-01   Rise     Simulated     1.000000e+00        
-Time_bin2   6.755949e-04 0.0006294961  1.07323131 2.831673e-01   Rise Simulated_RSS     1.000000e+00        
-Time_bin3   4.306742e-03 0.0005773712  7.45922482 8.703299e-14   Peak      Observed     1.044396e-12     ***
-Time_bin4  -6.581152e-04 0.0004495145 -1.46405787 1.431781e-01   Peak     Simulated     1.000000e+00        
-Time_bin5  -5.080381e-04 0.0004247879 -1.19598073 2.317041e-01   Peak Simulated_RSS     1.000000e+00        
-Time_bin6   3.951293e-03 0.0006119146  6.45726248 1.066139e-10   Fall      Observed     1.279367e-09     ***
-Time_bin7   3.681606e-05 0.0006376185  0.05773995 9.539558e-01   Fall     Simulated     1.000000e+00        
-Time_bin8  -1.414893e-03 0.0006478810 -2.18387716 2.897128e-02   Fall Simulated_RSS     3.476553e-01        
-Time_bin9  -9.510876e-03 0.0013042794 -7.29205405 3.052646e-13 Trough      Observed     3.663176e-12     ***
-Time_bin10  1.407473e-03 0.0013207951  1.06562541 2.865930e-01 Trough     Simulated     1.000000e+00        
-Time_bin11  1.247335e-03 0.0012866863  0.96941637 3.323375e-01 Trough Simulated_RSS     1.000000e+00        
+                Estimate   Std. Error    z value     Pr(>|z|)  Phase          Type p.value.adjusted sig.lvl
+Time_bin    0.0032604739 0.0003968709   8.215452 2.113659e-16   Rise      Observed     2.536391e-15     ***
+Time_bin1   0.0019318740 0.0003763059   5.133786 2.839710e-07   Rise     Simulated     3.407653e-06     ***
+Time_bin2   0.0050843100 0.0003804513  13.363892 9.828795e-41   Rise Simulated_RSS     1.179455e-39     ***
+Time_bin3   0.0053310194 0.0003634168  14.669159 1.015962e-48   Peak      Observed     1.219155e-47     ***
+Time_bin4   0.0005429126 0.0002604709   2.084350 3.712833e-02   Peak     Simulated     4.455399e-01        
+Time_bin5  -0.0006524599 0.0002507176  -2.602369 9.258205e-03   Peak Simulated_RSS     1.110985e-01        
+Time_bin6   0.0028639813 0.0003959058   7.233997 4.689827e-13   Fall      Observed     5.627792e-12     ***
+Time_bin7  -0.0013371773 0.0003619175  -3.694702 2.201450e-04   Fall     Simulated     2.641740e-03      **
+Time_bin8  -0.0054226311 0.0003846405 -14.097919 3.911334e-45   Fall Simulated_RSS     4.693600e-44     ***
+Time_bin9  -0.0114554593 0.0008186035 -13.993904 1.698277e-44 Trough      Observed     2.037933e-43     ***
+Time_bin10 -0.0011376105 0.0007495895  -1.517645 1.291040e-01 Trough     Simulated     1.000000e+00        
+Time_bin11  0.0009907817 0.0007522830   1.317033 1.878275e-01 Trough Simulated_RSS     1.000000e+00        

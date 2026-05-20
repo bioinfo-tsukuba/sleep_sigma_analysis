@@ -1220,7 +1220,83 @@ write.csv(sign_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepanc
 write.csv(sig_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_significance_no_age_time_mix_sg.csv"))
 
 
-res_df <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix_ma.csv"))
-res_df %>% dplyr::filter(Coefficient != "Intercept") %>%
-  ggplot(aes(True_effect, Simu_effect)) + geom_point() + facet_wrap(Phase ~ Coefficient, scales = "free", ncol = 3) +
-  geom_abline(intercept = 0, slope = 1, color = "red")
+
+
+suffix_vec <- c("", "_ma", "_butter", "_sg")
+
+get_method_label <- function(suffix) {
+  case_when(
+    suffix == "" ~ "Loess",
+    suffix == "_ma" ~ "MA",
+    suffix == "_butter" ~ "Butter",
+    suffix == "_sg" ~ "SG",
+    TRUE ~ suffix
+  )
+}
+
+calc_metrics_one <- function(df) {
+  TP <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Positive"], na.rm = TRUE)
+  TN <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Negative"], na.rm = TRUE)
+  FP <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Positive"], na.rm = TRUE)
+  FN <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Negative"], na.rm = TRUE)
+  
+  accuracy <- (TP + TN) / (TP + TN + FP + FN)
+  precision <- TP / (TP + FP)
+  recall <- TP / (TP + FN)
+  f1 <- 2 * TP / (2 * TP + FP + FN)
+  
+  tibble(
+    Accuracy = accuracy,
+    Precision = precision,
+    Recall = recall,
+    F1 = f1
+  )
+}
+
+safe_div <- function(x, y) {
+  ifelse(y == 0, NA_real_, x / y)
+}
+
+calc_metrics_one <- function(df) {
+  TP <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Positive"], na.rm = TRUE)
+  TN <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Negative"], na.rm = TRUE)
+  FP <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Positive"], na.rm = TRUE)
+  FN <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Negative"], na.rm = TRUE)
+  
+  tibble(
+    Accuracy  = safe_div(TP + TN, TP + TN + FP + FN),
+    Precision = safe_div(TP, TP + FP),
+    Recall    = safe_div(TP, TP + FN),
+    F1        = safe_div(2 * TP, 2 * TP + FP + FN)
+  )
+}
+
+metric_df <- map_dfr(suffix_vec, function(suffix) {
+  
+  file_path <- paste0(
+    "data/figure/",
+    script_prefix,
+    "_true_simu_discrepancy_sign_no_age_time_mix",
+    suffix,
+    ".csv"
+  )
+  
+  read.csv(file_path) %>%
+    filter(!is.na(Coefficient)) %>%
+    filter(Coefficient != "Intercept") %>%
+    group_by(Phase, Coefficient) %>%
+    summarise(
+      calc_metrics_one(pick(everything())),
+      .groups = "drop"
+    ) %>%
+    mutate(Method = get_method_label(suffix))
+}) %>%
+  mutate(
+    Method = factor(Method, levels = c("Loess", "MA", "Butter", "SG")),
+    Phase = factor(Phase, levels = c("Rise", "Peak", "Fall", "Trough")),
+    Coefficient = factor(Coefficient, levels = c("Age", "Time", "Interaction"))
+  )
+
+
+
+
