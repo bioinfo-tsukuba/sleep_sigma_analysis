@@ -1355,6 +1355,38 @@ sink()
 saveRDS(glmm_list, paste0("data/stat/", script_prefix, "_", file_name, "_ratio_glmm_metadata_2_to_6_time_bin.rds"))
 
 
+
+
+script_prefix <- "s2_4d"
+
+# regression
+file_name <- "mean_phase_proportion_within_epoch"
+sigma_duration_ratio_ori <- read.csv(paste0("data/stat/", script_prefix, "_", file_name, ".csv"))
+
+sigma_duration_ratio_ori$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio_ori$Phase, 1:4)]
+
+emm_df <- data.frame()
+results <- list()
+for (ph in unique(sigma_duration_ratio_ori$Phase)) {
+  for (type in unique(sigma_duration_ratio_ori$Type)) {
+    df <- sigma_duration_ratio_ori %>% filter(Phase == ph, Type == type, Time_bin %in% 2:6)
+    
+    model <- glmmTMB(Ratio ~ Time_bin + (1 | data.ID), data = df)
+    results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
+    emm_res <- as.data.frame(coefficients(summary(model))$cond)[-1,]
+    emm_res$Phase <- ph
+    emm_res$Type <- type
+    emm_df <- rbind(emm_df, emm_res)
+  }
+}
+
+emm_df$p.value.adjusted <- p.adjust(emm_df$`Pr(>|z|)`, method = "bonf")
+emm_df$sig.lvl <- ifelse(emm_df$p.value.adjusted < 0.05, ifelse(emm_df$p.value.adjusted < 0.01, ifelse(emm_df$p.value.adjusted < 0.001, "***", "**"), "*"), "")
+results$EMM_post_hoc <- emm_df
+sink(paste0("data/stat/", script_prefix, "_", file_name, "_time_regression.txt")); print(emm_df); sink()
+saveRDS(results, paste0("data/stat/", script_prefix, "_", file_name, "_time_regression.rds"))
+
+
 #######################
 script_prefix <- "s2_5b"
 

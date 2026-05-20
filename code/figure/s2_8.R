@@ -32,17 +32,34 @@ ggsave(paste0("test/figs_for_ozaki_lab_wip_true_predicted_sign.png"), g1, width 
 
 
 
-sig_mat$Coefficient <- factor(sig_mat$Coefficient, levels = c("Age", "Time", "Interaction"))
-sig_mat$Phase <- factor(sig_mat$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
-sig_mat$True_sig <- factor(sig_mat$True_sig, levels = c("p < 0.05", "n.s."))
-ggplot(subset(sig_mat, Coefficient != "Intercept"), aes(x = True_sig, y = Simu_sig, fill = n)) +
+
+
+sign_mat <- read.csv(paste0("data/figure/", script_prefix, "_true_simu_discrepancy_sign_no_age_time_mix_ma.csv"))
+
+sign_mat$Coefficient <- factor(sign_mat$Coefficient, levels = c("Age", "Time", "Interaction"))
+sign_mat$Phase <- factor(sign_mat$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+sign_mat$True_sign <- factor(sign_mat$True_sign, levels = c("Positive", "Negative"))
+g2 <- ggplot(subset(sign_mat, Coefficient != "Intercept"), aes(x = True_sign, y = Simu_sign, fill = n)) +
   geom_tile(color = "white") +
-  geom_text(aes(label = n),size = 3) +
+  geom_text(aes(label = n), size = 3) +
   scale_fill_gradient(low = "grey95", high = "tomato") +
   labs(
-    x = "True p value",
-    y = "Predicted p value",
+    x = "True effect",
+    y = "Predicted effect",
     fill = "Count"
   ) +
   theme_minimal(base_size = 12) + 
   facet_grid(Phase ~ Coefficient)
+
+g1 | g2 | g3 | g4
+
+
+
+res_df <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix_butter.csv"))
+res_df %>% dplyr::filter(Coefficient != "Intercept") %>%
+  ggplot(aes(True_effect, Simu_effect)) + geom_point(size = 0.1) + facet_wrap(Phase ~ Coefficient, scales = "free", ncol = 3) +
+  geom_abline(slope = 1, intercept = 0, color = "red")
+res_df <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix.csv"))
+res_df %>% dplyr::filter(Coefficient != "Intercept") %>%
+  ggplot(aes(True_effect, Simu_effect)) + geom_point(size = 0.1) + facet_wrap(Phase ~ Coefficient, scales = "free", ncol = 3) +
+  geom_abline(slope = 1, intercept = 0, color = "red")

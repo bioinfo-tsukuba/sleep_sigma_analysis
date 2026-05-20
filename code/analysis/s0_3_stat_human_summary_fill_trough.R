@@ -28,7 +28,7 @@ cat("=============================================================\n\n")
 
 # ===== 1. SIGMA POWER AMPLITUDE =====
 cat("===== 1. SIGMA POWER AMPLITUDE =====\n")
-sigma_file <- file.path(data_dir, "s2_3_sigma_power_by_phase.csv")
+sigma_file <- file.path(data_dir, "s2_3d_sigma_power_by_phase.csv")
 sigma_data <- read.csv(sigma_file, stringsAsFactors = FALSE)
 
 # Extract values for each Type
@@ -44,7 +44,7 @@ print(df)
 
 # ===== 2. PHASE DURATION =====
 cat("\n\n===== 2. PHASE DURATION =====\n")
-duration_file <- file.path(data_dir, "s2_3_phase_duration.csv")
+duration_file <- file.path(data_dir, "s2_3d_phase_duration.csv")
 duration_data <- read.csv(duration_file, stringsAsFactors = FALSE)
 
 sigma_obs <- duration_data$Duration[duration_data$Type == "Observed"]
@@ -60,7 +60,7 @@ print(df)
 
 # ===== 3. PHASE PROPORTION PER BOUT =====
 cat("\n\n===== 3. PHASE PROPORTION PER BOUT =====\n")
-proportion_file <- file.path(data_dir, "s2_3_phase_ratio_per_episode.csv")
+proportion_file <- file.path(data_dir, "s2_3d_phase_ratio_per_episode.csv")
 proportion_data <- read.csv(proportion_file, stringsAsFactors = FALSE)
 
 sigma_obs <- proportion_data$Ratio[proportion_data$Type == "Observed"]
@@ -76,7 +76,7 @@ print(df)
 
 # ===== 4. PHASE COUNT PER MINUTE =====
 cat("\n\n===== 4. PHASE COUNT PER MINUTE (EVENT RATE) =====\n")
-count_file <- file.path(data_dir, "s2_3_phase_count_per_min_per_episode.csv")
+count_file <- file.path(data_dir, "s2_3d_phase_count_per_min_per_episode.csv")
 count_data <- read.csv(count_file, stringsAsFactors = FALSE)
 
 sigma_obs <- count_data$Count[count_data$Type == "Observed"]
@@ -92,7 +92,7 @@ print(df)
 
 # ===== 5. PHASE TRANSITIONS =====
 cat("\n\n===== 5. PHASE TRANSITION PATTERNS =====\n")
-transition_file <- file.path(data_dir, "s2_3_transition_per_episode.csv")
+transition_file <- file.path(data_dir, "s2_3d_transition_per_episode.csv")
 transition_data <- read.csv(transition_file, stringsAsFactors = FALSE)
 
 # Extract transition matrices

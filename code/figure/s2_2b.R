@@ -1,0 +1,73 @@
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(patchwork)
+
+setwd("~/Projects/Sigma_state_space/")
+script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
+
+cm_df <- read.csv(paste0("data/figure/", script_prefix, "_confusion_matrix_seed_6.csv"))
+d_summary <- read.csv(paste0("data/figure/", script_prefix, "_metric_summary.csv"))
+
+d_summary$Method <- factor(d_summary$Method, levels = c("SG", "Gauss", "Kalman", "Butter", "MA", "Loess", "Baseline"))
+
+g1 <- ggplot(mapping = aes(Method, mean, fill = Type)) + 
+  geom_bar(data = d_summary %>% dplyr::filter(Type == "Fixed"), stat = "identity") + 
+  geom_errorbar(data = d_summary %>% dplyr::filter(Type == "Fixed"), aes(ymax = mean + sd, ymin = mean - sd), width = 0) + 
+  geom_bar(data = d_summary %>% dplyr::filter(Type != "Fixed"), stat = "identity") + 
+  geom_errorbar(data = d_summary %>% dplyr::filter(Type != "Fixed"), aes(ymax = mean + sd, ymin = mean - sd), width = 0) + 
+  facet_grid(~Metric) +
+  scale_y_continuous(breaks = seq(0, 0.75, 0.25), name = expression("Mean" %+-% "s.d."),
+                     expand = expansion(mult = c(0, 0.1))) +
+  theme_minimal(base_size = 12) +
+  xlab("MIO via") + theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_fill_manual(values = c("gray80", "gray50"))
+
+g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")), 
+                  factor(Event_true, levels = c("Rise", "Peak", "Fall", "Trough")[4:1]), 
+                  fill = Ratio)) + 
+  geom_tile() + 
+  scale_fill_viridis_c(option = "E", label = scales::label_percent(accuracy = 1), name = "Mean density") +
+  geom_text(aes(label = round(100 * Ratio, 2), color = Ratio), size = 2.5,
+            color = ifelse(cm_df$Event_true == "Trough" & 
+                             cm_df$Event_pred == "Trough",
+                           "gray10", "gray95")) + 
+  theme_minimal(base_size = 12) +
+  facet_grid(Type~factor(Method, c("SG", "Gauss", "Kalman", "Butter", "MA", "Loess"))) +
+  labs(x = expression(italic(M)[sim]),
+       y = expression(italic(M)[ref])) + guides(color = "none") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+d <- readRDS(paste0("data/figure/s2_2b_simulated_sigma_metrics_seed_6.rds"))
+
+g3 <- ggplot(subset(d[["Loess"]], Metric == "F1" & Type == "Fixed"), aes(Span, mean, fill = mean == max(mean))) + 
+  geom_bar(stat = "identity") + scale_fill_manual(values = c("gray10", "red")) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle("Loess") + theme_minimal(base_size = 12)
+g4 <- ggplot(subset(d[["Gauss"]], Metric == "F1" & Type == "Fixed"), aes(MW, sd_scale, fill = mean, color = mean == max(mean))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle("Gauss") + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red"))
+g5 <- ggplot(subset(d[["SG"]], Metric == "F1" & Type == "Fixed"), aes(p, n, fill = mean, color = mean == max(mean))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle("SG") + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red"))
+g6 <- ggplot(subset(d[["Kalman"]], Metric == "F1" & Type == "Fixed"), 
+             aes(obs_sd, process_sd, fill = mean, color = mean == max(mean) & obs_sd == 0.75)) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle("Kalman") + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red"))
+g7 <- ggplot(subset(d[["MA"]], Metric == "F1" & Type == "Fixed"), aes(MW, mean, fill = mean ==max(mean))) + 
+  geom_bar(stat = "identity") + scale_fill_manual(values = c("gray10", "red")) +
+  guides(fill = "none") + labs(y = "F1 score") + ggtitle("MA") + theme_minimal(base_size = 12)
+g8 <- ggplot(subset(d[["Butter"]], Metric == "F1" & Type == "Fixed"), aes(round(Low, 3), round(High, 3), fill = mean, color = mean == max(mean))) +
+  geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle("Butter") + theme_minimal(base_size = 12) +
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red")) + labs(x = "Low", y = "High")
+
+p <- (g1 / g2 / (g4 | g5 | g6) / (g3 | g7 | g8)) +
+  plot_layout(heights = c(1, 3, 1, 1)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+
+
+ggsave(paste0("figure/", script_prefix, "_1_N2_metric_score_and_confusion.png"),
+       plot = p, width = 11, height = 10)
+
+
