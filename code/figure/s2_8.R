@@ -234,16 +234,52 @@ p2 <- (g2 /
 ggsave(paste0("figure/", script_prefix, "_2_proportion_accuracy.png"), p2, width = 11, height = 7.5)
 
 
+
+end_labels <- function(x) {
+  ifelse(
+    x == min(x, na.rm = TRUE) | x == max(x, na.rm = TRUE),
+    scales::number(x*100, accuracy = 0.1),
+    ""
+  )
+}
+end_zero_breaks <- function(x) {
+  b <- pretty(x)
+  b <- b[b >= min(x, na.rm = TRUE) & b <= max(x, na.rm = TRUE)]
+  
+  out <- c(min(b), 0, max(b))
+  out <- unique(out)
+  
+  out[out >= min(x, na.rm = TRUE) & out <= max(x, na.rm = TRUE)]
+}
 suffix_vec <- c("", "_ma", "_butter", "_sg")
 p_list <- lapply(suffix_vec, function(x) {
+  method <- ifelse(x == "", "Loess", ifelse(x == "_ma", "MA", ifelse(x == "_butter", "Butter", "SG")))
   res_df <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix", x, ".csv"))
-  res_df$Phase <- factor(res_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
+  res_df$Coefficient[res_df$Coefficient == "Interaction"] <- "Intrxn."
+  res_df$Coefficient <- factor(res_df$Coefficient, levels = c("Age", "Time", "Intrxn."))
   
-  res_df %>% dplyr::filter(Coefficient != "Intercept") %>%
-    ggplot(aes(True_effect, Simu_effect)) + geom_point(size = 0.1) + facet_wrap(Phase ~ Coefficient, scales = "free", ncol = 3) +
-    geom_abline(intercept = 0, slope = 1, color = "red")
-  
+  l <- list()
+  for (i in c("Rise", "Peak", "Fall", "Trough")) {
+    g <- res_df %>% dplyr::filter(Coefficient != "Intercept", Phase == i) %>%
+      ggplot(aes(True_effect, Simu_effect)) + 
+      geom_point(size = 0.05) + facet_wrap(~ Coefficient, scales = "free", ncol = 3) +
+      geom_hline(yintercept = 0, color = "red") + geom_vline(xintercept = 0, color = "red") +
+      scale_x_continuous(breaks = end_zero_breaks, labels = end_labels, name = paste0("True effect on ", i, " %")) +
+      scale_y_continuous(breaks = end_zero_breaks, labels = end_labels, name = paste0("Estimated effect")) +
+      theme_classic(base_size = 12) + 
+      theme(strip.background = element_rect(color = NA), plot.title = element_text(hjust = 0.5, size = 12))
+    if (i == "Rise") g <- g + ggtitle(paste0("Method: via ", method))
+    if (x != "_sg") {
+      g <- g + theme(axis.title.y = element_blank())
+    }
+    l[[i]] <- g
+  }
+  l$Rise / l$Peak / l$Fall / l$Trough
 })
 
-
-
+p <- wrap_elements(full = p_list[[4]]) | 
+  wrap_elements(full = p_list[[2]]) |
+  wrap_elements(full = p_list[[1]]) | 
+  wrap_elements(full = p_list[[3]])
+p <- p + plot_annotation(tag_levels = "a") & theme(plot.tag = element_text(face = 'bold', size = 20))
+ggsave(paste0("figure/", script_prefix, "_3_true_estimated_raw.png"), p, width = 11, height = 6)

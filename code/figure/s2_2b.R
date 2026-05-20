@@ -21,8 +21,9 @@ g1 <- ggplot(mapping = aes(Method, mean, fill = Type)) +
                      expand = expansion(mult = c(0, 0.1))) +
   theme_minimal(base_size = 12) +
   xlab("MIO via") + theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  scale_fill_manual(values = c("gray80", "gray50"))
+  scale_fill_manual(values = c("gray80", "gray50"), labels = c("w/ correction", "w/o correction"))
 
+cm_df$Type <- ifelse(cm_df$Type == "Fixed", "w/ correction", "w/o correction")
 g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")), 
                   factor(Event_true, levels = c("Rise", "Peak", "Fall", "Trough")[4:1]), 
                   fill = Ratio)) + 
