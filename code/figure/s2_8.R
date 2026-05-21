@@ -178,33 +178,36 @@ g6 <- ggplot(mapping = aes(x,y)) +
   geom_text(aes(label = label), data.frame(x=750,y=2,label="sigma[~~ref]~of~simulated~subject~italic(k)"), 
             size = 3, hjust = 0, parse = T) +
   
-  geom_path(data = data.frame(x=c(2000, 2050) + 25, y = 1.6 - 0.4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=2025 + 25,y=1.8 - 0.4,label="HT"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2140 + 25,y=1.6 - 0.4,label="italic(M)[ref]"), size = 3, parse = T) +
-  geom_path(data = data.frame(x=c(2225, 2275) + 25, y = 1.6 - 0.4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_path(data = data.frame(x=c(2000, 2050) - 25, y = 1.6 - 0.4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=2025 - 25,y=1.8 - 0.4,label="HT"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2140 - 25,y=1.6 - 0.4,label="italic(M)[ref]"), size = 3, parse = T) +
+  geom_path(data = data.frame(x=c(2225, 2275) - 25, y = 1.6 - 0.4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
   # geom_text(aes(label = label), data.frame(x=2250 + 25,y=1.8 - 0.2,label="GLMM"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2450 + 25,y=1.6 - 0.4,label="True effect"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2450 - 25,y=1.6 - 0.4,label="True effect"), size = 3) +
   
-  geom_path(data = data.frame(x=c(2000, 2050) - 200, y = 1 - 0.5), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=2025 - 200,y=0.8 - 0.5,label="+noise"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2140 - 200,y=1 - 0.5,label="sigma[~~sim]"), size = 3, parse = T) +
-  geom_path(data = data.frame(x=c(2225, 2275) - 200, y = 1 - 0.5), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_path(data = data.frame(x=c(2000, 2050) - 250, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=2025 - 250,y=0.8 - 0.75,label="+noise"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2140 - 250,y=1 - 0.75,label="sigma[~~sim]"), size = 3, parse = T) +
+  geom_path(data = data.frame(x=c(2225, 2275) - 250, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
   # geom_text(aes(label = label), data.frame(x=2250 + 25,y=0.8 - 0.1,label="SG+HT\nLoess+HT\n..."), size = 3, vjust = 1) +
-  geom_path(data = data.frame(x=c(2225, 2275) + 25, y = 1 - 0.5), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1 - 0.5,label="italic(M)[sim]"), size = 3, parse = T) +
+  geom_path(data = data.frame(x=c(2225, 2275) - 25, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=2365 - 250,y=1 - 0.75,label="italic(M)[sim]"), size = 3, parse = T) +
   # geom_text(aes(label = label), data.frame(x=2465 + 25,y=0.8 - 0.1,label="GLMM"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2675 - 200,y=1 - 0.5,label="Estimated\neffect"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2675 - 250,y=1 - 0.75,label="Estimated\neffect"), size = 3) +
   
   geom_text(aes(label = label), data.frame(x=2800 - 50,y=2,label="Effect direction"), size = 3, hjust = 0) +
-  geom_text(aes(label = label), data.frame(x=2850 - 50,y=1.65,label="Estimated"), size = 3, hjust = 0) +
-  geom_text(aes(label = label), data.frame(x=c(2850,2950)+25,y=1.4,label=c("+", "-")), size = 5, hjust = 0) +
+  geom_text(aes(label = label), data.frame(x=2850 - 25,y=1.65,label="Estimated"), size = 3, hjust = 0) +
+  geom_text(aes(label = label), data.frame(x=c(2850,2950)+25,y=1.4,label=c("+", "-")), size = c(4,5), hjust = 0) +
   geom_text(aes(label = label), data.frame(x=2820 - 50,y=0.75,label="True"), size = 3, angle = 90) +
-  geom_text(aes(label = label), data.frame(x=2875 - 50,y=c(1,0.5),label=c("+", "-")), size = 5) +
+  geom_text(aes(label = label), data.frame(x=2875 - 50,y=c(1,0.5),label=c("+", "-")), size = c(4,5)) +
   geom_rect(aes(xmin = xmin * 100 + 2850 - 50, xmax = xmax * 100 + 2850 - 50, ymin = ymin * 0.5-0.05, ymax = ymax * 0.5-0.05, fill = value),
             df_rect, color = "white", show.legend = F, inherit.aes = FALSE) +
+  geom_text(aes(label = label), data.frame(x=c(2850,2950,2850,2950)+50,y=c(1,0.5,0.5,1) - 0.025,label=c("a", "d", "c", "b")), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2880,y=-0.17,label="Accuracy == frac(a + d, a + b + c + d)"),
+            size = 3, parse = T) +
   scale_fill_gradient(low = "gray90", high = "red", limits = c(0,1.5)) +
   
-  xlim(700, 3100) + ylim(-0.25,2.5)
+  xlim(700, 3100) + ylim(-0.4,2.5)
 g6 <- wrap_elements(full = g6)
 
 
@@ -226,7 +229,7 @@ g5 <- wrap_elements(full = g5)
 
 p2 <- (g2 / 
          ((((wrap_elements(full = g3) / g4_2) + plot_layout(heights = c(1.2,1))) |
-             ((g6 / g5) + plot_layout(heights = c(1,3.5)))) + plot_layout(widths = c(1,1)))) + 
+             ((g6 / g5) + plot_layout(heights = c(1,3)))) + plot_layout(widths = c(1,1)))) + 
   plot_layout(heights = c(1.5,3)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
@@ -262,13 +265,15 @@ p_list <- lapply(suffix_vec, function(x) {
   for (i in c("Rise", "Peak", "Fall", "Trough")) {
     g <- res_df %>% dplyr::filter(Coefficient != "Intercept", Phase == i) %>%
       ggplot(aes(True_effect, Simu_effect)) + 
-      geom_point(size = 0.05) + facet_wrap(~ Coefficient, scales = "free", ncol = 3) +
-      geom_hline(yintercept = 0, color = "red") + geom_vline(xintercept = 0, color = "red") +
+      geom_point(size = 0.01, color = "gray30") + facet_wrap(~ Coefficient, scales = "free", ncol = 3) +
+      geom_hline(yintercept = 0, color = "red", linewidth = 0.5, linetype = "dotted") + 
+      geom_vline(xintercept = 0, color = "red", linewidth = 0.5, linetype = "dotted") +
+      geom_abline(slope = 1, intercept = 0, color = "red", linewidth = 0.5) +
       scale_x_continuous(breaks = end_zero_breaks, labels = end_labels, name = paste0("True effect on ", i, " %")) +
-      scale_y_continuous(breaks = end_zero_breaks, labels = end_labels, name = paste0("Estimated effect")) +
-      theme_classic(base_size = 12) + 
+      scale_y_continuous(breaks = end_zero_breaks, labels = end_labels, name = paste0("Estimated effect\non ", i, " %")) +
+      theme_classic(base_size = 10) + 
       theme(strip.background = element_rect(color = NA), plot.title = element_text(hjust = 0.5, size = 12))
-    if (i == "Rise") g <- g + ggtitle(paste0("Method: via ", method))
+    if (i == "Rise") g <- g + ggtitle(paste0("Method: ", method, " + HT"))
     if (x != "_sg") {
       g <- g + theme(axis.title.y = element_blank())
     }
@@ -281,5 +286,6 @@ p <- wrap_elements(full = p_list[[4]]) |
   wrap_elements(full = p_list[[2]]) |
   wrap_elements(full = p_list[[1]]) | 
   wrap_elements(full = p_list[[3]])
-p <- p + plot_annotation(tag_levels = "a") & theme(plot.tag = element_text(face = 'bold', size = 20))
+p <- p + plot_layout(widths = c(1.15,1,1,1)) +
+  plot_annotation(tag_levels = "a") & theme(plot.tag = element_text(face = 'bold', size = 20))
 ggsave(paste0("figure/", script_prefix, "_3_true_estimated_raw.png"), p, width = 11, height = 6)
