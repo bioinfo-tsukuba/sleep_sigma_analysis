@@ -14,6 +14,18 @@ script_prefix <- paste(strsplit(basename(rstudioapi::getSourceEditorContext()$pa
 
 mice <- c("M24355", "M24356", "M24349", "M24408", "M24410", "M27901", "M27902", "M27903", "M27904")
 # frequency range, e.g., 10 ~ 11 Hz, 11 ~ 12 Hz, ..., 14 ~ 15 Hz → 11:15
+
+target_range_list <- list(Delta = 2:4)
+
+target_state <- "NR"
+band <- "Delta"
+out_list <- list()
+
+target_range <- target_range_list[[band]]
+target_range_power_df <- get_time_series_spectra(mice, target_range, target_state)
+write.csv(target_range_power_df, paste0("data/processed/", script_prefix, "_NR_delta.csv"), row.names = F)
+
+
 target_range_list <- list(Sigma = 11:15)
 
 target_state <- "NR"

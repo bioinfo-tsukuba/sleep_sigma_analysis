@@ -143,3 +143,18 @@ model_sum$p_adj <- pmin(1, model_sum$`Pr(>|z|)` * 4) # 4 types of phases
 model_sum$sig.lvl <- ifelse(model_sum$p_adj < 0.05, ifelse(model_sum$p_adj < 0.01, ifelse(model_sum$p_adj < 0.001, "***", "**"), "*"), "")
 write.csv(model_sum, paste0("data/figure/s2_4d_N2_predicted_mean_phase_proportion_with_age_effect_size_summary_2_to_6_timebin.csv"))
 
+
+
+infraslow_df <- read.csv("data/processed/s2_2_N2_sigma_frequency.csv")
+infraslow_df$Next[infraslow_df$Next %in% c("MT", "Unknown")] <- "W"
+infraslow_df$Previous[infraslow_df$Previous %in% c("MT", "Unknown")] <- "W"
+
+
+sigma <- infraslow_df %>% group_by(data.ID, Episode, Age) %>% pivot_longer(1:10, values_to = "power", names_to = "time") %>%
+  group_by(data.ID, Episode, Age) %>% mutate(power = scale(power), n = floor(((1:length(power))-1)/(length(power)/7)) + 1) %>%
+  group_by(data.ID, Episode, Age, n) %>% summarise(power = mean(power)) %>%
+  group_by(data.ID, Age, n) %>% summarise(power = mean(power))
+sigma %>% ggplot(aes(n, power, group = data.ID, color = Age)) + geom_line()
+sigma$Age <- scale(sigma$Age)
+model <- glmmTMB(power ~ n * Age + (1|data.ID), sigma)
+summary(model)

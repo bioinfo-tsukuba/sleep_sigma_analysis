@@ -47,3 +47,27 @@ ph <- 3
 df <- df_ratio %>% dplyr::filter(Phase == ph)
 model <- glmmTMB(Ratio ~ Time_bin + (1 | data.ID), data = df)
 summary(model)
+
+
+
+
+# sigma power or delta power changes
+
+d <- read.csv("data/processed/s1_3_NR_sigma.csv")
+
+sigma <- d %>% group_by(data.ID, episode) %>% pivot_longer(1:10, values_to = "power", names_to = "time") %>%
+  group_by(data.ID, episode, next.state) %>% mutate(power = scale(power), n = floor(((1:length(power))-1)/(length(power)/7)) + 1) %>%
+  group_by(data.ID, episode, n, next.state) %>% summarise(power = mean(power)) %>%
+  group_by(data.ID, n, next.state) %>% summarise(power = mean(power))
+sigma %>% ggplot(aes(n, power, group = data.ID, color = next.state)) + geom_line() + facet_wrap(~next.state)
+
+
+d <- read.csv("data/processed/s1_3_NR_delta.csv")
+
+sigma <- d %>% group_by(data.ID, episode) %>% pivot_longer(1:10, values_to = "power", names_to = "time") %>%
+  group_by(data.ID, episode) %>% mutate(power = scale(power), n = floor(((1:length(power))-1)/(length(power)/7)) + 1) %>%
+  group_by(data.ID, episode, n) %>% summarise(power = mean(power)) %>%
+  group_by(data.ID, n) %>% summarise(power = mean(power))
+sigma %>% ggplot(aes(n, power, group = data.ID)) + geom_line()
+
+

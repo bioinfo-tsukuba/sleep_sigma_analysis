@@ -7,7 +7,7 @@ setwd("~/Projects/Sigma_state_space/")
 script_prefix <- strsplit(basename(rstudioapi::getSourceEditorContext()$path), ".R")[[1]][1]
 
 
-example_df <- read.csv(paste0("data/figure/s2_3_example_EEGs.csv"))
+example_df <- read.csv(paste0("data/figure/s2_3d_example_EEGs.csv"))
 example_df$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(example_df$Phase, 1:4)]
 example_df$Phase <- factor(example_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 

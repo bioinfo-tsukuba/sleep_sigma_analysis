@@ -462,3 +462,55 @@ write.csv(transition_df_mean_summary, paste0("data/figure/", script_prefix, "_tr
 transition_df_summary <- transition_df %>% group_by(Type, From, To, Direction, Pattern) %>% 
   summarise(ymin = quantile(Rate, 0.025), ymax = quantile(Rate, 0.975), Ratio = mean(Rate))
 write.csv(transition_df_summary, paste0("data/figure/", script_prefix, "_transition_per_episode_all.csv"))
+
+
+
+
+
+infraslow_df <- read.csv(paste0("data/processed/", script_prefix, "_N2_sigma_power_phase_sg.csv"), row.names = 1)
+
+
+samples <- table(paste0(infraslow_df$data.ID, "_", infraslow_df$Episode))
+studies <- unlist(lapply(strsplit(names(samples), "_"), function(x) x[2]))
+
+example_df <- data.frame()
+ids <- c()
+for (Duration in c(12, 24, 36, 48)) {
+  NR_sigma_example <- names(samples)[(samples == Duration) & !(studies %in% ids)]
+  set.seed(42)
+  id <- sample(NR_sigma_example, 1)
+  ids <- c(ids, strsplit(id, "_")[[1]][2])
+  
+  epi <- strsplit(id, "_")[[1]][5]
+  id <- paste(strsplit(id, "_")[[1]][1:4], collapse = "_")
+  
+  NR_sigma_example <- subset(infraslow_df, (data.ID == id) & (Episode == epi))
+  
+  EEG_list <- readRDS(paste0(input_dir, id, ".rds"))
+  channels <- names(EEG_list)[names(EEG_list) != "Label"]
+  
+  if (metadata$Operation[metadata$Data_ID == id] == "-") {
+    signal <- EEG_list[[channels[1]]] - EEG_list[[channels[2]]]
+  } else {
+    signal <- EEG_list[[channels[1]]]
+  }
+  
+  epochs <- as.numeric(epi) : (as.numeric(epi) + Duration - 1)
+  sampling <- round(seq(1,ncol(signal), length.out = 161))
+  sampling <- floor((sampling[-1] + sampling[-161]) / 2)
+  
+  eeg_data <- signal[epochs, sampling]
+  eeg_data <- as.data.frame(matrix(t(eeg_data), ncol = 16, byrow = T))
+  
+  eeg_data$Phase <- strsplit(paste(NR_sigma_example$Phase, collapse = ""), "")[[1]]
+  eeg_data$Sigma <- as.numeric(matrix(t(NR_sigma_example[, 1:10]), ncol = 1))
+  eeg_data$Smooth <- as.numeric(matrix(t(NR_sigma_example[, 11:20]), ncol = 1))
+  eeg_data$Time <- 1 : (10 * Duration)
+  eeg_data$data.ID <- unique(NR_sigma_example$data.ID)
+  eeg_data$episode <- unique(NR_sigma_example$episode)
+  
+  example_df <- rbind(example_df, eeg_data)
+}
+
+write.csv(example_df, paste0("data/figure/", script_prefix, "_example_EEGs.csv"))
+
