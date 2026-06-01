@@ -80,8 +80,8 @@ g2 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "N2 sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::label_percent(accuracy = 1), limits = c(0.08,0.65)) +
-  ylab(expression(atop("Mean motif proportion     ", "(mean" %+-% "sd)"))) +
-  scale_color_manual(values = col3, name = "Motif proportion", labels = c("Empirical", "Simulation low", "Simulation stationary")) +
+  ylab(expression(atop("Mean proportion     ", "(mean" %+-% "sd)"))) +
+  scale_color_manual(values = col3, name = "Proportion", labels = c("Empirical", "Low simulation", "Stationary simulation")) +
   theme(panel.grid.minor.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1)) + facet_wrap(~Phase, nrow = 1) +
   guides(color = guide_legend(override.aes = list(size = c(0,0,0))))
 
@@ -101,7 +101,7 @@ g3 <- ggplot(N2_sigma, aes(Time_bin, Ratio, color = Age_d, group = Age_d)) +
   geom_line(stat = "summary") + facet_wrap(~Phase, scales = "free_y", nrow = 1) +
   theme_minimal(base_size = 12) + 
   scale_color_binned(low = "blue",high = "red",breaks = scales::breaks_pretty(n = 5), name = "Age bin") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 1), name = "Mean motif proportion") +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1), name = "Mean proportion") +
   scale_x_continuous(breaks = 1:7, name = "Time bin within N2 episode", labels = c("1 (onset)", 2:6, "7 (offset)")) + 
   theme(panel.grid.minor.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1)) +
   theme(legend.position = "top", legend.box.margin = margin(b = -15)) +
