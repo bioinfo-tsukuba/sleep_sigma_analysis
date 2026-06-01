@@ -175,25 +175,24 @@ g6 <- ggplot(mapping = aes(x,y)) +
   geom_path(data = data.frame(x=c(1050, 1150)+225, y = 1), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
   geom_text(aes(label = label), data.frame(x=1300,y=1.6,label="gamma~~'(age, time, interaction)'"), 
             size = 3, hjust = 0, parse = T) +
-  geom_text(aes(label = label), data.frame(x=750,y=2,label="sigma[~~ref]~of~simulated~subject~italic(k)"), 
+  geom_text(aes(label = label), data.frame(x=750,y=2,label="sigma[~~ref]~of~a~simulated~subject"), 
             size = 3, hjust = 0, parse = T) +
   
   geom_path(data = data.frame(x=c(2000, 2050) - 25, y = 1.6 - 0.4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=2025 - 25,y=1.8 - 0.4,label="HT"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2140 - 25,y=1.6 - 0.4,label="italic(M)[ref]"), size = 3, parse = T) +
-  geom_path(data = data.frame(x=c(2225, 2275) - 25, y = 1.6 - 0.4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1.75,label="Trajectory pattern"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1.6 - 0.4,label="Ref."), size = 3) +
+  geom_path(data = data.frame(x=c(2225, 2275) + 55, y = 1.6 - 0.4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
   # geom_text(aes(label = label), data.frame(x=2250 + 25,y=1.8 - 0.2,label="GLMM"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2450 - 25,y=1.6 - 0.4,label="True effect"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2450 + 50,y=1.6 - 0.4,label="True effect"), size = 3) +
   
   geom_path(data = data.frame(x=c(2000, 2050) - 250, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=2025 - 250,y=0.8 - 0.75,label="+noise"), size = 3) +
   geom_text(aes(label = label), data.frame(x=2140 - 250,y=1 - 0.75,label="sigma[~~sim]"), size = 3, parse = T) +
   geom_path(data = data.frame(x=c(2225, 2275) - 250, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
   # geom_text(aes(label = label), data.frame(x=2250 + 25,y=0.8 - 0.1,label="SG+HT\nLoess+HT\n..."), size = 3, vjust = 1) +
-  geom_path(data = data.frame(x=c(2225, 2275) - 25, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=2365 - 250,y=1 - 0.75,label="italic(M)[sim]"), size = 3, parse = T) +
+  geom_path(data = data.frame(x=c(2225, 2275) + 55, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1 - 0.75,label="Recov."), size = 3) +
   # geom_text(aes(label = label), data.frame(x=2465 + 25,y=0.8 - 0.1,label="GLMM"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2675 - 250,y=1 - 0.75,label="Estimated\neffect"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2675 - 175,y=1 - 0.75,label="Estimated\neffect"), size = 3) +
   
   geom_text(aes(label = label), data.frame(x=2800 - 50,y=2,label="Effect direction"), size = 3, hjust = 0) +
   geom_text(aes(label = label), data.frame(x=2850 - 25,y=1.65,label="Estimated"), size = 3, hjust = 0) +
@@ -203,7 +202,7 @@ g6 <- ggplot(mapping = aes(x,y)) +
   geom_rect(aes(xmin = xmin * 100 + 2850 - 50, xmax = xmax * 100 + 2850 - 50, ymin = ymin * 0.5-0.05, ymax = ymax * 0.5-0.05, fill = value),
             df_rect, color = "white", show.legend = F, inherit.aes = FALSE) +
   geom_text(aes(label = label), data.frame(x=c(2850,2950,2850,2950)+50,y=c(1,0.5,0.5,1) - 0.025,label=c("a", "d", "c", "b")), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2880,y=-0.17,label="Accuracy == frac(a + d, a + b + c + d)"),
+  geom_text(aes(label = label), data.frame(x=2880,y=-0.17,label="Accu. == frac(a + d, a + b + c + d)"),
             size = 3, parse = T) +
   scale_fill_gradient(low = "gray90", high = "red", limits = c(0,1.5)) +
   
