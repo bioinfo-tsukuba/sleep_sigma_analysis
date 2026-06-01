@@ -21,9 +21,9 @@ g1 <- ggplot(mapping = aes(Method, mean, fill = Type)) +
                      expand = expansion(mult = c(0, 0.1))) +
   theme_minimal(base_size = 12) +
   xlab("MIO via") + theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  scale_fill_manual(values = c("gray80", "gray50"), labels = c("w/ correction", "w/o correction"))
+  scale_fill_manual(values = c("gray80", "gray50"), labels = c("w/ trough-filling", "w/o trough-filling"))
 
-cm_df$Type <- ifelse(cm_df$Type == "Fixed", "w/ correction", "w/o correction")
+cm_df$Type <- ifelse(cm_df$Type == "Fixed", "w/ trough-filling", "w/o trough-filling")
 g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")), 
                   factor(Event_true, levels = c("Rise", "Peak", "Fall", "Trough")[4:1]), 
                   fill = Ratio)) + 
@@ -35,8 +35,8 @@ g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "T
                            "gray10", "gray95")) + 
   theme_minimal(base_size = 12) +
   facet_grid(Type~factor(Method, c("SG", "Gauss", "Kalman", "Butter", "MA", "Loess"))) +
-  labs(x = expression(italic(M)[sim]),
-       y = expression(italic(M)[ref])) + guides(color = "none") +
+  labs(x = "Reference trajectory pattern",
+       y = "Recovered trajectory pattern") + guides(color = "none") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
