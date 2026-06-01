@@ -972,7 +972,7 @@ source(paste0("code/analysis/s0_functions.R"))
   
   
   p1 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
-            geom_text(aes(5,5,label = "SPF simulation"))) |
+            geom_text(aes(5,5,label = "SPF simulation"), size = 5)) |
            (ggplot(mapping = aes(x,y)) + theme_void() + xlim(-1.25,7.25) + ylim(-2.25,-0.9) +
               geom_text(aes(0.125,-1.1,label="Quasi-periodic scaffold")) +
               geom_step(aes(Time*0.03-1, as.numeric(Event)*0.15-1.85, group = 1), simulated_and_actual_signal) +
@@ -1012,7 +1012,7 @@ source(paste0("code/analysis/s0_functions.R"))
                                                plot.margin = ggplot2::margin(0.5,0.5,0,0.5,"lines"))
   g1 <- (wrap_elements(full = g1) | plot_spacer()) + plot_layout(widths = c(10,1))
   p2 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
-            geom_text(aes(5,5,label = "Method evaluation"))) |
+            geom_text(aes(5,5,label = "Method evaluation"), size = 5)) |
            (ggplot(mapping = aes(x,y)) + theme_void() + ylim(-2.3,-1) +
               scale_x_continuous(limits = c(-1.25,6), expand = expansion(mult = c(0.05,0))) +
               scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
@@ -1042,12 +1042,12 @@ source(paste0("code/analysis/s0_functions.R"))
   
   
   p3 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
-            geom_text(aes(5,5,label = "Application"))) |
+            geom_text(aes(5,5,label = "Application"), size = 5)) |
            (ggplot(mapping = aes(x,y)) + theme_void() + xlim(-1.25,8) + ylim(-2.15,-0.9) +
               scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
               geom_text(aes(0, -1.2, label = "Empirical~SPF~sigma[~~emp]"), parse = TRUE) +
               geom_line(aes(Time*0.03-1.1, Sigma*0.075-1.9), subset(h_df, Time < 75)) +
-              geom_text(aes(2.05, -1.5, label = "Selected method"), size = 3) +
+              geom_text(aes(2.05, -1.6, label = "Selected method"), size = 3) +
               geom_path(data = data.frame(x = 2.05,y = c(-0.9,-1.4)), linewidth = 0.25, linetype = "dashed") +
               geom_path(data = data.frame(x = 2.05,y = c(-1.35,-1.4)), linewidth = 0.25, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+3,y = -1.8), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
