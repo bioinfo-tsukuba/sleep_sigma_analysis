@@ -1020,15 +1020,16 @@ source(paste0("code/analysis/s0_functions.R"))
               geom_line(aes(Time*0.03-0.75, y_true*0.15-1.4), simulated_and_actual_signal) +
               geom_text(aes(-1, -2, label = "sigma[~~sim]"), parse = TRUE, size = 4) +
               geom_line(aes(Time*0.03-0.75, y_obs*0.06-2.2), simulated_and_actual_signal, linewidth = 0.4) +
-              geom_path(data = data.frame(x = c(-1.1,-0.8)+3.05,y = -1.4), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_text(aes(2.1, -1.25, label = "HT"), size = 3) +
+              geom_path(data = data.frame(x = c(-1.1,-0.8)+3.05,y = -1.525), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
+              geom_text(aes(2.1, -1.375, label = "HT"), size = 3) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+3.05,y = -2.2), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_text(aes(2.1, -1.95, label = "Candidate\nmethod"), size = 3) +
-              geom_text(aes(3.8,-1.1,label="Trajectory pattern\nReference")) +
-              geom_text(aes(3.8,-2,label="Recovered")) +
-              geom_text(aes(c(3.8,4.8,3.8,4.8)-0.5, c(-1.525,-1.525,-1.725,-1.725)-0.05, label = c("Rise","Peak","Fall","Trough")),
-                        size = 4, color = c("gray50", "orange", "gray80", "skyblue")) +
-              geom_path(aes(Time*0.03+2.7,-1.4,color=Phase,group = 1), simulated_and_actual_signal, show.legend = F, linewidth = 3) +
+              geom_text(aes(3.8,-1.1,label="Trajectory pattern")) +
+              geom_text(aes(3.8,-1.375,label="Reference")) +
+              geom_text(aes(3.8,-2.05,label="Recovered")) +
+              geom_text(aes(c(3.8,4.2,3.8,4.2) + 1, c(-1.525,-1.525,-1.725,-1.725)+0.5, label = c("Rise","Peak","Fall","Trough")),
+                        size = 3, color = c("gray50", "orange", "gray80", "skyblue")) +
+              geom_path(aes(Time*0.03+2.7,-1.525,color=Phase,group = 1), simulated_and_actual_signal, show.legend = F, linewidth = 3) +
               geom_path(aes(Time*0.03+2.7,-2.2,color=Phase_loess,group = 1), simulated_and_actual_signal, show.legend = F, linewidth = 3) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+6.55,y = c(-1.45,-1.55)), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+6.55,y = c(-2, -1.9)), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines")))) |
@@ -1047,12 +1048,12 @@ source(paste0("code/analysis/s0_functions.R"))
               scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
               geom_text(aes(0, -1.2, label = "Empirical~SPF~sigma[~~emp]"), parse = TRUE) +
               geom_line(aes(Time*0.03-1.1, Sigma*0.075-1.9), subset(h_df, Time < 75)) +
-              geom_text(aes(2.05, -1.6, label = "Selected method"), size = 3) +
+              geom_text(aes(1.9, -1.6, label = "Selected method"), size = 3) +
               geom_path(data = data.frame(x = 2.05,y = c(-0.9,-1.4)), linewidth = 0.25, linetype = "dashed") +
               geom_path(data = data.frame(x = 2.05,y = c(-1.35,-1.4)), linewidth = 0.25, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_path(data = data.frame(x = c(-1.1,-0.8)+3,y = -1.8), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_path(aes(Time*0.03+2.75, -1.8, color = Phase, group = 1), subset(h_df, Time < 75), show.legend = F, linewidth = 4) +
-              geom_text(aes(3.8, -1.2, label = "Identified")) +
+              geom_path(data = data.frame(x = c(-1.1,-0.8)+2.85,y = -1.8), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
+              geom_path(aes(Time*0.03+2.65, -1.8, color = Phase, group = 1), subset(h_df, Time < 75), show.legend = F, linewidth = 4) +
+              geom_text(aes(3.7, -1.2, label = "Identified")) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+6.5,y = -1.8), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_line(aes(Time_bin*0.175+6.25,Ratio*2.9-3.2), subset(peak_df, Type == "Observed")) + 
               geom_line(aes(Time_bin*0.175+6.25,Ratio*2.9-3.2), subset(peak_df, Type != "Observed"), color = "red") +
