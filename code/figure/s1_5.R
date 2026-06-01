@@ -678,8 +678,7 @@ g4 <- (
     theme_classic(base_size = 12) + theme(legend.position = "", axis.title.y = element_blank())
 ) + plot_layout(heights = c(1, 1.25))
 
-p1 <- ((wrap_elements(full = g1) | wrap_elements(full = g4)) + plot_layout(widths = c(1,4))) / 
-  ((wrap_elements(full = g2) | wrap_elements(full = g3)) + plot_layout(widths = c(1,2)))
+p1 <- (wrap_elements(full = g2) | wrap_elements(full = g3)) + plot_layout(widths = c(1,2))
 
 
 col3 <- c("#1B1F3B", "#00C2D1")
@@ -724,11 +723,11 @@ g6 <- ggplot(subset(phase_count, Type != "Simulated_true"),  aes(Phase, Count, y
 
 
 p2 <- ((p1 / (g3 | g4 | g6 | g5))) + 
-  plot_layout(heights = c(1.2,1.2,0.9)) +
+  plot_layout(heights = c(1.2,0.9)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_5_phase_characteristics_no_ref.png"), plot = p2, width = 11, height = 7)
+ggsave(paste0("figure/", script_prefix, "_5_phase_characteristics_no_ref.png"), plot = p2, width = 11, height = 5)
 
 
 

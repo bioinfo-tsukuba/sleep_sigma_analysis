@@ -1031,8 +1031,8 @@ source(paste0("code/analysis/s0_functions.R"))
                         size = 3, color = c("gray50", "orange", "gray80", "skyblue")) +
               geom_path(aes(Time*0.03+2.7,-1.525,color=Phase,group = 1), simulated_and_actual_signal, show.legend = F, linewidth = 3) +
               geom_path(aes(Time*0.03+2.7,-2.2,color=Phase_loess,group = 1), simulated_and_actual_signal, show.legend = F, linewidth = 3) +
-              geom_path(data = data.frame(x = c(-1.1,-0.8)+6.55,y = c(-1.45,-1.55)), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_path(data = data.frame(x = c(-1.1,-0.8)+6.55,y = c(-2, -1.9)), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines")))) |
+              geom_path(data = data.frame(x = c(-1.1,-0.8)+6.55,y = c(-1.55,-1.65)), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
+              geom_path(data = data.frame(x = c(-1.1,-0.8)+6.55,y = c(-2.1, -2)), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines")))) |
            (wrap_elements(full = g1))) +
     plot_layout(widths = c(1,4,1.25))
   
