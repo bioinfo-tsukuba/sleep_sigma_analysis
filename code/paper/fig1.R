@@ -972,7 +972,7 @@ source(paste0("code/analysis/s0_functions.R"))
   
   
   p1 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
-            geom_text(aes(5,5,label = "SPF simulation"), size = 5)) |
+            geom_text(aes(5,9.2,label = "1. SPF simulation"))) |
            (ggplot(mapping = aes(x,y)) + theme_void() + xlim(-1.25,7.25) + ylim(-2.25,-0.9) +
               geom_text(aes(0.125,-1.1,label="Quasi-periodic scaffold")) +
               geom_step(aes(Time*0.03-1, as.numeric(Event)*0.15-1.85, group = 1), simulated_and_actual_signal) +
@@ -1012,7 +1012,7 @@ source(paste0("code/analysis/s0_functions.R"))
                                                plot.margin = ggplot2::margin(0.5,0.5,0,0.5,"lines"))
   g1 <- (wrap_elements(full = g1) | plot_spacer()) + plot_layout(widths = c(10,1))
   p2 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
-            geom_text(aes(5,5,label = "Method evaluation"), size = 5)) |
+            geom_text(aes(5,9.2,label = "2. Method evaluation"))) |
            (ggplot(mapping = aes(x,y)) + theme_void() + ylim(-2.3,-1) +
               scale_x_continuous(limits = c(-1.25,6), expand = expansion(mult = c(0.05,0))) +
               scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
@@ -1042,7 +1042,7 @@ source(paste0("code/analysis/s0_functions.R"))
   
   
   p3 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
-            geom_text(aes(5,5,label = "Application"), size = 5)) |
+            geom_text(aes(5,9.2,label = "3. Application"))) |
            (ggplot(mapping = aes(x,y)) + theme_void() + xlim(-1.25,8) + ylim(-2.15,-0.9) +
               scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
               geom_text(aes(0, -1.2, label = "Empirical~SPF~sigma[~~emp]"), parse = TRUE) +
