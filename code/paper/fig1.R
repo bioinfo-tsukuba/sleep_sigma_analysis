@@ -974,13 +974,13 @@ source(paste0("code/analysis/s0_functions.R"))
   p1 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
             geom_text(aes(5,9.2,label = "1. SPF simulation"))) |
            (ggplot(mapping = aes(x,y)) + theme_void() + xlim(-1.25,7.25) + ylim(-2.25,-0.9) +
-              geom_text(aes(0.125,-1.1,label="Quasi-periodic scaffold")) +
+              geom_text(aes(0.125,-1.1,label="Quasi-periodic scaffold sequence")) +
               geom_step(aes(Time*0.03-1, as.numeric(Event)*0.15-1.85, group = 1), simulated_and_actual_signal) +
               geom_text(aes(-1.15,c(-1.675,-1.375),label=c("low","high")), size = 3) +
               geom_path(data = data.frame(x = c(-1.1,-0.7),y = -1.9), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_text(aes(-0.9,-2.05,label="Time"), size = 3) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+2.6,y = -1.55), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_text(aes(3.125,-1.1,label="Reference~trajectory~sigma[~~ref]"), parse = T) +
+              geom_text(aes(3.125,-1.1,label="Reference~SPF~sigma[~~ref]"), parse = T) +
               geom_line(aes(Time*0.03+2, y_true*0.15-1.55), simulated_and_actual_signal) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+5.6,y = -1.55), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_text(aes(6.25, -1.1, label = "Generate~SPF~sigma[~~sim]"), parse = T) +
@@ -1024,7 +1024,7 @@ source(paste0("code/analysis/s0_functions.R"))
               geom_text(aes(2.1, -1.375, label = "HT"), size = 3) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+3.05,y = -2.2), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_text(aes(2.1, -1.95, label = "Candidate\nmethod"), size = 3) +
-              geom_text(aes(3.8,-1.1,label="Trajectory pattern")) +
+              geom_text(aes(3.8,-1.1,label="SPF states")) +
               geom_text(aes(3.8,-1.375,label="Reference")) +
               geom_text(aes(3.8,-2.05,label="Recovered")) +
               geom_text(aes(c(3.8,4.2,3.8,4.2) + 1, c(-1.525,-1.525,-1.725,-1.725)+0.5, label = c("Rise","Peak","Fall","Trough")),

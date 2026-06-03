@@ -81,7 +81,7 @@ g2 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) +
                      name = "N2 sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::label_percent(accuracy = 1), limits = c(0.08,0.65)) +
   ylab(expression(atop("Mean proportion     ", "(mean" %+-% "sd)"))) +
-  scale_color_manual(values = col3, name = "Proportion", labels = c("Empirical", "Low simulation", "Stationary simulation")) +
+  scale_color_manual(values = col3, name = "Proportion", labels = c("Empirical", "Low-onset simulation", "Stationary simulation")) +
   theme(panel.grid.minor.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1)) + facet_wrap(~Phase, nrow = 1) +
   guides(color = guide_legend(override.aes = list(size = c(0,0,0))))
 
@@ -178,26 +178,25 @@ g6 <- ggplot(mapping = aes(x,y)) +
   geom_text(aes(label = label), data.frame(x=750,y=2,label="sigma[~~ref]~of~a~simulated~subject"), 
             size = 3, hjust = 0, parse = T) +
   
-  geom_path(data = data.frame(x=c(2000, 2050) - 25, y = 1.6 - 0.4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1.75,label="Trajectory pattern"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1.6 - 0.4,label="Ref."), size = 3) +
-  geom_path(data = data.frame(x=c(2225, 2275) + 55, y = 1.6 - 0.4), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  # geom_text(aes(label = label), data.frame(x=2250 + 25,y=1.8 - 0.2,label="GLMM"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2450 + 50,y=1.6 - 0.4,label="True effect"), size = 3) +
+  geom_path(data = data.frame(x=c(2000, 2050) - 25, y = 1.6 - 0.6), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1.8,label="\nSPF state"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1.6 - 0.6,label="Ref."), size = 3) +
+  geom_path(data = data.frame(x=c(2225, 2275) + 105, y = 1.6 - 0.6), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=2450 + 100,y=1.8,label="GLMM-based\neffect"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2450 + 100,y=1.6 - 0.6,label="Ref."), size = 3) +
   
-  geom_path(data = data.frame(x=c(2000, 2050) - 250, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=2140 - 250,y=1 - 0.75,label="sigma[~~sim]"), size = 3, parse = T) +
-  geom_path(data = data.frame(x=c(2225, 2275) - 250, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_path(data = data.frame(x=c(2000, 2050) - 250, y = 1 - 0.55), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=2140 - 250,y=1 - 0.55,label="sigma[~~sim]"), size = 3, parse = T) +
+  geom_path(data = data.frame(x=c(2225, 2275) - 250, y = 1 - 0.55), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
   # geom_text(aes(label = label), data.frame(x=2250 + 25,y=0.8 - 0.1,label="SG+HT\nLoess+HT\n..."), size = 3, vjust = 1) +
-  geom_path(data = data.frame(x=c(2225, 2275) + 55, y = 1 - 0.75), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
-  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1 - 0.75,label="Recov."), size = 3) +
-  # geom_text(aes(label = label), data.frame(x=2465 + 25,y=0.8 - 0.1,label="GLMM"), size = 3) +
-  geom_text(aes(label = label), data.frame(x=2675 - 175,y=1 - 0.75,label="Estimated\neffect"), size = 3) +
+  geom_path(data = data.frame(x=c(2225, 2275) + 105, y = 1 - 0.55), arrow = arrow(length = unit(0.2, "lines")), linewidth = 0.5) +
+  geom_text(aes(label = label), data.frame(x=2365 - 200,y=1 - 0.55,label="Recov."), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2450 + 100,y=1 - 0.55,label="Recov."), size = 3) +
   
-  geom_text(aes(label = label), data.frame(x=2800 - 50,y=2,label="Effect direction"), size = 3, hjust = 0) +
-  geom_text(aes(label = label), data.frame(x=2850 - 25,y=1.65,label="Estimated"), size = 3, hjust = 0) +
+  geom_text(aes(label = label), data.frame(x=2950,y=2,label="Effect sign"), size = 3) +
+  geom_text(aes(label = label), data.frame(x=2875,y=1.65,label="Recov."), size = 3, hjust = 0) +
   geom_text(aes(label = label), data.frame(x=c(2850,2950)+25,y=1.4,label=c("+", "-")), size = c(4,5), hjust = 0) +
-  geom_text(aes(label = label), data.frame(x=2820 - 50,y=0.75,label="True"), size = 3, angle = 90) +
+  geom_text(aes(label = label), data.frame(x=2820 - 80,y=0.75,label="Ref."), size = 3, angle = 90) +
   geom_text(aes(label = label), data.frame(x=2875 - 50,y=c(1,0.5),label=c("+", "-")), size = c(4,5)) +
   geom_rect(aes(xmin = xmin * 100 + 2850 - 50, xmax = xmax * 100 + 2850 - 50, ymin = ymin * 0.5-0.05, ymax = ymax * 0.5-0.05, fill = value),
             df_rect, color = "white", show.legend = F, inherit.aes = FALSE) +

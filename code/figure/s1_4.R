@@ -19,7 +19,7 @@ g1 <- ggplot(d_summary, aes(factor(Method, levels), mean)) +
   scale_y_continuous(breaks = seq(0, 0.75, 0.25), name = expression("Mean" %+-% "s.d."),
                      expand = expansion(mult = c(0, 0.1))) +
   theme_minimal(base_size = 12) +
-  xlab("MIO via") + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  xlab("SPF-state identification method") + theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")), 
                   factor(Event_true, levels = c("Rise", "Peak", "Fall", "Trough")[4:1]), 
@@ -32,8 +32,8 @@ g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "T
                            "gray10", "gray95")) + 
   theme_minimal(base_size = 12) +
   facet_wrap(~factor(Method, levels[-9]), nrow = 2) +
-  labs(x = expression(italic(M)[sim]),
-       y = expression(italic(M)[ref])) + guides(color = "none")
+  labs(x = "Reference SPF states",
+       y = "Recovered SPF states") + guides(color = "none")
 
 
 d <- readRDS(paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_summary.rds"))

@@ -372,7 +372,7 @@ g3 <- (
     geom_line(linewidth = 0.25) +
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
-    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Pattern") +
+    scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "SPF state") +
     theme_classic(base_size = 12) + theme(axis.title.y = element_blank())
 ) + plot_layout(heights = c(1, 1.25))
 g4 <- (

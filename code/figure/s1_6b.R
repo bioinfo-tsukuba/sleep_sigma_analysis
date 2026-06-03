@@ -557,7 +557,7 @@ g5 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) +
                      name = "NREM sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::label_percent(accuracy = 1), limits = c(0.05,0.6)) +
   ylab(expression(atop("Mean proportion", "(mean" %+-% "sd)"))) +
-  scale_color_manual(values = col3, name = "Proportion", labels = c("Empirical", "Low simulation", "Stationary simulation")) +
+  scale_color_manual(values = col3, name = "Proportion", labels = c("Empirical", "Low-onset simulation", "Stationary simulation")) +
   theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
         axis.title.x = element_blank()) + facet_wrap(~Phase, nrow = 1) +
   guides(color = guide_legend(override.aes = list(size = c(0,0,0))))

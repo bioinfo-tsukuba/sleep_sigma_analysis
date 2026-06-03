@@ -198,7 +198,7 @@ knee_df <- read.csv(paste0("data/figure/", script_prefix, "_time_bin_stat.csv"))
 
 g1 <- ggplot(knee_df, aes(Bin_num, mean, ymin = mean - sd, ymax = mean + sd)) + geom_line() + geom_errorbar(width = 0.05) +
   theme_minimal(base_size = 12) + xlab("Time bin #") + scale_x_continuous(breaks = seq(2,100,2)) +
-  ylab(expression(atop("% of motif missing", "(mean" %+-% "sd; n = 9)"))) +
+  ylab(expression(atop("% of SPF-state missing", "(mean" %+-% "sd; n = 9)"))) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1))
 g2 <- ggplot(knee_df, aes(Bin_num, EO)) + geom_line() +
   theme_minimal(base_size = 12) + xlab("Time bin #") + scale_x_continuous(breaks = seq(2,100,2)) +
