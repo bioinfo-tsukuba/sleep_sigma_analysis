@@ -211,7 +211,7 @@ g6 <- wrap_elements(full = g6)
 
 
 metric_df <- read.csv(paste0("data/figure/", script_prefix, "_true_simu_effect_sign_metric.csv"))
-metric_df$Method <- factor(metric_df$Method, levels = c("SG", "MA", "Loess", "Butter"))
+metric_df$Method <- factor(metric_df$Method, levels = c("sg", "ma", "loess", "butter"))
 metric_df$Coefficient <- factor(metric_df$Coefficient, levels = c("Age", "Time", "Interaction"))
 metric_df$Phase <- factor(metric_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 g5 <- ggplot(metric_df, aes(x = Method, y = Accuracy, fill = Method)) +
@@ -236,6 +236,10 @@ ggsave(paste0("figure/", script_prefix, "_2_proportion_accuracy.png"), p2, width
 
 
 
+
+
+
+
 end_labels <- function(x) {
   ifelse(
     x == min(x, na.rm = TRUE) | x == max(x, na.rm = TRUE),
@@ -252,10 +256,13 @@ end_zero_breaks <- function(x) {
   
   out[out >= min(x, na.rm = TRUE) & out <= max(x, na.rm = TRUE)]
 }
-suffix_vec <- c("", "_ma", "_butter", "_sg")
+
+res_df_ori <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix.csv"))
+suffix_vec <- c("loess", "ma", "butter", "sg")
 p_list <- lapply(suffix_vec, function(x) {
-  method <- ifelse(x == "", "Loess", ifelse(x == "_ma", "MA", ifelse(x == "_butter", "Butter", "SG")))
-  res_df <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix", x, ".csv"))
+  method <- ifelse(x == "loess", "Loess", ifelse(x == "ma", "MA", ifelse(x == "butter", "Butter", "SG")))
+  res_df <- res_df_ori[,c("Coefficient", "True_effect", paste0("Simu_", x, "_effect"), "Phase")]
+  colnames(res_df)[3] <- "Simu_effect"
   res_df$Coefficient[res_df$Coefficient == "Interaction"] <- "Intrxn."
   res_df$Coefficient <- factor(res_df$Coefficient, levels = c("Age", "Time", "Intrxn."))
   

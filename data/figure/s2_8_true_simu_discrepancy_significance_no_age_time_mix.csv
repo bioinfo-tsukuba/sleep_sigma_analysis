@@ -1,53 +1,211 @@
-"","Phase","Coefficient","True_sig","Simu_sig","n","prop"
-"1","Fall","Age","n.s.","n.s.",139,0.139
-"2","Fall","Age","n.s.","p < 0.05",19,0.019
-"3","Fall","Age","p < 0.05","n.s.",112,0.112
-"4","Fall","Age","p < 0.05","p < 0.05",730,0.73
-"5","Fall","Interaction","n.s.","n.s.",163,0.163
-"6","Fall","Interaction","n.s.","p < 0.05",18,0.018
-"7","Fall","Interaction","p < 0.05","n.s.",170,0.17
-"8","Fall","Interaction","p < 0.05","p < 0.05",649,0.649
-"9","Fall","Intercept","p < 0.05","p < 0.05",1000,1
-"10","Fall","Time","n.s.","n.s.",90,0.09
-"11","Fall","Time","n.s.","p < 0.05",250,0.25
-"12","Fall","Time","p < 0.05","n.s.",232,0.232
-"13","Fall","Time","p < 0.05","p < 0.05",428,0.428
-"14","Peak","Age","n.s.","n.s.",261,0.261
-"15","Peak","Age","n.s.","p < 0.05",137,0.137
-"16","Peak","Age","p < 0.05","n.s.",117,0.117
-"17","Peak","Age","p < 0.05","p < 0.05",485,0.485
-"18","Peak","Interaction","n.s.","n.s.",301,0.301
-"19","Peak","Interaction","n.s.","p < 0.05",71,0.071
-"20","Peak","Interaction","p < 0.05","n.s.",62,0.062
-"21","Peak","Interaction","p < 0.05","p < 0.05",566,0.566
-"22","Peak","Intercept","p < 0.05","p < 0.05",1000,1
-"23","Peak","Time","n.s.","n.s.",261,0.261
-"24","Peak","Time","n.s.","p < 0.05",298,0.298
-"25","Peak","Time","p < 0.05","n.s.",169,0.169
-"26","Peak","Time","p < 0.05","p < 0.05",272,0.272
-"27","Rise","Age","n.s.","n.s.",203,0.203
-"28","Rise","Age","n.s.","p < 0.05",21,0.021
-"29","Rise","Age","p < 0.05","n.s.",304,0.304
-"30","Rise","Age","p < 0.05","p < 0.05",472,0.472
-"31","Rise","Interaction","n.s.","n.s.",149,0.149
-"32","Rise","Interaction","n.s.","p < 0.05",23,0.023
-"33","Rise","Interaction","p < 0.05","n.s.",159,0.159
-"34","Rise","Interaction","p < 0.05","p < 0.05",669,0.669
-"35","Rise","Intercept","p < 0.05","p < 0.05",1000,1
-"36","Rise","Time","n.s.","n.s.",110,0.11
-"37","Rise","Time","n.s.","p < 0.05",217,0.217
-"38","Rise","Time","p < 0.05","n.s.",268,0.268
-"39","Rise","Time","p < 0.05","p < 0.05",405,0.405
-"40","Trough","Age","n.s.","n.s.",119,0.119
-"41","Trough","Age","n.s.","p < 0.05",28,0.028
-"42","Trough","Age","p < 0.05","n.s.",110,0.11
-"43","Trough","Age","p < 0.05","p < 0.05",743,0.743
-"44","Trough","Interaction","n.s.","n.s.",130,0.13
-"45","Trough","Interaction","n.s.","p < 0.05",13,0.013
-"46","Trough","Interaction","p < 0.05","n.s.",98,0.098
-"47","Trough","Interaction","p < 0.05","p < 0.05",759,0.759
-"48","Trough","Intercept","p < 0.05","p < 0.05",1000,1
-"49","Trough","Time","n.s.","n.s.",22,0.022
-"50","Trough","Time","n.s.","p < 0.05",259,0.259
-"51","Trough","Time","p < 0.05","n.s.",263,0.263
-"52","Trough","Time","p < 0.05","p < 0.05",456,0.456
+"","Method","Phase","Coefficient","True_sig","Simu_sig","n","prop"
+"1","butter","Fall","Age","n.s.","n.s.",121,0.121
+"2","butter","Fall","Age","n.s.","p < 0.05",9,0.009
+"3","butter","Fall","Age","p < 0.05","n.s.",838,0.838
+"4","butter","Fall","Age","p < 0.05","p < 0.05",32,0.032
+"5","butter","Fall","Interaction","n.s.","n.s.",159,0.159
+"6","butter","Fall","Interaction","n.s.","p < 0.05",9,0.009
+"7","butter","Fall","Interaction","p < 0.05","n.s.",782,0.782
+"8","butter","Fall","Interaction","p < 0.05","p < 0.05",50,0.05
+"9","butter","Fall","Intercept","p < 0.05","p < 0.05",1000,1
+"10","butter","Fall","Time","n.s.","n.s.",265,0.265
+"11","butter","Fall","Time","n.s.","p < 0.05",13,0.013
+"12","butter","Fall","Time","p < 0.05","n.s.",685,0.685
+"13","butter","Fall","Time","p < 0.05","p < 0.05",37,0.037
+"14","butter","Peak","Age","n.s.","n.s.",29,0.029
+"15","butter","Peak","Age","p < 0.05","n.s.",885,0.885
+"16","butter","Peak","Age","p < 0.05","p < 0.05",86,0.086
+"17","butter","Peak","Interaction","n.s.","n.s.",27,0.027
+"18","butter","Peak","Interaction","p < 0.05","n.s.",870,0.87
+"19","butter","Peak","Interaction","p < 0.05","p < 0.05",103,0.103
+"20","butter","Peak","Intercept","n.s.","p < 0.05",68,0.068
+"21","butter","Peak","Intercept","p < 0.05","p < 0.05",932,0.932
+"22","butter","Peak","Time","n.s.","n.s.",55,0.055
+"23","butter","Peak","Time","n.s.","p < 0.05",7,0.007
+"24","butter","Peak","Time","p < 0.05","n.s.",844,0.844
+"25","butter","Peak","Time","p < 0.05","p < 0.05",94,0.094
+"26","butter","Rise","Age","n.s.","n.s.",392,0.392
+"27","butter","Rise","Age","n.s.","p < 0.05",6,0.006
+"28","butter","Rise","Age","p < 0.05","n.s.",592,0.592
+"29","butter","Rise","Age","p < 0.05","p < 0.05",10,0.01
+"30","butter","Rise","Interaction","n.s.","n.s.",370,0.37
+"31","butter","Rise","Interaction","n.s.","p < 0.05",10,0.01
+"32","butter","Rise","Interaction","p < 0.05","n.s.",606,0.606
+"33","butter","Rise","Interaction","p < 0.05","p < 0.05",14,0.014
+"34","butter","Rise","Intercept","p < 0.05","p < 0.05",1000,1
+"35","butter","Rise","Time","n.s.","n.s.",413,0.413
+"36","butter","Rise","Time","n.s.","p < 0.05",10,0.01
+"37","butter","Rise","Time","p < 0.05","n.s.",567,0.567
+"38","butter","Rise","Time","p < 0.05","p < 0.05",10,0.01
+"39","butter","Trough","Age","n.s.","n.s.",128,0.128
+"40","butter","Trough","Age","n.s.","p < 0.05",1,0.001
+"41","butter","Trough","Age","p < 0.05","n.s.",851,0.851
+"42","butter","Trough","Age","p < 0.05","p < 0.05",20,0.02
+"43","butter","Trough","Interaction","n.s.","n.s.",112,0.112
+"44","butter","Trough","Interaction","n.s.","p < 0.05",1,0.001
+"45","butter","Trough","Interaction","p < 0.05","n.s.",865,0.865
+"46","butter","Trough","Interaction","p < 0.05","p < 0.05",22,0.022
+"47","butter","Trough","Intercept","p < 0.05","p < 0.05",1000,1
+"48","butter","Trough","Time","n.s.","n.s.",270,0.27
+"49","butter","Trough","Time","n.s.","p < 0.05",4,0.004
+"50","butter","Trough","Time","p < 0.05","n.s.",723,0.723
+"51","butter","Trough","Time","p < 0.05","p < 0.05",3,0.003
+"52","loess","Fall","Age","n.s.","n.s.",48,0.048
+"53","loess","Fall","Age","n.s.","p < 0.05",82,0.082
+"54","loess","Fall","Age","p < 0.05","n.s.",132,0.132
+"55","loess","Fall","Age","p < 0.05","p < 0.05",738,0.738
+"56","loess","Fall","Interaction","n.s.","n.s.",86,0.086
+"57","loess","Fall","Interaction","n.s.","p < 0.05",82,0.082
+"58","loess","Fall","Interaction","p < 0.05","n.s.",133,0.133
+"59","loess","Fall","Interaction","p < 0.05","p < 0.05",699,0.699
+"60","loess","Fall","Intercept","p < 0.05","p < 0.05",1000,1
+"61","loess","Fall","Time","n.s.","n.s.",44,0.044
+"62","loess","Fall","Time","n.s.","p < 0.05",234,0.234
+"63","loess","Fall","Time","p < 0.05","n.s.",78,0.078
+"64","loess","Fall","Time","p < 0.05","p < 0.05",644,0.644
+"65","loess","Peak","Age","n.s.","n.s.",9,0.009
+"66","loess","Peak","Age","n.s.","p < 0.05",20,0.02
+"67","loess","Peak","Age","p < 0.05","n.s.",309,0.309
+"68","loess","Peak","Age","p < 0.05","p < 0.05",662,0.662
+"69","loess","Peak","Interaction","n.s.","n.s.",25,0.025
+"70","loess","Peak","Interaction","n.s.","p < 0.05",2,0.002
+"71","loess","Peak","Interaction","p < 0.05","n.s.",316,0.316
+"72","loess","Peak","Interaction","p < 0.05","p < 0.05",657,0.657
+"73","loess","Peak","Intercept","n.s.","p < 0.05",68,0.068
+"74","loess","Peak","Intercept","p < 0.05","p < 0.05",932,0.932
+"75","loess","Peak","Time","n.s.","n.s.",24,0.024
+"76","loess","Peak","Time","n.s.","p < 0.05",38,0.038
+"77","loess","Peak","Time","p < 0.05","n.s.",374,0.374
+"78","loess","Peak","Time","p < 0.05","p < 0.05",564,0.564
+"79","loess","Rise","Age","n.s.","n.s.",151,0.151
+"80","loess","Rise","Age","n.s.","p < 0.05",247,0.247
+"81","loess","Rise","Age","p < 0.05","n.s.",190,0.19
+"82","loess","Rise","Age","p < 0.05","p < 0.05",412,0.412
+"83","loess","Rise","Interaction","n.s.","n.s.",101,0.101
+"84","loess","Rise","Interaction","n.s.","p < 0.05",279,0.279
+"85","loess","Rise","Interaction","p < 0.05","n.s.",113,0.113
+"86","loess","Rise","Interaction","p < 0.05","p < 0.05",507,0.507
+"87","loess","Rise","Intercept","p < 0.05","p < 0.05",1000,1
+"88","loess","Rise","Time","n.s.","n.s.",44,0.044
+"89","loess","Rise","Time","n.s.","p < 0.05",379,0.379
+"90","loess","Rise","Time","p < 0.05","n.s.",80,0.08
+"91","loess","Rise","Time","p < 0.05","p < 0.05",497,0.497
+"92","loess","Trough","Age","n.s.","n.s.",30,0.03
+"93","loess","Trough","Age","n.s.","p < 0.05",99,0.099
+"94","loess","Trough","Age","p < 0.05","n.s.",141,0.141
+"95","loess","Trough","Age","p < 0.05","p < 0.05",730,0.73
+"96","loess","Trough","Interaction","n.s.","n.s.",59,0.059
+"97","loess","Trough","Interaction","n.s.","p < 0.05",54,0.054
+"98","loess","Trough","Interaction","p < 0.05","n.s.",106,0.106
+"99","loess","Trough","Interaction","p < 0.05","p < 0.05",781,0.781
+"100","loess","Trough","Intercept","p < 0.05","p < 0.05",1000,1
+"101","loess","Trough","Time","n.s.","n.s.",15,0.015
+"102","loess","Trough","Time","n.s.","p < 0.05",259,0.259
+"103","loess","Trough","Time","p < 0.05","n.s.",87,0.087
+"104","loess","Trough","Time","p < 0.05","p < 0.05",639,0.639
+"105","ma","Fall","Age","n.s.","n.s.",47,0.047
+"106","ma","Fall","Age","n.s.","p < 0.05",83,0.083
+"107","ma","Fall","Age","p < 0.05","n.s.",110,0.11
+"108","ma","Fall","Age","p < 0.05","p < 0.05",760,0.76
+"109","ma","Fall","Interaction","n.s.","n.s.",90,0.09
+"110","ma","Fall","Interaction","n.s.","p < 0.05",78,0.078
+"111","ma","Fall","Interaction","p < 0.05","n.s.",155,0.155
+"112","ma","Fall","Interaction","p < 0.05","p < 0.05",677,0.677
+"113","ma","Fall","Intercept","p < 0.05","p < 0.05",1000,1
+"114","ma","Fall","Time","n.s.","n.s.",179,0.179
+"115","ma","Fall","Time","n.s.","p < 0.05",99,0.099
+"116","ma","Fall","Time","p < 0.05","n.s.",266,0.266
+"117","ma","Fall","Time","p < 0.05","p < 0.05",456,0.456
+"118","ma","Peak","Age","n.s.","n.s.",6,0.006
+"119","ma","Peak","Age","n.s.","p < 0.05",23,0.023
+"120","ma","Peak","Age","p < 0.05","n.s.",197,0.197
+"121","ma","Peak","Age","p < 0.05","p < 0.05",774,0.774
+"122","ma","Peak","Interaction","n.s.","n.s.",18,0.018
+"123","ma","Peak","Interaction","n.s.","p < 0.05",9,0.009
+"124","ma","Peak","Interaction","p < 0.05","n.s.",182,0.182
+"125","ma","Peak","Interaction","p < 0.05","p < 0.05",791,0.791
+"126","ma","Peak","Intercept","n.s.","p < 0.05",68,0.068
+"127","ma","Peak","Intercept","p < 0.05","p < 0.05",932,0.932
+"128","ma","Peak","Time","n.s.","n.s.",37,0.037
+"129","ma","Peak","Time","n.s.","p < 0.05",25,0.025
+"130","ma","Peak","Time","p < 0.05","n.s.",377,0.377
+"131","ma","Peak","Time","p < 0.05","p < 0.05",561,0.561
+"132","ma","Rise","Age","n.s.","n.s.",301,0.301
+"133","ma","Rise","Age","n.s.","p < 0.05",97,0.097
+"134","ma","Rise","Age","p < 0.05","n.s.",469,0.469
+"135","ma","Rise","Age","p < 0.05","p < 0.05",133,0.133
+"136","ma","Rise","Interaction","n.s.","n.s.",116,0.116
+"137","ma","Rise","Interaction","n.s.","p < 0.05",264,0.264
+"138","ma","Rise","Interaction","p < 0.05","n.s.",147,0.147
+"139","ma","Rise","Interaction","p < 0.05","p < 0.05",473,0.473
+"140","ma","Rise","Intercept","p < 0.05","p < 0.05",1000,1
+"141","ma","Rise","Time","n.s.","n.s.",230,0.23
+"142","ma","Rise","Time","n.s.","p < 0.05",193,0.193
+"143","ma","Rise","Time","p < 0.05","n.s.",256,0.256
+"144","ma","Rise","Time","p < 0.05","p < 0.05",321,0.321
+"145","ma","Trough","Age","n.s.","n.s.",23,0.023
+"146","ma","Trough","Age","n.s.","p < 0.05",106,0.106
+"147","ma","Trough","Age","p < 0.05","n.s.",85,0.085
+"148","ma","Trough","Age","p < 0.05","p < 0.05",786,0.786
+"149","ma","Trough","Interaction","n.s.","n.s.",44,0.044
+"150","ma","Trough","Interaction","n.s.","p < 0.05",69,0.069
+"151","ma","Trough","Interaction","p < 0.05","n.s.",44,0.044
+"152","ma","Trough","Interaction","p < 0.05","p < 0.05",843,0.843
+"153","ma","Trough","Intercept","p < 0.05","p < 0.05",1000,1
+"154","ma","Trough","Time","n.s.","n.s.",75,0.075
+"155","ma","Trough","Time","n.s.","p < 0.05",199,0.199
+"156","ma","Trough","Time","p < 0.05","n.s.",119,0.119
+"157","ma","Trough","Time","p < 0.05","p < 0.05",607,0.607
+"158","sg","Fall","Age","n.s.","n.s.",66,0.066
+"159","sg","Fall","Age","n.s.","p < 0.05",64,0.064
+"160","sg","Fall","Age","p < 0.05","n.s.",192,0.192
+"161","sg","Fall","Age","p < 0.05","p < 0.05",678,0.678
+"162","sg","Fall","Interaction","n.s.","n.s.",121,0.121
+"163","sg","Fall","Interaction","n.s.","p < 0.05",47,0.047
+"164","sg","Fall","Interaction","p < 0.05","n.s.",262,0.262
+"165","sg","Fall","Interaction","p < 0.05","p < 0.05",570,0.57
+"166","sg","Fall","Intercept","p < 0.05","p < 0.05",1000,1
+"167","sg","Fall","Time","n.s.","n.s.",163,0.163
+"168","sg","Fall","Time","n.s.","p < 0.05",115,0.115
+"169","sg","Fall","Time","p < 0.05","n.s.",254,0.254
+"170","sg","Fall","Time","p < 0.05","p < 0.05",468,0.468
+"171","sg","Peak","Age","n.s.","n.s.",6,0.006
+"172","sg","Peak","Age","n.s.","p < 0.05",23,0.023
+"173","sg","Peak","Age","p < 0.05","n.s.",275,0.275
+"174","sg","Peak","Age","p < 0.05","p < 0.05",696,0.696
+"175","sg","Peak","Interaction","n.s.","n.s.",25,0.025
+"176","sg","Peak","Interaction","n.s.","p < 0.05",2,0.002
+"177","sg","Peak","Interaction","p < 0.05","n.s.",273,0.273
+"178","sg","Peak","Interaction","p < 0.05","p < 0.05",700,0.7
+"179","sg","Peak","Intercept","n.s.","p < 0.05",68,0.068
+"180","sg","Peak","Intercept","p < 0.05","p < 0.05",932,0.932
+"181","sg","Peak","Time","n.s.","n.s.",42,0.042
+"182","sg","Peak","Time","n.s.","p < 0.05",20,0.02
+"183","sg","Peak","Time","p < 0.05","n.s.",485,0.485
+"184","sg","Peak","Time","p < 0.05","p < 0.05",453,0.453
+"185","sg","Rise","Age","n.s.","n.s.",233,0.233
+"186","sg","Rise","Age","n.s.","p < 0.05",165,0.165
+"187","sg","Rise","Age","p < 0.05","n.s.",350,0.35
+"188","sg","Rise","Age","p < 0.05","p < 0.05",252,0.252
+"189","sg","Rise","Interaction","n.s.","n.s.",120,0.12
+"190","sg","Rise","Interaction","n.s.","p < 0.05",260,0.26
+"191","sg","Rise","Interaction","p < 0.05","n.s.",179,0.179
+"192","sg","Rise","Interaction","p < 0.05","p < 0.05",441,0.441
+"193","sg","Rise","Intercept","p < 0.05","p < 0.05",1000,1
+"194","sg","Rise","Time","n.s.","n.s.",137,0.137
+"195","sg","Rise","Time","n.s.","p < 0.05",286,0.286
+"196","sg","Rise","Time","p < 0.05","n.s.",185,0.185
+"197","sg","Rise","Time","p < 0.05","p < 0.05",392,0.392
+"198","sg","Trough","Age","n.s.","n.s.",32,0.032
+"199","sg","Trough","Age","n.s.","p < 0.05",97,0.097
+"200","sg","Trough","Age","p < 0.05","n.s.",185,0.185
+"201","sg","Trough","Age","p < 0.05","p < 0.05",686,0.686
+"202","sg","Trough","Interaction","n.s.","n.s.",70,0.07
+"203","sg","Trough","Interaction","n.s.","p < 0.05",43,0.043
+"204","sg","Trough","Interaction","p < 0.05","n.s.",159,0.159
+"205","sg","Trough","Interaction","p < 0.05","p < 0.05",728,0.728
+"206","sg","Trough","Intercept","p < 0.05","p < 0.05",1000,1
+"207","sg","Trough","Time","n.s.","n.s.",83,0.083
+"208","sg","Trough","Time","n.s.","p < 0.05",191,0.191
+"209","sg","Trough","Time","p < 0.05","n.s.",232,0.232
+"210","sg","Trough","Time","p < 0.05","p < 0.05",494,0.494

@@ -986,7 +986,7 @@ source(paste0("code/analysis/s0_functions.R"))
               geom_text(aes(6.25, -1.1, label = "Generate~SPF~sigma[~~sim]"), parse = T) +
               geom_line(aes(Time*0.03+5, y_obs*0.06-1.7), simulated_and_actual_signal, linewidth = 0.4) +
               geom_text(aes(6.25, -1.9, label = "SPF~'~'~LN*\"(\"*median*\", \"*sd*\")\""), parse = TRUE, size = 3) +
-              geom_text(aes(6.25, -2.1, label = "median==sigma[~~ref]*','~sd==italic(a)*sigma[~~ref]+italic(b)"), parse = TRUE, size = 3) +
+              geom_text(aes(6.25, -2.1, label = "median~and~sd~depend~on~sigma[~~ref]"), parse = TRUE, size = 3) +
               geom_segment(aes(2,-2.24,xend=7.24,yend=-2.24), color = "gray30", linewidth = 0.25))) +
     plot_layout(widths = c(1,5))
   

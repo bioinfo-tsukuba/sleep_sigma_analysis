@@ -1,6 +1,6 @@
 # install.packages("glmmTMB")
 library(glmmTMB)
-
+library(data.table)
 library(foreach)
 library(doParallel)
 library(dplyr)
@@ -35,10 +35,11 @@ Tim <- 728
 prob_mat <- matrix(c(prob_mid, 1 - prob_mid,0,0,
                      0,prob_peak, 1 - prob_peak,0,
                      0,0,prob_mid, 1 - prob_mid,
-                     1 - prob_trough, 0,0, prob_trough), 
+                     1 - prob_trough, 0,0, prob_trough),
                    byrow = T, ncol = 4)
 rownames(prob_mat) <- c("Rise", "Peak", "Fall", "Trough")
 
+methods <- c("loess", "butter", "ma", "sg")
 
 
 cl <- makeCluster(25)
@@ -50,7 +51,7 @@ clusterExport(cl, c(
   "inv_logit",
   "reconstruct_from_events",
   "hilbert_phase_custom",
-  "my_loess",
+  "my_loess", "my_butter", "my_ma", "my_sg",
   "fill_with_trough"
 ))
 
@@ -70,10 +71,10 @@ for (i in 1:1000) {
   
   set.seed(i)
   
-  time_e = runif(1, -1, 1)
-  age_e  = runif(1, -1, 1)
-  mix_e  = runif(1, -1, 1)
-  intercept = runif(1, -2, 2)
+  time_e = runif(1, -0.1, 0.1)
+  age_e  = runif(1, -0.1, 0.1)
+  mix_e  = runif(1, -0.1, 0.1)
+  intercept = runif(1, -0.1, 0.1)
   
   l <- foreach(seed = 1:nrow(ori_points), .combine = rbind) %dopar% {
     
@@ -89,6 +90,7 @@ for (i in 1:1000) {
       set.seed(comb_row$seed)
       age <- comb_row$Age
       
+      # --- シミュレーション信号を1回だけ生成 ---
       states <- "Trough"
       for (k in 1:(Tim - 1)) {
         states <- c(states, c("Rise", "Peak", "Fall", "Trough")[sample(4,1, prob = prob_mat[states[k], ])])
@@ -96,78 +98,74 @@ for (i in 1:1000) {
       events <- data.frame(time = 1:Tim, label = states)
       
       if (length(unique(states)) == 1) {
-        res_df <- data.frame(Time = 1:Tim, y_true = c(1, -1)[match(states, c("Peak", "Trough"))])
+        rd <- data.frame(Time = 1:Tim, y_true = c(1, -1)[match(states, c("Peak", "Trough"))])
       } else {
         res <- reconstruct_from_events(events)
-        res_df <- data.frame(Time = res$t_out, y_true = res$x_out)
+        rd <- data.frame(Time = res$t_out, y_true = res$x_out)
       }
       
       e_mu <- intercept + age_e * age + time_e * ((1:Tim)/Tim - 0.5) * 7 + mix_e * age * ((1:Tim)/Tim - 0.5) * 7
       
-      mu <- 1 + (res_df$y_true + 1)/2 * inv_logit(e_mu)
+      mu <- 1 + (rd$y_true + 1)/2 * inv_logit(e_mu)
       sdlog <- offset + slope * (mu - 1)
       obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
       
-      sigma_ref <- (mu - mean(obs)) / sd(obs)
+      sigma_ref <- mu * 2 - 3
       phase_true <- hilbert_phase_custom(sigma_ref)
+      z <- scale(obs)
       
-      smooth <- suppressWarnings({
-        my_loess(scale(obs)[,1], span_sec = 8)
-      })
+      # 位相ラベル列 -> (Phase, Time_bin) ごとの割合（arrange(Phase, Time_bin) で整列）
+      get_props <- function(phase_vec) {
+        phase_num <- as.numeric(factor(phase_vec, c("Rise","Peak","Fall","Trough")))
+        r <- rle(phase_num)
+        len <- r$lengths
+        time <- (cumsum(len)+cumsum(c(0,len[-length(len)])))/2/sum(len)
+        d <- data.frame(Duration=len, Phase=r$values, Time=time)
+        d$Time_bin <- cut(d$Time, breaks=seq(0,1,length.out=8), include.lowest=TRUE, labels=FALSE)
+        d %>%
+          group_by(Phase, Time_bin) %>%
+          summarise(Ratio=sum(Duration), .groups="drop") %>%
+          tidyr::complete(Phase = 1:4, Time_bin = 1:7, fill = list(Ratio = 0)) %>%
+          group_by(Time_bin) %>%
+          mutate(val = Ratio / sum(Ratio)) %>%
+          ungroup() %>%
+          arrange(Phase, Time_bin)
+      }
       
-      phase <- hilbert_phase_custom(smooth)
-      tmp <- fill_with_trough(data.frame(Group = 1, Time = seq_along(phase), Event_pred = phase))
-      phase <- tmp$Event_pred
+      base <- get_props(phase_true)
+      out <- data.frame(Phase = base$Phase, Time_bin = base$Time_bin, True = base$val)
       
-      # pred側
-      phase_num <- as.numeric(factor(phase, c("Rise","Peak","Fall","Trough")))
-      r <- rle(phase_num)
-      len <- r$lengths
-      time <- (cumsum(len)+cumsum(c(0,len[-length(len)])))/2/sum(len)
-      df_pred <- data.frame(Duration=len, Phase=r$values, Time=time)
-      df_pred$Time_bin <- cut(df_pred$Time, breaks=seq(0,1,length.out=8), include.lowest=TRUE, labels=FALSE)
+      # --- 同じ obs に各手法を適用 ---
+      # Loess（trough-filling あり）
+      ph <- hilbert_phase_custom(my_loess(z[,1], span_sec = 8))
+      ph <- fill_with_trough(data.frame(Group = 1, Time = seq_along(ph), Event_pred = ph))$Event_pred
+      out$Simu_loess <- get_props(ph)$val
       
-      # true側
-      phase_num <- as.numeric(factor(phase_true, c("Rise","Peak","Fall","Trough")))
-      r <- rle(phase_num)
-      len <- r$lengths
-      time <- (cumsum(len)+cumsum(c(0,len[-length(len)])))/2/sum(len)
-      df_true <- data.frame(Duration=len, Phase=r$values, Time=time)
-      df_true$Time_bin <- cut(df_true$Time, breaks=seq(0,1,length.out=8), include.lowest=TRUE, labels=FALSE)
+      # Butterworth band-pass（fill なし）
+      ph <- hilbert_phase_custom(my_butter(z, low = 0.01, high = 0.03))
+      out$Simu_butter <- get_props(ph)$val
       
-      phase_levels <- 1:4
-      time_bins <- 1:7
+      # Moving average 4 s（fill なし）
+      ph <- hilbert_phase_custom(my_ma(z, mw = 4))
+      out$Simu_ma <- get_props(ph)$val
       
-      df_simu <- df_pred %>%
-        group_by(Phase, Time_bin) %>%
-        summarise(Ratio=sum(Duration), .groups="drop") %>%
-        tidyr::complete(
-          Phase = phase_levels,
-          Time_bin = time_bins,
-          fill = list(Ratio = 0)
-        ) %>%
-        group_by(Time_bin) %>%
-        mutate(Simu = Ratio / sum(Ratio)) %>%
-        arrange(Phase, Time_bin)
+      # Savitzky-Golay（trough-filling あり）
+      ph <- hilbert_phase_custom(my_sg(z, p = 11, n = 23))
+      ph <- fill_with_trough(data.frame(Group = 1, Time = seq_along(ph), Event_pred = ph))$Event_pred
+      out$Simu_sg <- get_props(ph)$val
       
-      df_true <- df_true %>%
-        group_by(Phase, Time_bin) %>%
-        summarise(Ratio=sum(Duration), .groups="drop") %>%
-        tidyr::complete(
-          Phase = phase_levels,
-          Time_bin = time_bins,
-          fill = list(Ratio = 0)
-        ) %>%
-        group_by(Time_bin) %>%
-        mutate(True = Ratio / sum(Ratio)) %>%
-        arrange(Phase, Time_bin)
-      
-      df_true$Simu <- df_simu$Simu
-      df_true$ID <- comb_row$id
-      df_true
+      out$ID <- comb_row$id
+      out
     }))
-
-    df_sum <- df %>% group_by(Phase, Time_bin) %>% summarise(True=mean(True), Simu=mean(Simu), .groups="drop")
+    
+    df_sum <- df %>%
+      group_by(Phase, Time_bin) %>%
+      summarise(True = mean(True),
+                Simu_loess = mean(Simu_loess),
+                Simu_butter = mean(Simu_butter),
+                Simu_ma = mean(Simu_ma),
+                Simu_sg = mean(Simu_sg),
+                .groups = "drop")
     df_sum$Age <- unique(comb$Age)
     df_sum$data.ID <- seed
     df_sum
@@ -179,15 +177,25 @@ for (i in 1:1000) {
   res_list <- list()
   for (phase in 1:4) {
     df_sub <- subset(df, Time_bin %in% tb & Phase == phase)
-    model <- glmmTMB(True ~ Time_bin * Age, data = df_sub)
-    y1 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu ~ Time_bin * Age, data = df_sub)
-    y2 <- as.data.frame(coefficients(summary(model))$cond)
-    res <- data.frame(Phase = c("Rise", "Peak", "Fall", "Trough")[match(phase, 1:4)],
-                      True_effect = y1$Estimate, Simu_effect = y2$Estimate,
-                      True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`,
-                      Imposed_effect = c(intercept, time_e, age_e, mix_e),
-                      Coefficient = c("Intercept", "Time", "Age", "Interaction"))
+    
+    m_true <- glmmTMB(True ~ Time_bin * Age, data = df_sub)
+    y_true <- as.data.frame(coefficients(summary(m_true))$cond)
+    
+    res <- data.frame(
+      Phase = c("Rise", "Peak", "Fall", "Trough")[match(phase, 1:4)],
+      Coefficient = c("Intercept", "Time", "Age", "Interaction"),
+      Imposed_effect = c(intercept, time_e, age_e, mix_e),
+      True_effect = y_true$Estimate,
+      True_p = y_true$`Pr(>|z|)`
+    )
+    
+    for (meth in methods) {
+      m <- glmmTMB(as.formula(paste0("Simu_", meth, " ~ Time_bin * Age")), data = df_sub)
+      yy <- as.data.frame(coefficients(summary(m))$cond)
+      res[[paste0("Simu_", meth, "_effect")]] <- yy$Estimate
+      res[[paste0("Simu_", meth, "_p")]] <- yy$`Pr(>|z|)`
+    }
+    
     res_list[[phase]] <- res
   }
   res <- do.call(rbind, res_list)
@@ -198,11 +206,22 @@ for (i in 1:1000) {
 
 stopCluster(cl)
 
-# write.csv(res_df, paste0("data/processed/", script_prefix, "_true_simu_discrepancy.csv"))
+write.csv(res_df, paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix.csv"))
 
 
-res_df <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy.csv"))
-df_plot <- res_df %>%
+
+
+res_df <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix.csv"))
+
+# 手法を長形式に展開して符号・有意性の一致を集計
+res_long <- res_df %>%
+  pivot_longer(
+    cols = matches("^Simu_(loess|butter|ma|sg)_(effect|p)$"),
+    names_to = c("Method", ".value"),
+    names_pattern = "Simu_(.*)_(effect|p)"
+  )
+
+df_plot <- res_long %>%
   mutate(
     True_sign = case_when(
       True_effect > 0 ~ "Positive",
@@ -210,28 +229,84 @@ df_plot <- res_df %>%
       TRUE ~ "Zero"
     ),
     Simu_sign = case_when(
-      Simu_effect > 0 ~ "Positive",
-      Simu_effect < 0 ~ "Negative",
+      effect > 0 ~ "Positive",
+      effect < 0 ~ "Negative",
       TRUE ~ "Zero"
     ),
     True_sig = if_else(True_p < 0.05, "p < 0.05", "n.s."),
-    Simu_sig = if_else(Simu_p < 0.05, "p < 0.05", "n.s.")
+    Simu_sig = if_else(p < 0.05, "p < 0.05", "n.s.")
   )
 
-sign_mat <- df_plot %>% group_by(Phase, Coefficient) %>%
+sign_mat <- df_plot %>% group_by(Method, Phase, Coefficient) %>%
   count(True_sign, Simu_sign) %>%
-  group_by(Phase, Coefficient) %>%
+  group_by(Method, Phase, Coefficient) %>%
   mutate(prop = n / sum(n)) %>%
   ungroup()
 
-sig_mat <- df_plot %>% group_by(Phase, Coefficient) %>%
+sig_mat <- df_plot %>% group_by(Method, Phase, Coefficient) %>%
   count(True_sig, Simu_sig) %>%
-  group_by(Phase, Coefficient) %>%
+  group_by(Method, Phase, Coefficient) %>%
   mutate(prop = n / sum(n)) %>%
   ungroup()
 
-write.csv(sign_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_sign.csv"))
-write.csv(sig_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_significance.csv"))
+write.csv(sign_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_sign_no_age_time_mix.csv"))
+write.csv(sig_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_significance_no_age_time_mix.csv"))
+
+
+
+
+calc_metrics_one <- function(df) {
+  TP <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Positive"], na.rm = TRUE)
+  TN <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Negative"], na.rm = TRUE)
+  FP <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Positive"], na.rm = TRUE)
+  FN <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Negative"], na.rm = TRUE)
+  
+  accuracy <- (TP + TN) / (TP + TN + FP + FN)
+  precision <- TP / (TP + FP)
+  recall <- TP / (TP + FN)
+  f1 <- 2 * TP / (2 * TP + FP + FN)
+  
+  tibble(
+    Accuracy = accuracy,
+    Precision = precision,
+    Recall = recall,
+    F1 = f1
+  )
+}
+
+safe_div <- function(x, y) {
+  ifelse(y == 0, NA_real_, x / y)
+}
+
+calc_metrics_one <- function(df) {
+  TP <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Positive"], na.rm = TRUE)
+  TN <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Negative"], na.rm = TRUE)
+  FP <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Positive"], na.rm = TRUE)
+  FN <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Negative"], na.rm = TRUE)
+  
+  tibble(
+    Accuracy  = safe_div(TP + TN, TP + TN + FP + FN),
+    Precision = safe_div(TP, TP + FP),
+    Recall    = safe_div(TP, TP + FN),
+    F1        = safe_div(2 * TP, 2 * TP + FP + FN)
+  )
+}
+
+metric_df <- sign_mat %>% 
+  filter(!is.na(Coefficient)) %>%
+  filter(Coefficient != "Intercept") %>%
+  group_by(Method, Phase, Coefficient) %>%
+  summarise(
+    calc_metrics_one(pick(everything())),
+    .groups = "drop"
+  )
+
+write.csv(metric_df, paste0("data/figure/", script_prefix, "_true_simu_effect_sign_metric.csv"))
+
+
+
+
+
 
 
 
@@ -302,7 +377,7 @@ for (i in 1:1000) {
   time_e = runif(1, -0.1, 0.1)
   age_e  = runif(1, -0.1, 0.1)
   mix_e  = runif(1, -0.1, 0.1)
-  intercept = runif(1, -2, 2)
+  intercept = runif(1, -0.2, 0.2)
   
   l <- foreach(seed = 1:nrow(ori_points), .combine = rbind) %dopar% {
     
@@ -337,7 +412,7 @@ for (i in 1:1000) {
       sdlog <- offset + slope * (mu - 1)
       obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
       
-      sigma_ref <- (mu - mean(obs)) / sd(obs)
+      sigma_ref <- mu * 2 - 3
       phase_true <- hilbert_phase_custom(sigma_ref)
       
       smooth <- suppressWarnings({
@@ -394,29 +469,31 @@ for (i in 1:1000) {
       df_true$Simu <- df_simu$Simu
       df_true$ID <- comb_row$id
       
-      for (perm_rate in c(0.2,0.4,0.6,0.8)) {
-        df_test <- df_pred
-        df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))] <- df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))]
-        df_simu <- df_test %>%
-          group_by(Phase, Time_bin) %>%
-          summarise(Ratio=sum(Duration), .groups="drop") %>%
-          tidyr::complete(
-            Phase = phase_levels,
-            Time_bin = time_bins,
-            fill = list(Ratio = 0)
-          ) %>%
-          group_by(Time_bin) %>%
-          mutate(Simu = Ratio / sum(Ratio)) %>%
-          arrange(Phase, Time_bin)
-        df_true[[paste0("Simu", perm_rate)]] <- df_simu$Simu
-      }
+      # for (perm_rate in c(0.2,0.4,0.6,0.8)) {
+      #   df_test <- df_pred
+      #   df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))] <- df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))]
+      #   df_simu <- df_test %>%
+      #     group_by(Phase, Time_bin) %>%
+      #     summarise(Ratio=sum(Duration), .groups="drop") %>%
+      #     tidyr::complete(
+      #       Phase = phase_levels,
+      #       Time_bin = time_bins,
+      #       fill = list(Ratio = 0)
+      #     ) %>%
+      #     group_by(Time_bin) %>%
+      #     mutate(Simu = Ratio / sum(Ratio)) %>%
+      #     arrange(Phase, Time_bin)
+      #   df_true[[paste0("Simu", perm_rate)]] <- df_simu$Simu
+      # }
       
       df_true
     }))
     
-    df_sum <- df %>% group_by(Phase, Time_bin) %>% 
-      summarise(True=mean(True), Simu=mean(Simu), Simu1=mean(`Simu0.2`), Simu2=mean(`Simu0.4`), 
-                Simu3=mean(`Simu0.6`), Simu4=mean(`Simu0.8`), .groups="drop")
+    df_sum <- df %>% group_by(Phase, Time_bin) %>% summarise(True=mean(True), Simu=mean(Simu), .groups="drop")
+    
+    # df_sum <- df %>% group_by(Phase, Time_bin) %>% 
+    #   summarise(True=mean(True), Simu=mean(Simu), Simu1=mean(`Simu0.2`), Simu2=mean(`Simu0.4`), 
+    #             Simu3=mean(`Simu0.6`), Simu4=mean(`Simu0.8`), .groups="drop")
     df_sum$Age <- unique(comb$Age)
     df_sum$data.ID <- seed
     df_sum
@@ -432,21 +509,27 @@ for (i in 1:1000) {
     y1 <- as.data.frame(coefficients(summary(model))$cond)
     model <- glmmTMB(Simu ~ Time_bin * Age, data = df_sub)
     y2 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu1 ~ Time_bin * Age, data = df_sub)
-    y3 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu2 ~ Time_bin * Age, data = df_sub)
-    y4 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu3 ~ Time_bin * Age, data = df_sub)
-    y5 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu4 ~ Time_bin * Age, data = df_sub)
-    y6 <- as.data.frame(coefficients(summary(model))$cond)
     res <- data.frame(Phase = c("Rise", "Peak", "Fall", "Trough")[match(phase, 1:4)],
-                      True_effect = y1$Estimate, Simu_effect = y2$Estimate, Simu1_effect = y3$Estimate,
-                      Simu2_effect = y4$Estimate, Simu3_effect = y5$Estimate, Simu4_effect = y6$Estimate,
-                      True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`, Simu1_p = y3$`Pr(>|z|)`, 
-                      Simu2_p = y4$`Pr(>|z|)`, Simu3_p = y5$`Pr(>|z|)`, Simu4_p = y6$`Pr(>|z|)`, 
+                      True_effect = y1$Estimate, Simu_effect = y2$Estimate,
+                      True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`,
                       Imposed_effect = c(intercept, time_e, age_e, mix_e),
                       Coefficient = c("Intercept", "Time", "Age", "Interaction"))
+    
+    # model <- glmmTMB(Simu1 ~ Time_bin * Age, data = df_sub)
+    # y3 <- as.data.frame(coefficients(summary(model))$cond)
+    # model <- glmmTMB(Simu2 ~ Time_bin * Age, data = df_sub)
+    # y4 <- as.data.frame(coefficients(summary(model))$cond)
+    # model <- glmmTMB(Simu3 ~ Time_bin * Age, data = df_sub)
+    # y5 <- as.data.frame(coefficients(summary(model))$cond)
+    # model <- glmmTMB(Simu4 ~ Time_bin * Age, data = df_sub)
+    # y6 <- as.data.frame(coefficients(summary(model))$cond)
+    # res <- data.frame(Phase = c("Rise", "Peak", "Fall", "Trough")[match(phase, 1:4)],
+    #                   True_effect = y1$Estimate, Simu_effect = y2$Estimate, Simu1_effect = y3$Estimate,
+    #                   Simu2_effect = y4$Estimate, Simu3_effect = y5$Estimate, Simu4_effect = y6$Estimate,
+    #                   True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`, Simu1_p = y3$`Pr(>|z|)`, 
+    #                   Simu2_p = y4$`Pr(>|z|)`, Simu3_p = y5$`Pr(>|z|)`, Simu4_p = y6$`Pr(>|z|)`, 
+    #                   Imposed_effect = c(intercept, time_e, age_e, mix_e),
+    #                   Coefficient = c("Intercept", "Time", "Age", "Interaction"))
     res_list[[phase]] <- res
   }
   res <- do.call(rbind, res_list)
@@ -457,12 +540,12 @@ for (i in 1:1000) {
 
 stopCluster(cl)
 
-write.csv(res_df, paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix.csv"))
+write.csv(res_df, paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix_loess.csv"))
 
 
 
 
-res_df <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix.csv"))
+res_df <- read.csv(paste0("data/processed/", script_prefix, "_true_simu_discrepancy_no_age_time_mix_loess.csv"))
 df_plot <- res_df %>%
   mutate(
     True_sign = case_when(
@@ -491,8 +574,8 @@ sig_mat <- df_plot %>% group_by(Phase, Coefficient) %>%
   mutate(prop = n / sum(n)) %>%
   ungroup()
 
-write.csv(sign_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_sign_no_age_time_mix.csv"))
-write.csv(sig_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_significance_no_age_time_mix.csv"))
+write.csv(sign_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_sign_no_age_time_mix_loess.csv"))
+write.csv(sig_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_significance_no_age_time_mix_loess.csv"))
 
 
 
@@ -561,7 +644,7 @@ for (i in 1:1000) {
   time_e = runif(1, -0.1, 0.1)
   age_e  = runif(1, -0.1, 0.1)
   mix_e  = runif(1, -0.1, 0.1)
-  intercept = runif(1, -2, 2)
+  intercept = runif(1, -0.2, 0.2)
   
   l <- foreach(seed = 1:nrow(ori_points), .combine = rbind) %dopar% {
     
@@ -596,7 +679,7 @@ for (i in 1:1000) {
       sdlog <- offset + slope * (mu - 1)
       obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
       
-      sigma_ref <- (mu - mean(obs)) / sd(obs)
+      sigma_ref <- mu * 2 - 3
       phase_true <- hilbert_phase_custom(sigma_ref)
       
       # pred側
@@ -647,29 +730,11 @@ for (i in 1:1000) {
       df_true$Simu <- df_simu$Simu
       df_true$ID <- comb_row$id
       
-      for (perm_rate in c(0.2,0.4,0.6,0.8)) {
-        df_test <- df_pred
-        df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))] <- df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))]
-        df_simu <- df_test %>%
-          group_by(Phase, Time_bin) %>%
-          summarise(Ratio=sum(Duration), .groups="drop") %>%
-          tidyr::complete(
-            Phase = phase_levels,
-            Time_bin = time_bins,
-            fill = list(Ratio = 0)
-          ) %>%
-          group_by(Time_bin) %>%
-          mutate(Simu = Ratio / sum(Ratio)) %>%
-          arrange(Phase, Time_bin)
-        df_true[[paste0("Simu", perm_rate)]] <- df_simu$Simu
-      }
-      
       df_true
     }))
     
     df_sum <- df %>% group_by(Phase, Time_bin) %>% 
-      summarise(True=mean(True), Simu=mean(Simu), Simu1=mean(`Simu0.2`), Simu2=mean(`Simu0.4`), 
-                Simu3=mean(`Simu0.6`), Simu4=mean(`Simu0.8`), .groups="drop")
+      summarise(True=mean(True), Simu=mean(Simu), .groups="drop")
     df_sum$Age <- unique(comb$Age)
     df_sum$data.ID <- seed
     df_sum
@@ -685,19 +750,9 @@ for (i in 1:1000) {
     y1 <- as.data.frame(coefficients(summary(model))$cond)
     model <- glmmTMB(Simu ~ Time_bin * Age, data = df_sub)
     y2 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu1 ~ Time_bin * Age, data = df_sub)
-    y3 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu2 ~ Time_bin * Age, data = df_sub)
-    y4 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu3 ~ Time_bin * Age, data = df_sub)
-    y5 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu4 ~ Time_bin * Age, data = df_sub)
-    y6 <- as.data.frame(coefficients(summary(model))$cond)
     res <- data.frame(Phase = c("Rise", "Peak", "Fall", "Trough")[match(phase, 1:4)],
-                      True_effect = y1$Estimate, Simu_effect = y2$Estimate, Simu1_effect = y3$Estimate,
-                      Simu2_effect = y4$Estimate, Simu3_effect = y5$Estimate, Simu4_effect = y6$Estimate,
-                      True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`, Simu1_p = y3$`Pr(>|z|)`, 
-                      Simu2_p = y4$`Pr(>|z|)`, Simu3_p = y5$`Pr(>|z|)`, Simu4_p = y6$`Pr(>|z|)`, 
+                      True_effect = y1$Estimate, Simu_effect = y2$Estimate,
+                      True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`,
                       Imposed_effect = c(intercept, time_e, age_e, mix_e),
                       Coefficient = c("Intercept", "Time", "Age", "Interaction"))
     res_list[[phase]] <- res
@@ -811,7 +866,7 @@ for (i in 1:1000) {
   time_e = runif(1, -0.1, 0.1)
   age_e  = runif(1, -0.1, 0.1)
   mix_e  = runif(1, -0.1, 0.1)
-  intercept = runif(1, -2, 2)
+  intercept = runif(1, -0.2, 0.2)
   
   l <- foreach(seed = 1:nrow(ori_points), .combine = rbind) %dopar% {
     
@@ -846,7 +901,7 @@ for (i in 1:1000) {
       sdlog <- offset + slope * (mu - 1)
       obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
       
-      sigma_ref <- (mu - mean(obs)) / sd(obs)
+      sigma_ref <- mu * 2 - 3
       phase_true <- hilbert_phase_custom(sigma_ref)
       
       # pred側
@@ -897,29 +952,11 @@ for (i in 1:1000) {
       df_true$Simu <- df_simu$Simu
       df_true$ID <- comb_row$id
       
-      for (perm_rate in c(0.2,0.4,0.6,0.8)) {
-        df_test <- df_pred
-        df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))] <- df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))]
-        df_simu <- df_test %>%
-          group_by(Phase, Time_bin) %>%
-          summarise(Ratio=sum(Duration), .groups="drop") %>%
-          tidyr::complete(
-            Phase = phase_levels,
-            Time_bin = time_bins,
-            fill = list(Ratio = 0)
-          ) %>%
-          group_by(Time_bin) %>%
-          mutate(Simu = Ratio / sum(Ratio)) %>%
-          arrange(Phase, Time_bin)
-        df_true[[paste0("Simu", perm_rate)]] <- df_simu$Simu
-      }
-      
       df_true
     }))
     
     df_sum <- df %>% group_by(Phase, Time_bin) %>% 
-      summarise(True=mean(True), Simu=mean(Simu), Simu1=mean(`Simu0.2`), Simu2=mean(`Simu0.4`), 
-                Simu3=mean(`Simu0.6`), Simu4=mean(`Simu0.8`), .groups="drop")
+      summarise(True=mean(True), Simu=mean(Simu), .groups="drop")
     df_sum$Age <- unique(comb$Age)
     df_sum$data.ID <- seed
     df_sum
@@ -935,19 +972,9 @@ for (i in 1:1000) {
     y1 <- as.data.frame(coefficients(summary(model))$cond)
     model <- glmmTMB(Simu ~ Time_bin * Age, data = df_sub)
     y2 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu1 ~ Time_bin * Age, data = df_sub)
-    y3 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu2 ~ Time_bin * Age, data = df_sub)
-    y4 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu3 ~ Time_bin * Age, data = df_sub)
-    y5 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu4 ~ Time_bin * Age, data = df_sub)
-    y6 <- as.data.frame(coefficients(summary(model))$cond)
     res <- data.frame(Phase = c("Rise", "Peak", "Fall", "Trough")[match(phase, 1:4)],
-                      True_effect = y1$Estimate, Simu_effect = y2$Estimate, Simu1_effect = y3$Estimate,
-                      Simu2_effect = y4$Estimate, Simu3_effect = y5$Estimate, Simu4_effect = y6$Estimate,
-                      True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`, Simu1_p = y3$`Pr(>|z|)`, 
-                      Simu2_p = y4$`Pr(>|z|)`, Simu3_p = y5$`Pr(>|z|)`, Simu4_p = y6$`Pr(>|z|)`, 
+                      True_effect = y1$Estimate, Simu_effect = y2$Estimate,
+                      True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`,
                       Imposed_effect = c(intercept, time_e, age_e, mix_e),
                       Coefficient = c("Intercept", "Time", "Age", "Interaction"))
     res_list[[phase]] <- res
@@ -1030,7 +1057,7 @@ for (i in 1:1000) {
   time_e = runif(1, -0.1, 0.1)
   age_e  = runif(1, -0.1, 0.1)
   mix_e  = runif(1, -0.1, 0.1)
-  intercept = runif(1, -2, 2)
+  intercept = runif(1, -0.2, 0.2)
   
   l <- foreach(seed = 1:nrow(ori_points), .combine = rbind) %dopar% {
     
@@ -1065,7 +1092,7 @@ for (i in 1:1000) {
       sdlog <- offset + slope * (mu - 1)
       obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
       
-      sigma_ref <- (mu - mean(obs)) / sd(obs)
+      sigma_ref <- mu * 2 - 3
       phase_true <- hilbert_phase_custom(sigma_ref)
       
       # pred側
@@ -1121,29 +1148,11 @@ for (i in 1:1000) {
       df_true$Simu <- df_simu$Simu
       df_true$ID <- comb_row$id
       
-      for (perm_rate in c(0.2,0.4,0.6,0.8)) {
-        df_test <- df_pred
-        df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))] <- df_test$Phase[sample(nrow(df_test), round(nrow(df_test) * perm_rate))]
-        df_simu <- df_test %>%
-          group_by(Phase, Time_bin) %>%
-          summarise(Ratio=sum(Duration), .groups="drop") %>%
-          tidyr::complete(
-            Phase = phase_levels,
-            Time_bin = time_bins,
-            fill = list(Ratio = 0)
-          ) %>%
-          group_by(Time_bin) %>%
-          mutate(Simu = Ratio / sum(Ratio)) %>%
-          arrange(Phase, Time_bin)
-        df_true[[paste0("Simu", perm_rate)]] <- df_simu$Simu
-      }
-      
       df_true
     }))
     
     df_sum <- df %>% group_by(Phase, Time_bin) %>% 
-      summarise(True=mean(True), Simu=mean(Simu), Simu1=mean(`Simu0.2`), Simu2=mean(`Simu0.4`), 
-                Simu3=mean(`Simu0.6`), Simu4=mean(`Simu0.8`), .groups="drop")
+      summarise(True=mean(True), Simu=mean(Simu), .groups="drop")
     df_sum$Age <- unique(comb$Age)
     df_sum$data.ID <- seed
     df_sum
@@ -1159,19 +1168,9 @@ for (i in 1:1000) {
     y1 <- as.data.frame(coefficients(summary(model))$cond)
     model <- glmmTMB(Simu ~ Time_bin * Age, data = df_sub)
     y2 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu1 ~ Time_bin * Age, data = df_sub)
-    y3 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu2 ~ Time_bin * Age, data = df_sub)
-    y4 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu3 ~ Time_bin * Age, data = df_sub)
-    y5 <- as.data.frame(coefficients(summary(model))$cond)
-    model <- glmmTMB(Simu4 ~ Time_bin * Age, data = df_sub)
-    y6 <- as.data.frame(coefficients(summary(model))$cond)
     res <- data.frame(Phase = c("Rise", "Peak", "Fall", "Trough")[match(phase, 1:4)],
-                      True_effect = y1$Estimate, Simu_effect = y2$Estimate, Simu1_effect = y3$Estimate,
-                      Simu2_effect = y4$Estimate, Simu3_effect = y5$Estimate, Simu4_effect = y6$Estimate,
-                      True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`, Simu1_p = y3$`Pr(>|z|)`, 
-                      Simu2_p = y4$`Pr(>|z|)`, Simu3_p = y5$`Pr(>|z|)`, Simu4_p = y6$`Pr(>|z|)`, 
+                      True_effect = y1$Estimate, Simu_effect = y2$Estimate,
+                      True_p = y1$`Pr(>|z|)`, Simu_p = y2$`Pr(>|z|)`,
                       Imposed_effect = c(intercept, time_e, age_e, mix_e),
                       Coefficient = c("Intercept", "Time", "Age", "Interaction"))
     res_list[[phase]] <- res
@@ -1218,85 +1217,5 @@ sig_mat <- df_plot %>% group_by(Phase, Coefficient) %>%
 
 write.csv(sign_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_sign_no_age_time_mix_sg.csv"))
 write.csv(sig_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_significance_no_age_time_mix_sg.csv"))
-
-
-
-
-suffix_vec <- c("", "_ma", "_butter", "_sg")
-
-get_method_label <- function(suffix) {
-  case_when(
-    suffix == "" ~ "Loess",
-    suffix == "_ma" ~ "MA",
-    suffix == "_butter" ~ "Butter",
-    suffix == "_sg" ~ "SG",
-    TRUE ~ suffix
-  )
-}
-
-calc_metrics_one <- function(df) {
-  TP <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Positive"], na.rm = TRUE)
-  TN <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Negative"], na.rm = TRUE)
-  FP <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Positive"], na.rm = TRUE)
-  FN <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Negative"], na.rm = TRUE)
-  
-  accuracy <- (TP + TN) / (TP + TN + FP + FN)
-  precision <- TP / (TP + FP)
-  recall <- TP / (TP + FN)
-  f1 <- 2 * TP / (2 * TP + FP + FN)
-  
-  tibble(
-    Accuracy = accuracy,
-    Precision = precision,
-    Recall = recall,
-    F1 = f1
-  )
-}
-
-safe_div <- function(x, y) {
-  ifelse(y == 0, NA_real_, x / y)
-}
-
-calc_metrics_one <- function(df) {
-  TP <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Positive"], na.rm = TRUE)
-  TN <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Negative"], na.rm = TRUE)
-  FP <- sum(df$n[df$True_sign == "Negative" & df$Simu_sign == "Positive"], na.rm = TRUE)
-  FN <- sum(df$n[df$True_sign == "Positive" & df$Simu_sign == "Negative"], na.rm = TRUE)
-  
-  tibble(
-    Accuracy  = safe_div(TP + TN, TP + TN + FP + FN),
-    Precision = safe_div(TP, TP + FP),
-    Recall    = safe_div(TP, TP + FN),
-    F1        = safe_div(2 * TP, 2 * TP + FP + FN)
-  )
-}
-
-metric_df <- map_dfr(suffix_vec, function(suffix) {
-  
-  file_path <- paste0(
-    "data/figure/",
-    script_prefix,
-    "_true_simu_discrepancy_sign_no_age_time_mix",
-    suffix,
-    ".csv"
-  )
-  
-  read.csv(file_path) %>%
-    filter(!is.na(Coefficient)) %>%
-    filter(Coefficient != "Intercept") %>%
-    group_by(Phase, Coefficient) %>%
-    summarise(
-      calc_metrics_one(pick(everything())),
-      .groups = "drop"
-    ) %>%
-    mutate(Method = get_method_label(suffix))
-}) %>%
-  mutate(
-    Method = factor(Method, levels = c("Loess", "MA", "Butter", "SG")),
-    Phase = factor(Phase, levels = c("Rise", "Peak", "Fall", "Trough")),
-    Coefficient = factor(Coefficient, levels = c("Age", "Time", "Interaction"))
-  )
-
-
 
 
