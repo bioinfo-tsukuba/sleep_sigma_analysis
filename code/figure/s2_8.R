@@ -37,8 +37,8 @@ ggsave(paste0("figure/", script_prefix, "_1_emp_proportion_points_sg.png"), plot
 sigma_duration_ratio <- read.csv(paste0("data/figure/s2_4d_mean_phase_proportion_within_epoch.csv"))
 sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
 sigma_duration_ratio$Phase <- factor(sigma_duration_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
-sigma_duration_ratio$Type <- gsub("Simulated", "LSS", sigma_duration_ratio$Type)
-sigma_duration_ratio$Type <- gsub("LSS_RSS", "RSS", sigma_duration_ratio$Type)
+sigma_duration_ratio$Type <- gsub("Simulated_LSS", "LSS", sigma_duration_ratio$Type)
+sigma_duration_ratio$Type <- gsub("Simulated_RSS", "RSS", sigma_duration_ratio$Type)
 sigma_duration_ratio$Type <- factor(sigma_duration_ratio$Type, c("Observed", "LSS", "RSS"))
 
 col3 <- c("#1B1F3B", "#00C2D1", "#B000B5")

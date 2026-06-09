@@ -1,7 +1,7 @@
 
-# install.packages("glmmTMB") # 1.1.13
+# install.packages("glmmTMB")
 library(glmmTMB)
-# install.packages("emmeans") # 2.0.0
+# install.packages("emmeans")
 library(emmeans)
 
 detach("package:signal", unload = TRUE)
@@ -1370,7 +1370,7 @@ emm_df <- data.frame()
 results <- list()
 for (ph in unique(sigma_duration_ratio_ori$Phase)) {
   for (type in unique(sigma_duration_ratio_ori$Type)) {
-    df <- sigma_duration_ratio_ori %>% filter(Phase == ph, Type == type, Time_bin %in% 1:7)
+    df <- sigma_duration_ratio_ori %>% dplyr::filter(Phase == ph, Type == type, Time_bin %in% 1:7)
     
     model <- glmmTMB(Ratio ~ Time_bin + (1 | data.ID), data = df)
     results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
@@ -1392,7 +1392,7 @@ emm_df <- data.frame()
 results <- list()
 for (ph in unique(sigma_duration_ratio_ori$Phase)) {
   for (type in unique(sigma_duration_ratio_ori$Type)) {
-    df <- sigma_duration_ratio_ori %>% filter(Phase == ph, Type == type, Time_bin %in% 2:6)
+    df <- sigma_duration_ratio_ori %>% dplyr::filter(Phase == ph, Type == type, Time_bin %in% 2:6)
     
     model <- glmmTMB(Ratio ~ Time_bin + (1 | data.ID), data = df)
     results[[paste0("Phase_", ph, "_glmm")]] <- summary(model)
