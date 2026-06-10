@@ -320,12 +320,23 @@ out_df_ori <- read.csv(paste0("data/processed/", script_prefix, "_KL_km.csv"), r
 out_df_new <- rbind(out_df_ori, out_df)
 write.csv(out_df_new, paste0("data/processed/", script_prefix, "_KL_km_with_sim_null.csv"))
 
-out_df_sum_obs <- out_df_new %>% dplyr::filter(Type == "Obs vs Obs") %>% summarise(Type = "Obs vs Obs", seed = "seed_1-50", sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
+
+out_df_new <- read.csv(paste0("data/processed/", script_prefix, "_KL_km_with_sim_null.csv"))
+
+# out_df_sum_obs <- out_df_new %>% dplyr::filter(Type == "Obs vs Obs") %>% summarise(Type = "Obs vs Obs", seed = "seed_1-50", sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
+# out_df_sum_sim <- out_df_new %>% dplyr::filter(Type == "Obs vs Sim") %>% group_by(Type, seed) %>%summarise(sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
+# out_df_sum_sim_null <- out_df_new %>% dplyr::filter(Type == "Obs vs Sim null") %>% summarise(Type = "Obs vs Sim null", seed = "seed_1-50", sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
+# out_df_sum <- rbind(out_df_sum_obs, out_df_sum_sim, out_df_sum_sim_null)
+# 
+# write.csv(out_df_sum, paste0("data/figure/", script_prefix, "_KL_km_pareto_summary_with_sim_null.csv"))
+# 
+
+
+out_df_sum_obs <- out_df_new %>% dplyr::filter(Type == "Obs vs Obs", seed %in% paste0("seed_", 1:10)) %>% 
+  summarise(Type = "Obs vs Obs", seed = "seed_1-10", sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
 out_df_sum_sim <- out_df_new %>% dplyr::filter(Type == "Obs vs Sim") %>% group_by(Type, seed) %>%summarise(sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
-out_df_sum_sim_null <- out_df_new %>% dplyr::filter(Type == "Obs vs Sim null") %>% summarise(Type = "Obs vs Sim null", seed = "seed_1-50", sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
+out_df_sum_sim_null <- out_df_new %>% dplyr::filter(Type == "Obs vs Sim null", seed < 11) %>% 
+  summarise(Type = "Obs vs Sim null", seed = "seed_1-10", sd_KL = sd(KL), KL = mean(KL), sd_km = sd(km), km = mean(km))
 out_df_sum <- rbind(out_df_sum_obs, out_df_sum_sim, out_df_sum_sim_null)
 
 write.csv(out_df_sum, paste0("data/figure/", script_prefix, "_KL_km_pareto_summary_with_sim_null.csv"))
-
-
-

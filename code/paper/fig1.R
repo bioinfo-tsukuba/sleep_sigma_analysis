@@ -1275,9 +1275,9 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), width = 0) +
     geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), height = 0) + 
     scale_color_manual(values = col8[c(1,2,4,5,8)], name = "Config", labels = 1:5) +
-    geom_point(data = subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10") +
-    geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", width = 0) +
-    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", height = 0) +
+    geom_point(data = subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10") +
+    geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10", width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10", height = 0) +
     theme_minimal(base_size = 12) +
     labs(y = expression("Mean" %+-% "s.d. (log scale)"), x = expression("Mean" %+-% "s.d. (log scale)")) +
     scale_y_continuous(trans = "log10") +
@@ -1332,9 +1332,9 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), height = 0) + 
     scale_color_manual(values = col8[c(1,2,4,5,8)], name = "Config", labels = 1:5,
                        breaks = c("seed_6", "seed_8", "seed_33", "seed_42", "seed_44")) +
-    geom_point(data = subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10") +
-    geom_errorbar(aes(ymin = ifelse(km - sd_km < 0, 0.03, km - sd_km), ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", width = 0) +
-    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-50"), color = "gray10", height = 0) +
+    geom_point(data = subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10") +
+    geom_errorbar(aes(ymin = ifelse(km - sd_km < 0.01, 0.01, km - sd_km), ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10", width = 0) +
+    geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10", height = 0) +
     theme_minimal(base_size = 12) +
     labs(y = expression("Mean" %+-% "s.d. (log scale)"), x = expression("Mean" %+-% "s.d. (log scale)")) +
     scale_y_continuous(trans = "log10") +
