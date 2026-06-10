@@ -21,19 +21,19 @@ g1 <- ggplot(d_summary, aes(factor(Method, levels), mean)) +
   theme_minimal(base_size = 12) +
   xlab("SPF-state identification method") + theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
+cm_df <- cm_df %>% group_by(Event_true, Method) %>% mutate(Rate = p / sum(p))
 g2 <- ggplot(cm_df, aes(factor(Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")), 
                   factor(Event_true, levels = c("Rise", "Peak", "Fall", "Trough")[4:1]), 
-                  fill = p)) + 
+                  fill = Rate)) + 
   geom_tile() + 
-  scale_fill_viridis_c(option = "E", label = scales::label_percent(accuracy = 1), name = "Mean density") +
-  geom_text(aes(label = round(100 * p, 2), color = p), size = 3,
-            color = ifelse(cm_df$Event_true == "Trough" & 
-                             cm_df$Event_pred == "Trough",
-                           "gray10", "gray95")) + 
+  scale_color_gradient(low = "gray95", high = "gray5") +
+  scale_fill_viridis_c(option = "F", label = scales::label_percent(accuracy = 1), 
+                       name = "Within-reference\nproportion", limits = c(0,1)) +
+  geom_text(aes(label = round(100 * p, 2), color = Rate), size = 3) + 
   theme_minimal(base_size = 12) +
   facet_wrap(~factor(Method, levels[-9]), nrow = 2) +
-  labs(x = "Reference SPF states",
-       y = "Recovered SPF states") + guides(color = "none")
+  labs(x = "Recovered SPF states",
+       y = "Reference SPF states") + guides(color = "none")
 
 
 d <- readRDS(paste0("data/processed/", script_prefix, "_simulated_sigma_metrics_summary.rds"))
@@ -56,10 +56,12 @@ g7 <- ggplot(subset(d[[levels[5]]], Metric == "F1"), aes(MW, mean, fill = mean =
   guides(fill = "none") + labs(y = "F1 score") + ggtitle(levels[5]) + theme_minimal(base_size = 12)
 g8 <- ggplot(subset(d[[levels[6]]], Metric == "F1"), aes(round(Low, 3), round(High, 3), fill = mean, color = mean == max(mean))) +
   geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[6]) + theme_minimal(base_size = 12) +
-  guides(color = "none") + scale_color_manual(values = c("transparent", "red")) + labs(x = "Low", y = "High")
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red")) + labs(x = "Low", y = "High") +
+  scale_x_continuous(breaks = seq(0,0.1,0.05))
 g9 <- ggplot(subset(d[[levels[7]]], Metric == "F1"), aes(round(Low, 3), round(High, 3), fill = mean, color = mean == max(mean))) +
   geom_tile(linewidth = 1) + labs(fill = "F1 score") + ggtitle(levels[7]) + theme_minimal(base_size = 12) +
-  guides(color = "none") + scale_color_manual(values = c("transparent", "red")) + labs(x = "Low", y = "High")
+  guides(color = "none") + scale_color_manual(values = c("transparent", "red")) + labs(x = "Low", y = "High") +
+  scale_x_continuous(breaks = seq(0,0.1,0.05))
 
 p <- (g1 / g2 / (g4 | g5 | g6) / (g3 | g7 | g8 | g9)) +
   plot_layout(heights = c(1, 3, 1, 1)) +
