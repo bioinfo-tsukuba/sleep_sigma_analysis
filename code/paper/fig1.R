@@ -972,7 +972,7 @@ source(paste0("code/analysis/s0_functions.R"))
   
   
   p1 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
-            geom_text(aes(5,9.2,label = "1. SPF simulation"))) |
+            geom_text(aes(5,9.2,label = "1. SPF simulation"), size = 5)) |
            (ggplot(mapping = aes(x,y)) + theme_void() + xlim(-1.25,7.25) + ylim(-2.25,-0.9) +
               geom_text(aes(0.125,-1.1,label="Quasi-periodic scaffold sequence")) +
               geom_step(aes(Time*0.03-1, as.numeric(Event)*0.15-1.85, group = 1), simulated_and_actual_signal) +
@@ -1004,15 +1004,15 @@ source(paste0("code/analysis/s0_functions.R"))
              out_df, stat = "identity", fill = c("gray50", "gray80", "gray80")) + 
     theme_classic() + ylab("F1 score") +
     geom_polygon(aes(x*0.5+0.75,y*0.2 + 0.8),crown, fill = "yellow", color = "gray30", linewidth = 0.25) +
-    scale_x_discrete(labels = c("Loess", "Butter", "Other"), name = "Candidate") +
+    scale_x_discrete(labels = c("via\nLoess\n\n", "via\nButter\n\n", "Other\n\n"), name = "Candidate") +
     scale_y_continuous(breaks = c(0,1), limits = c(0,1)) +
-    theme(axis.ticks.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1),
+    theme(axis.ticks.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 0, vjust = 0.5),
           axis.title.x = element_blank()) +
     ggtitle("Reference vs\nRecovered") + theme(plot.title = element_text(size = 11, hjust = 0.5),
-                                               plot.margin = ggplot2::margin(0.5,0.5,0,0.5,"lines"))
+                                               plot.margin = ggplot2::margin(0.5,0.5,-2,0.5,"lines"))
   g1 <- (wrap_elements(full = g1) | plot_spacer()) + plot_layout(widths = c(10,1))
   p2 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
-            geom_text(aes(5,9.2,label = "2. Method evaluation"))) |
+            geom_text(aes(5,9.2,label = "2. Pipeline\nevaluation"), size = 5, vjust = 1)) |
            (ggplot(mapping = aes(x,y)) + theme_void() + ylim(-2.3,-1) +
               scale_x_continuous(limits = c(-1.25,6), expand = expansion(mult = c(0.05,0))) +
               scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
@@ -1023,12 +1023,15 @@ source(paste0("code/analysis/s0_functions.R"))
               geom_path(data = data.frame(x = c(-1.1,-0.8)+3.05,y = -1.525), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_text(aes(2.1, -1.375, label = "HT"), size = 3) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+3.05,y = -2.2), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_text(aes(2.1, -1.95, label = "Candidate\nmethod"), size = 3) +
+              geom_text(aes(2.1, -1.95, label = "Candidate\npipeline"), size = 3) +
               geom_text(aes(3.8,-1.1,label="SPF states")) +
               geom_text(aes(3.8,-1.375,label="Reference")) +
               geom_text(aes(3.8,-2.05,label="Recovered")) +
-              geom_text(aes(c(3.8,4.2,3.8,4.2) + 1, c(-1.525,-1.525,-1.725,-1.725)+0.5, label = c("Rise","Peak","Fall","Trough")),
-                        size = 3, color = c("gray50", "orange", "gray80", "skyblue")) +
+              geom_point(aes(c(4.8,5.5,4.8,5.5) - 0.2, 
+                             c(-1.525,-1.525,-1.725,-1.725)+0.5),
+                         fill = c("gray50", "orange", "gray80", "skyblue"), 
+                         shape = 22, size = 4) +
+              geom_text(aes(c(4.95,5.65,4.95,5.65) - 0.2, c(-1.525,-1.525,-1.725,-1.725)+0.5, label = c("Rise","Peak","Fall","Trough")), size = 3, hjust = 0) +
               geom_path(aes(Time*0.03+2.7,-1.525,color=Phase,group = 1), simulated_and_actual_signal, show.legend = F, linewidth = 3) +
               geom_path(aes(Time*0.03+2.7,-2.2,color=Phase_loess,group = 1), simulated_and_actual_signal, show.legend = F, linewidth = 3) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+6.55,y = c(-1.55,-1.65)), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
@@ -1037,18 +1040,18 @@ source(paste0("code/analysis/s0_functions.R"))
     plot_layout(widths = c(1,4,1.25))
   
   p2.5 <- ggplot() + theme_void() + xlim(-1.25,7.25) + ylim(0,1) +
-    geom_text(aes(6.8,0.8,label = "Candidate")) + theme(plot.margin = ggplot2::margin(-0.5,0.5,-0.25,0.5,"lines")) +
-    geom_path(aes(c(6.19,6,2.8,2.8),c(0.99,0.5,0.5,0)), linewidth = 0.25, linetype = "dashed")
+    geom_text(aes(6.8,0.2,label = "Pipeline")) + theme(plot.margin = ggplot2::margin(-0.5,0.5,-0.25,0.5,"lines")) +
+    geom_path(aes(c(6.3,6.2,2.8,2.8),c(0.8,0.5,0.5,0)), linewidth = 0.25, linetype = "dashed")
   p2.5 <- wrap_elements(full = p2.5)
   
   
   p3 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
-            geom_text(aes(5,9.2,label = "3. Application"))) |
+            geom_text(aes(5,9.2,label = "3. Application"), size = 5)) |
            (ggplot(mapping = aes(x,y)) + theme_void() + xlim(-1.25,8) + ylim(-2.15,-0.9) +
               scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
               geom_text(aes(0, -1.2, label = "Empirical~SPF~sigma[~~emp]"), parse = TRUE) +
               geom_line(aes(Time*0.03-1.1, Sigma*0.075-1.9), subset(h_df, Time < 75)) +
-              geom_text(aes(1.9, -1.6, label = "Selected method"), size = 3) +
+              geom_text(aes(1.9, -1.6, label = "Selected pipeline"), size = 3) +
               geom_path(data = data.frame(x = 2.05,y = c(-0.9,-1.4)), linewidth = 0.25, linetype = "dashed") +
               geom_path(data = data.frame(x = 2.05,y = c(-1.35,-1.4)), linewidth = 0.25, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+2.85,y = -1.8), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +

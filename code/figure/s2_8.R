@@ -218,7 +218,7 @@ g5 <- ggplot(metric_df, aes(x = Method, y = Accuracy, fill = Method)) +
   geom_label(aes(label = round(F1, 3)), nudge_y = 0.1, size = 3, fill = "white", color = NA) +
   geom_col(width = 0.7) +
   geom_text(aes(label = round(Accuracy * 100, 1)), nudge_y = 0.1, size = 2.5) +
-  scale_x_discrete(labels = c("SG", "MA", "Loess", "Butter")) +
+  scale_x_discrete(labels = c("SG", "MA", "Loess", "Butter"), name = "Pipeline via") +
   scale_y_continuous(limits = c(0, 1.2), expand = expansion(mult = c(0, 0.08)), breaks = seq(0,1,0.5),
                      labels = scales::label_percent(accuracy = 1)) +
   theme_minimal(base_size = 12) +
