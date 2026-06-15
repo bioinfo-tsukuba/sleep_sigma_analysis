@@ -331,7 +331,7 @@ g1 <- (
   example_df %>% dplyr::filter(data.ID == "10_Larraz_Healthy_15") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
     ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
     ylab(expression(mu * V)) +
-    theme_classic(base_size = 12) + theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
+    theme_classic(base_size = 16) + theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
                                           axis.ticks.x = element_blank(), axis.text.x = element_blank())
 ) / (
   example_df %>% dplyr::filter(data.ID == "10_Larraz_Healthy_15") %>%
@@ -341,13 +341,13 @@ g1 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
-    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~emp])) + theme(legend.position = "")
+    theme_classic(base_size = 16) + ylab(expression(italic(sigma)[~~emp])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g2 <- (
   example_df %>% dplyr::filter(data.ID == "3_Terzano_Healthy_4") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
     ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
-    ylab(expression(mu * V)) +
-    theme_classic(base_size = 12) + theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
+    ylab(expression(mu * V ~ '  ')) + scale_y_continuous(breaks = seq(-50,50,50)) +
+    theme_classic(base_size = 16) + theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
                                           axis.ticks.x = element_blank(), axis.text.x = element_blank())
 ) / (
   example_df %>% dplyr::filter(data.ID == "3_Terzano_Healthy_4") %>%
@@ -357,12 +357,12 @@ g2 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "Motif") +
-    theme_classic(base_size = 12) + ylab(expression(italic(sigma)[~~emp])) + theme(legend.position = "")
+    theme_classic(base_size = 16) + ylab(expression(italic(sigma)[~~emp])) + theme(legend.position = "")
 ) + plot_layout(heights = c(1, 1.25))
 g3 <- (
   example_df %>% dplyr::filter(data.ID == "4_Rezaei_Healthy_1") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
     ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
-    theme_classic(base_size = 12) + ylab("") +
+    theme_classic(base_size = 16) +  scale_y_continuous(breaks = seq(-30,30,30), name = "") +
     theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
           axis.ticks.x = element_blank(), axis.text.x = element_blank())
 ) / (
@@ -373,12 +373,12 @@ g3 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 300, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue"), name = "SPF state") +
-    theme_classic(base_size = 12) + theme(axis.title.y = element_blank())
+    theme_classic(base_size = 16) + theme(axis.title.y = element_blank())
 ) + plot_layout(heights = c(1, 1.25))
 g4 <- (
   example_df %>% dplyr::filter(data.ID == "7_Mourtazaev_Healthy_48") %>% pivot_longer(2:17, names_to = "EEG", values_to = "Voltage") %>%
     ggplot(aes(1 : length(Voltage) - 0.5, Voltage)) + geom_line(linewidth = 0.1, color = "gray20") + 
-    theme_classic(base_size = 12) + ylab("") +
+    theme_classic(base_size = 16) + ylab("") +
     theme(axis.title.x = element_blank(), axis.line.x = element_blank(),
           axis.ticks.x = element_blank(), axis.text.x = element_blank())
 ) / (
@@ -389,7 +389,7 @@ g4 <- (
     geom_path(aes(y = -2, group = 1, color = Phase), linewidth = 3) +
     scale_x_continuous(breaks = seq(0, 400, 50), name = "Time (sec)") +
     scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-    theme_classic(base_size = 12) + theme(legend.position = "", axis.title.y = element_blank())
+    theme_classic(base_size = 16) + theme(legend.position = "", axis.title.y = element_blank())
 ) + plot_layout(heights = c(1, 1.25))
 
 p1 <- (wrap_elements(full = g2) | wrap_elements(full = g3)) + plot_layout(widths = c(1,2))
@@ -401,17 +401,19 @@ g3 <- ggplot(subset(sigma_power_phase, Type != "Simulated_true"), aes(Phase, Sig
   geom_bar(stat = "identity", position = position_dodge(width = 0.9), alpha = 0.75) +
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
   scale_fill_manual(values = col3) +
-  theme_minimal(base_size = 12) + theme(legend.position = "") + 
+  theme_minimal(base_size = 16) + theme(legend.position = "") + 
   ggtitle(expression(atop("Mean z-score " * sigma * "  power", "(mean" %+-% "sd; a.u.)"))) +
-  theme(plot.title = element_text(size = 10, hjust = 0.5), axis.title = element_blank())
+  theme(plot.title = element_text(size = 12, hjust = 0.5), axis.title = element_blank(), 
+        axis.text.x = element_text(angle = 45, hjust = 1))
 
 g4 <- ggplot(subset(phase_duration, Type != "Simulated_true"), aes(Phase, Duration, ymin = Duration - sd, ymax = Duration + sd, fill = Type)) + 
   geom_bar(stat = "identity", position = position_dodge(width = 0.9), alpha = 0.75) +
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
   scale_fill_manual(values = col3) +
-  theme_minimal(base_size = 12) + theme(legend.position = "", axis.title = element_blank()) +
+  theme_minimal(base_size = 16) + theme(legend.position = "", axis.title = element_blank()) +
   ggtitle(expression(atop("Mean bout duration", "(mean" %+-% "sd; sec)"))) +
-  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10, hjust = 0.5))
+  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 12, hjust = 0.5), 
+        axis.text.x = element_text(angle = 45, hjust = 1))
 
 g5 <- ggplot(subset(phase_ratio, Type != "Simulated_true"), aes(Phase, Ratio, ymin = Ratio - sd, ymax = Ratio + sd, fill = Type)) + 
   geom_bar(stat = "identity", position = position_dodge(width = 0.9), alpha = 0.75) +
@@ -421,23 +423,24 @@ g5 <- ggplot(subset(phase_ratio, Type != "Simulated_true"), aes(Phase, Ratio, ym
                       expression(italic(sigma)[~~emp]),
                       expression(italic(sigma)[~~sim])
                     ), name = "SPF type") +
-  theme_minimal(base_size = 12) + 
+  theme_minimal(base_size = 16) + 
   ggtitle(expression(atop("Mean proportion", "(mean" %+-% "sd)"))) +
-  scale_y_continuous(breaks = seq(0,0.6,0.1), limits = c(0,0.602), labels = scales::label_percent(accuracy = 1)) +
-  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10, hjust = 0.5), axis.title = element_blank())
+  scale_y_continuous(breaks = seq(0,0.6,0.15), limits = c(0,0.602), labels = scales::label_percent(accuracy = 1)) +
+  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 12, hjust = 0.5), 
+        axis.title = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1))
 
 g6 <- ggplot(subset(phase_count, Type != "Simulated_true"),  aes(Phase, Count, ymin = Count - sd, ymax = Count + sd, fill = Type)) + 
   geom_bar(stat = "identity", position = position_dodge(width = 0.9), alpha = 0.75) +
   geom_errorbar(width = 0.05, position = position_dodge(width = 0.9)) +
   scale_fill_manual(values = col3) +
-  theme_minimal(base_size = 12) + 
+  theme_minimal(base_size = 16) + 
   ggtitle(expression(atop("Mean bout # / min", "(mean" %+-% "sd)"))) +
-  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 10, hjust = 0.5), 
-        axis.title = element_blank(), legend.position = "")
+  theme(panel.grid.minor.y = element_blank(), plot.title = element_text(size = 12, hjust = 0.5), 
+        axis.title = element_blank(), legend.position = "", axis.text.x = element_text(angle = 45, hjust = 1))
 
 
 p2 <- ((p1 / (g3 | g4 | g6 | g5))) + 
-  plot_layout(heights = c(1.2,0.9)) +
+  plot_layout(heights = c(1.4,0.7)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 

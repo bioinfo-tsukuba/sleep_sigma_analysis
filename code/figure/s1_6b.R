@@ -547,19 +547,19 @@ lab_df <- stat_df %>%
   )
 
 g5 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) + 
-  theme_minimal(base_size = 12) +
-  geom_richtext(aes(x = 0, y = c(0.51,0.51,0.51,0.13), label = label), lab_df, fill = "white", label.color = NA, hjust = 0, vjust = 1, size = 3) +
-  geom_text(aes(0.5, c(0.53,0.53,0.53,0.15), label = label), 
+  theme_minimal(base_size = 16) +
+  geom_richtext(aes(x = 0, y = c(0.51,0.51,0.51,0.13), label = label), lab_df, fill = "white", label.color = NA, hjust = 0.01, vjust = 1, size = 4) +
+  geom_text(aes(0.25, c(0.55,0.55,0.55,0.17), label = label), 
             data.frame(label = "Time effect (unit: %/bin)", 
-                       Phase = factor(c("Rise", "Peak", "Fall", "Trough"), levels = c("Rise", "Peak", "Fall", "Trough"))), size = 3, hjust = 0) +
+                       Phase = factor(c("Rise", "Peak", "Fall", "Trough"), levels = c("Rise", "Peak", "Fall", "Trough"))), size = 4, hjust = 0) +
   geom_line(aes(color = Type)) + geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd, color = Type), width = 0, linewidth = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::label_percent(accuracy = 1), limits = c(0.05,0.6)) +
   ylab(expression(atop("Mean proportion", "(mean" %+-% "sd)"))) +
   scale_color_manual(values = col3, name = "Proportion", labels = c("Empirical", "Low-onset simulation", "Stationary simulation")) +
-  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5),
-        axis.title.x = element_blank()) + facet_wrap(~Phase, nrow = 1) +
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.title.x = element_blank(), legend.position = "top") + facet_wrap(~Phase, nrow = 1) +
   guides(color = guide_legend(override.aes = list(size = c(0,0,0))))
 
 stat_df <- read.table("data/stat/s1_6b_mean_phase_proportion_within_epoch_next_state_not_density.txt", sep = "\t", header = T)
@@ -569,24 +569,26 @@ stat_df$Phase <- factor(stat_df$Phase, levels = c("Rise", "Peak", "Fall", "Troug
 
 g6 <- ggplot(sigma_duration, aes(Time_bin - 0.5 + ifelse(Next == "R", 0.1, -0.1), Ratio, color = Next)) + 
   geom_line(linewidth = 1) + 
-  theme_minimal(base_size = 12) +
+  theme_minimal(base_size = 16) +
   geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd), width = 0.1, linewidth = 1) + facet_wrap(~Phase, nrow = 1) +
   geom_text(aes(x - 0.5, 0.4, label = Star), stat_df,
             size = 4, color = "black") +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep episode", limits = c(0, 7)) +
-  scale_y_continuous(breaks = seq(0, 0.6, 0.1), labels = scales::label_percent(accuracy = 1)) +
+  scale_y_continuous(breaks = seq(0, 0.6, 0.15), labels = scales::label_percent(accuracy = 1)) +
   ylab(expression(atop("Mean proportion", "(mean" %+-% "sd)"))) +
   scale_color_manual(values = c("#00BA38", "#619CFF"), name = "Subsequent stage",
                      labels = c("REM (n = 9)", "Wake (n = 9)")) +
-  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 90, vjust = 0.5))
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "top")
 
 
-p3 <- (g5 / g6) +
+p3 <- (wrap_elements(full = g5) / wrap_elements(full = g6)) +
+  plot_layout(heights = c(1,1)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave(paste0("figure/", script_prefix, "_6_phase_proportion_time_regression.png"), plot = p3, width = 11, height = 5)
+ggsave(paste0("figure/", script_prefix, "_6_phase_proportion_time_regression.png"), plot = p3, width = 11, height = 7)
 
 
 

@@ -1,7 +1,7 @@
 library(dplyr)
 library(purrr)
 library(tibble)
-
+library(glmmTMB)
 
 setwd("~/Projects/Sigma_state_space/")
 source(paste0("code/analysis/s0_functions.R"))
@@ -55,19 +55,37 @@ summary(model)
 
 d <- read.csv("data/processed/s1_3_NR_sigma.csv")
 
-sigma <- d %>% group_by(data.ID, episode) %>% pivot_longer(1:10, values_to = "power", names_to = "time") %>%
+sigma <- d %>% dplyr::filter(next.state != "Unknown") %>%
+  group_by(data.ID, episode) %>% pivot_longer(1:10, values_to = "power", names_to = "time") %>%
   group_by(data.ID, episode, next.state) %>% mutate(power = scale(power), n = floor(((1:length(power))-1)/(length(power)/7)) + 1) %>%
   group_by(data.ID, episode, n, next.state) %>% summarise(power = mean(power)) %>%
   group_by(data.ID, n, next.state) %>% summarise(power = mean(power))
 sigma %>% ggplot(aes(n, power, group = data.ID, color = next.state)) + geom_line() + facet_wrap(~next.state)
+sigma %>% ggplot(aes(next.state, power, group = data.ID)) + geom_line() + facet_grid(~n)
+sigma %>% group_by(next.state, n) %>% summarise(sd = sd(power), power = mean(power)) %>%
+  ggplot(aes(next.state, power, ymin = power - sd, ymax = power + sd)) + 
+  geom_point() + geom_errorbar(width = 0.2) + facet_grid(~n)
+
+test <- sigma
+for (i in 1:7) {
+  model <- glmmTMB(power ~ next.state + (1 | data.ID), subset(sigma, n == i))
+  y <- as.data.frame(coefficients(summary(model))$cond)
+  y$Stat <- ifelse((y$`Pr(>|z|)` * 7) < 0.05, "*", "")
+  print(i)
+  print(y)
+}
+
 
 
 d <- read.csv("data/processed/s1_3_NR_delta.csv")
 
-sigma <- d %>% group_by(data.ID, episode) %>% pivot_longer(1:10, values_to = "power", names_to = "time") %>%
-  group_by(data.ID, episode) %>% mutate(power = scale(power), n = floor(((1:length(power))-1)/(length(power)/7)) + 1) %>%
-  group_by(data.ID, episode, n) %>% summarise(power = mean(power)) %>%
-  group_by(data.ID, n) %>% summarise(power = mean(power))
-sigma %>% ggplot(aes(n, power, group = data.ID)) + geom_line()
-
-
+sigma <- d %>% dplyr::filter(next.state != "Unknown") %>%
+  group_by(data.ID, episode) %>% pivot_longer(1:10, values_to = "power", names_to = "time") %>%
+  group_by(data.ID, episode, next.state) %>% mutate(power = scale(power), n = floor(((1:length(power))-1)/(length(power)/7)) + 1) %>%
+  group_by(data.ID, episode, n, next.state) %>% summarise(power = mean(power)) %>%
+  group_by(data.ID, n, next.state) %>% summarise(power = mean(power))
+sigma %>% ggplot(aes(n, power, group = data.ID, color = next.state)) + geom_line() + facet_wrap(~next.state)
+sigma %>% ggplot(aes(next.state, power, group = data.ID)) + geom_line() + facet_grid(~n)
+sigma %>% group_by(next.state, n) %>% summarise(sd = sd(power), power = mean(power)) %>%
+  ggplot(aes(next.state, power, ymin = power - sd, ymax = power + sd)) + 
+  geom_point() + geom_errorbar(width = 0.2) + facet_grid(~n)

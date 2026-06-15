@@ -974,20 +974,20 @@ source(paste0("code/analysis/s0_functions.R"))
   p1 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
             geom_text(aes(5,9.2,label = "1. SPF simulation"), size = 5)) |
            (ggplot(mapping = aes(x,y)) + theme_void() + xlim(-1.25,7.25) + ylim(-2.25,-0.9) +
-              geom_text(aes(0.125,-1.1,label="Quasi-periodic scaffold sequence")) +
+              geom_text(aes(0.125,-1.1,label="Scaffold"), size = 5) +
               geom_step(aes(Time*0.03-1, as.numeric(Event)*0.15-1.85, group = 1), simulated_and_actual_signal) +
-              geom_text(aes(-1.15,c(-1.675,-1.375),label=c("low","high")), size = 3) +
+              geom_text(aes(-1.15,c(-1.675,-1.375),label=c("low","high")), size = 4) +
               geom_path(data = data.frame(x = c(-1.1,-0.7),y = -1.9), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_text(aes(-0.9,-2.05,label="Time"), size = 3) +
+              geom_text(aes(-0.9,-2.05,label="Time"), size = 4) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+2.6,y = -1.55), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_text(aes(3.125,-1.1,label="Reference~SPF~sigma[~~ref]"), parse = T) +
+              geom_text(aes(3.125,-1.1,label="Reference~SPF~sigma[~~ref]"), parse = T, size = 5) +
               geom_line(aes(Time*0.03+2, y_true*0.15-1.55), simulated_and_actual_signal) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+5.6,y = -1.55), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_text(aes(6.25, -1.1, label = "Generate~SPF~sigma[~~sim]"), parse = T) +
+              geom_text(aes(6.25, -1.1, label = "Generate~SPF~sigma[~~sim]"), parse = T, size = 5) +
               geom_line(aes(Time*0.03+5, y_obs*0.06-1.7), simulated_and_actual_signal, linewidth = 0.4) +
-              geom_text(aes(6.25, -1.9, label = "SPF~'~'~LN*\"(\"*median*\", \"*sd*\")\""), parse = TRUE, size = 3) +
-              geom_text(aes(6.25, -2.1, label = "median~and~sd~depend~on~sigma[~~ref]"), parse = TRUE, size = 3) +
-              geom_segment(aes(2,-2.24,xend=7.24,yend=-2.24), color = "gray30", linewidth = 0.25))) +
+              geom_text(aes(6.25, -1.9, label = "SPF~'~'~LN*\"(\"*median*\", \"*sd*\")\""), parse = TRUE, size = 4) +
+              geom_text(aes(6.25, -2.1, label = "median~and~sd~depend~on~sigma[~~ref]"), parse = TRUE, size = 4) +
+              geom_segment(aes(2,-2.25,xend=7.24,yend=-2.25), color = "gray30", linewidth = 0.25))) +
     plot_layout(widths = c(1,5))
   
   p1.5 <- ggplot() + theme_void() + xlim(-1.25,7.25) + ylim(0,1) +
@@ -1006,32 +1006,32 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_polygon(aes(x*0.5+0.75,y*0.2 + 0.8),crown, fill = "yellow", color = "gray30", linewidth = 0.25) +
     scale_x_discrete(labels = c("via\nLoess\n\n", "via\nButter\n\n", "Other\n\n"), name = "Candidate") +
     scale_y_continuous(breaks = c(0,1), limits = c(0,1)) +
-    theme(axis.ticks.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 0, vjust = 0.5),
+    theme(axis.ticks.x = element_blank(), axis.text.x = element_text(angle = 45, hjust = 0, vjust = 0.5, size = 10),
           axis.title.x = element_blank()) +
     ggtitle("Reference vs\nRecovered") + theme(plot.title = element_text(size = 11, hjust = 0.5),
-                                               plot.margin = ggplot2::margin(0.5,0.5,-2,0.5,"lines"))
+                                               plot.margin = ggplot2::margin(0,0.5,-2.5,0.5,"lines"))
   g1 <- (wrap_elements(full = g1) | plot_spacer()) + plot_layout(widths = c(10,1))
   p2 <- ((ggplot() + theme_void() + xlim(0,10) + ylim(0,10) +
             geom_text(aes(5,9.2,label = "2. Pipeline\nevaluation"), size = 5, vjust = 1)) |
            (ggplot(mapping = aes(x,y)) + theme_void() + ylim(-2.3,-1) +
               scale_x_continuous(limits = c(-1.25,6), expand = expansion(mult = c(0.05,0))) +
               scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-              geom_text(aes(-1, -1.35, label = "sigma[~~ref]"), parse = TRUE, size = 4) +
+              geom_text(aes(-1, -1.35, label = "sigma[~~ref]"), parse = TRUE, size = 5) +
               geom_line(aes(Time*0.03-0.75, y_true*0.15-1.4), simulated_and_actual_signal) +
-              geom_text(aes(-1, -2, label = "sigma[~~sim]"), parse = TRUE, size = 4) +
+              geom_text(aes(-1, -2, label = "sigma[~~sim]"), parse = TRUE, size = 5) +
               geom_line(aes(Time*0.03-0.75, y_obs*0.06-2.2), simulated_and_actual_signal, linewidth = 0.4) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+3.05,y = -1.525), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_text(aes(2.1, -1.375, label = "HT"), size = 3) +
+              geom_text(aes(2.1, -1.375, label = "HT"), size = 4) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+3.05,y = -2.2), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_text(aes(2.1, -1.95, label = "Candidate\npipeline"), size = 3) +
-              geom_text(aes(3.8,-1.1,label="SPF states")) +
-              geom_text(aes(3.8,-1.375,label="Reference")) +
-              geom_text(aes(3.8,-2.05,label="Recovered")) +
+              geom_text(aes(2.1, -1.95, label = "Candidate\npipeline"), size = 4) +
+              geom_text(aes(3.8,-1.025,label="SPF states"), size = 5) +
+              geom_text(aes(3.8,-1.325,label="Reference"), size = 5) +
+              geom_text(aes(3.8,-2,label="Recovered"), size = 5) +
               geom_point(aes(c(4.8,5.5,4.8,5.5) - 0.2, 
                              c(-1.525,-1.525,-1.725,-1.725)+0.5),
                          fill = c("gray50", "orange", "gray80", "skyblue"), 
                          shape = 22, size = 4) +
-              geom_text(aes(c(4.95,5.65,4.95,5.65) - 0.2, c(-1.525,-1.525,-1.725,-1.725)+0.5, label = c("Rise","Peak","Fall","Trough")), size = 3, hjust = 0) +
+              geom_text(aes(c(4.95,5.65,4.95,5.65) - 0.2, c(-1.525,-1.525,-1.725,-1.725)+0.5, label = c("Rise","Peak","Fall","Trough")), size = 4, hjust = 0) +
               geom_path(aes(Time*0.03+2.7,-1.525,color=Phase,group = 1), simulated_and_actual_signal, show.legend = F, linewidth = 3) +
               geom_path(aes(Time*0.03+2.7,-2.2,color=Phase_loess,group = 1), simulated_and_actual_signal, show.legend = F, linewidth = 3) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+6.55,y = c(-1.55,-1.65)), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
@@ -1049,24 +1049,24 @@ source(paste0("code/analysis/s0_functions.R"))
             geom_text(aes(5,9.2,label = "3. Application"), size = 5)) |
            (ggplot(mapping = aes(x,y)) + theme_void() + xlim(-1.25,8) + ylim(-2.15,-0.9) +
               scale_color_manual(values = c("gray50", "orange", "gray80", "skyblue")) +
-              geom_text(aes(0, -1.2, label = "Empirical~SPF~sigma[~~emp]"), parse = TRUE) +
+              geom_text(aes(0, -1.2, label = "Empirical~SPF~sigma[~~emp]"), parse = TRUE, size = 5) +
               geom_line(aes(Time*0.03-1.1, Sigma*0.075-1.9), subset(h_df, Time < 75)) +
-              geom_text(aes(1.9, -1.6, label = "Selected pipeline"), size = 3) +
+              geom_text(aes(1.9, -1.6, label = "Selected pipeline"), size = 4) +
               geom_path(data = data.frame(x = 2.05,y = c(-0.9,-1.4)), linewidth = 0.25, linetype = "dashed") +
               geom_path(data = data.frame(x = 2.05,y = c(-1.35,-1.4)), linewidth = 0.25, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+2.85,y = -1.8), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_path(aes(Time*0.03+2.65, -1.8, color = Phase, group = 1), subset(h_df, Time < 75), show.legend = F, linewidth = 4) +
-              geom_text(aes(3.7, -1.2, label = "Identified")) +
+              geom_text(aes(3.7, -1.2, label = "Identified"), size = 5) +
               geom_path(data = data.frame(x = c(-1.1,-0.8)+6.5,y = -1.8), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_line(aes(Time_bin*0.175+6.25,Ratio*2.9-3.2), subset(peak_df, Type == "Observed")) + 
               geom_line(aes(Time_bin*0.175+6.25,Ratio*2.9-3.2), subset(peak_df, Type != "Observed"), color = "red") +
-              geom_text(aes(7, -1.2, label = "Temporal analysis")) +
+              geom_text(aes(7, -1.15, label = "Temporal analysis"), size = 5) +
               geom_path(data = data.frame(x = c(6.25,7.75),y = -2), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
               geom_path(data = data.frame(x = 6.25,y = c(-2, -1.5)), linewidth = 0.5, arrow = arrow(length = unit(0.3,"lines"))) +
-              geom_text(aes(7,-2.1,label="Time"), size = 3) +
-              geom_text(aes(7.5,-1.45,label="Simulated (control)"), size = 3, color = "red") +
-              geom_text(aes(7.5,-1.775,label="Empirical"), size = 3) +
-              geom_text(aes(6.25,-1.4,label="%"), size = 3) +
+              geom_text(aes(7,-2.1,label="Time"), size = 4) +
+              geom_text(aes(7.5,-1.45,label="Simulated (control)"), size = 4, color = "red") +
+              geom_text(aes(7.5,-1.775,label="Empirical"), size = 4) +
+              geom_text(aes(6.25,-1.4,label="%"), size = 4) +
               theme(plot.margin = ggplot2::margin(0,0.5,0.5,0.5,"lines")))) +
     plot_layout(widths = c(1,5))
   
@@ -1240,7 +1240,7 @@ source(paste0("code/analysis/s0_functions.R"))
   
   g1 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), Power, fill = Type)) + 
     geom_boxplot(outlier.size = 0.1, linewidth = 0.25) +
-    theme_minimal(base_size = 12) + ylab(paste0("Power (a.u.)")) +
+    theme_minimal(base_size = 16) + ylab(paste0("Power (a.u.)")) +
     scale_x_discrete(label = c(0,rep("",5),30,rep("",5),60,rep("",5),90,rep("",2)), name = "mHz") +
     coord_cartesian(ylim = c(0, 20)) +
     theme(legend.position = c(1,1), legend.justification = c(1,0.7)) +
@@ -1261,19 +1261,19 @@ source(paste0("code/analysis/s0_functions.R"))
       data = dplyr::filter(pareto, pareto) %>% arrange(KL, km),
       aes(KL, km),
       inherit.aes = FALSE
-    ) + theme_minimal(base_size = 12) + theme(legend.position = "") +
+    ) + theme_minimal(base_size = 16) + theme(legend.position = "") +
     scale_color_manual(values = col8[c(1,2,4,5,8)]) +
     labs(
       x = "Mean wsKL",
       y = "Mean WFD"
-    )
+    ) + scale_x_continuous(breaks = c(0.08,0.1))
   
   
   g3 <- ggplot(mapping = aes(KL, km, color = seed)) + 
-    geom_text_repel(aes(label = "Subsampling of\nempirical data"), 
-                    subset(pareto_sum, Type == "Obs vs Obs"), color = "gray10", size = 3, nudge_x = 0.75, nudge_y = 0.1) +
-    geom_text_repel(aes(label = "Randomized\nparameter null"), 
-                    subset(pareto_sum, Type == "Obs vs Sim null"), color = "gray10", size = 3, nudge_x = -1, nudge_y = 0.1) +
+    geom_text_repel(aes(label = "Best-match"), 
+                    subset(pareto_sum, Type == "Obs vs Obs"), color = "gray10", size = 5, nudge_x = 0.75, nudge_y = 0.1) +
+    geom_text_repel(aes(label = "Baseline"), 
+                    subset(pareto_sum, Type == "Obs vs Sim null"), color = "gray10", size = 5, nudge_x = -1, nudge_y = 0.1) +
     geom_point(data = subset(pareto_sum, seed %in% pareto$seed[pareto$pareto])) +
     geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), width = 0) +
     geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), height = 0) + 
@@ -1281,7 +1281,7 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_point(data = subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10") +
     geom_errorbar(aes(ymin = km - sd_km, ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10", width = 0) +
     geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10", height = 0) +
-    theme_minimal(base_size = 12) +
+    theme_minimal(base_size = 16) +
     labs(y = expression("Mean" %+-% "s.d. (log scale)"), x = expression("Mean" %+-% "s.d. (log scale)")) +
     scale_y_continuous(trans = "log10") +
     scale_x_continuous(trans = "log10")
@@ -1296,14 +1296,14 @@ source(paste0("code/analysis/s0_functions.R"))
   
   g5 <- ggplot(simu_dist, aes(factor(Hz_bin, seq(2.5, 100, 5)), 1 + Power, fill = Type)) + 
     geom_boxplot(outlier.size = 0.1, linewidth = 0.25) +
-    theme_minimal(base_size = 12) + ylab(paste0("1 + Power (a.u.; log scale)")) +
+    theme_minimal(base_size = 16) + ylab(paste0("1 + Power (a.u.; log scale)")) +
     scale_x_discrete(label = c(0,rep("",5),30,rep("",5),60,rep("",5),90,rep("",2)), name = "mHz") +
     scale_y_continuous(trans = "log10") + 
-    scale_fill_manual(values = c("orange", "lightblue"), name = "", guide = guide_legend(nrow = 1),
+    scale_fill_manual(values = c("orange", "lightblue"), name = "",
                       labels = c("Empirical\n(n = 247; 4,496 SPFs)", "Simulated\n(1,200 SPFs)")) +
-    theme(legend.position = c(0.5, 1), legend.justification = c(0.5,0.5)) +
+    theme(legend.position = c(1,1), legend.justification = c(1,0.5)) +
     theme(plot.title = element_text(size = 12, hjust = 0.5)) +
-    ggtitle("SPF power spectra (human N2 vs simulated)")
+    ggtitle("SPF power spectra (human N2 vs simulated)\n")
   
   pareto <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto.csv"))
   pareto_sum <- read.csv(paste0("data/figure/", script_prefix, "_KL_km_pareto_summary_with_sim_null.csv"))
@@ -1317,19 +1317,19 @@ source(paste0("code/analysis/s0_functions.R"))
       data = dplyr::filter(pareto, pareto) %>% arrange(KL, km),
       aes(KL, km),
       inherit.aes = FALSE
-    ) + theme_minimal(base_size = 12) + theme(legend.position = "") +
+    ) + theme_minimal(base_size = 16) + theme(legend.position = "") +
     scale_color_manual(values = col8[c(4,5,8,1,2)]) +
     labs(
       x = "Mean wsKL",
       y = "Mean WFD"
-    )
+    ) + scale_x_continuous(breaks = c(0.012,0.014))
   
   
   g7 <- ggplot(mapping = aes(KL, km, color = seed)) + 
-    geom_text_repel(aes(label = "Subsampling of\nempirical data"), 
-                    subset(pareto_sum, Type == "Obs vs Obs"), color = "gray10", size = 3, nudge_x = 0.75, nudge_y = 0.1) +
-    geom_text_repel(aes(label = "Randomized\nparameter null"), 
-                    subset(pareto_sum, Type == "Obs vs Sim null"), color = "gray10", size = 3, nudge_x = -1, nudge_y = 0.1) +
+    geom_text_repel(aes(label = "Best-match"), 
+                    subset(pareto_sum, Type == "Obs vs Obs"), color = "gray10", size = 5, nudge_x = 0.75, nudge_y = 0.1) +
+    geom_text_repel(aes(label = "Baseline"), 
+                    subset(pareto_sum, Type == "Obs vs Sim null"), color = "gray10", size = 5, nudge_x = -1, nudge_y = 0.1) +
     geom_point(data = subset(pareto_sum, seed %in% pareto$seed[pareto$pareto])) +
     geom_errorbar(aes(ymin = ifelse(km - sd_km < 0, 0.03, km - sd_km), ymax = km + sd_km), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), width = 0) +
     geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% pareto$seed[pareto$pareto]), height = 0) + 
@@ -1338,7 +1338,7 @@ source(paste0("code/analysis/s0_functions.R"))
     geom_point(data = subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10") +
     geom_errorbar(aes(ymin = ifelse(km - sd_km < 0.01, 0.01, km - sd_km), ymax = km + sd_km), subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10", width = 0) +
     geom_errorbarh(aes(xmin = KL - sd_KL, xmax = KL + sd_KL), subset(pareto_sum, seed %in% "seed_1-10"), color = "gray10", height = 0) +
-    theme_minimal(base_size = 12) +
+    theme_minimal(base_size = 16) +
     labs(y = expression("Mean" %+-% "s.d. (log scale)"), x = expression("Mean" %+-% "s.d. (log scale)")) +
     scale_y_continuous(trans = "log10") +
     scale_x_continuous(trans = "log10")
