@@ -3237,3 +3237,164 @@ get_summary_single_perturbation_v3 <- function(prob_trough,prob_peak,prob_mid,sl
   return(out_df)
 }
 
+
+
+simulate_power_fluctuation_v3 <- function(prob_peak, prob_mid, prob_trough, Tim, slope, offset, 
+                                          late_peak, late_mid, d_t_p, d_t_m,
+                                          scales = T, init_low = T) {
+  
+  seed <- sample(100000, 1)
+  set.seed(seed)
+  
+  states <- c("Trough")
+  
+  if (!init_low) {
+    states <- sample(c("Rise", "Peak", "Fall", "Trough"),1,
+                     prob = c(1/(1-prob_mid), 1/(1-prob_peak), 1/(1-prob_mid), 1/(1-prob_trough)))
+  }
+  
+  for (i in 1:(Tim - 1)) {
+    t <- i / Tim
+    w_p <- 1 / (1 + exp(-50 * (t - d_t_p)))
+    w_m <- 1 / (1 + exp(-50 * (t - d_t_m)))
+    
+    prob_peak_i <- (1 - w_p) * prob_peak + late_peak * w_p
+    prob_fall_i <- (1 - w_m) * prob_mid  + late_mid * w_m
+    
+    prob_mat <- matrix(c(
+      prob_mid,        1 - prob_mid,        0,                0,
+      0,               prob_peak_i,         1 - prob_peak_i,  0,
+      0,               0,                   prob_fall_i,      1 - prob_fall_i,
+      1 - prob_trough, 0,                   0,                prob_trough
+    ), byrow = TRUE, ncol = 4)
+    
+    rownames(prob_mat) <- c("Rise", "Peak", "Fall", "Trough")
+    
+    states <- c(states, c("Rise", "Peak", "Fall", "Trough")[sample(4, 1, prob = prob_mat[states[i], ])])
+  }
+  
+  
+  events <- data.frame(time = 1:Tim, label = states)
+  if (length(unique(states)) == 1) {
+    res_df <- data.frame(Time = 1 : Tim, y_true = c(1, -1)[match(states, c("Peak", "Trough"))])
+  } else {
+    res <- reconstruct_from_events(events)
+    res_df <- data.frame(Time = res$t_out, y_true = res$x_out)
+  }
+  
+  mu <- 1 + (res_df$y_true + 1) / 2   # [-1,1] -> [1,2]
+  sdlog <- offset + slope * (res_df$y_true + 1) / 2
+  obs <- rlnorm(length(mu), meanlog = log(mu), sdlog = sdlog)
+  
+  res_df$y_true_scaled <- (mu - mean(obs)) / sd(obs)
+  res_df$y_obs <- (obs - mean(obs)) / sd(obs)
+  
+  if (!scales) {
+    res_df$y_obs <- obs
+  }
+  
+  res_df$seed <- seed
+  res_df$Event <- states
+  
+  res_df
+}
+
+
+
+BO_mimic_temporal_trend <- function(prob_peak, prob_mid, prob_trough, slope,
+                                    late_peak = c(0.93,0.99), late_mid = c(0.93,0.99), d_t_p = c(0.5,0.99), d_t_m = c(0.5,0.99),
+                                    n_iter = 30, n_seed = 10, verbose = 1, sigma_duration_ratio) {
+  
+  
+  
+  objective_fun <- function(late_peak, late_mid, d_t_p, d_t_m) {
+    
+    simu_list <- list()
+    for (i in 1 : nrow(comb)) {
+      Tim <- comb$Tim[i]
+      seed <- comb$seed[i]
+      set.seed(seed)
+      res_df <- simulate_power_fluctuation_v3(prob_peak = prob_peak,
+                                              prob_mid = prob_mid,
+                                              prob_trough = prob_trough,
+                                              slope = slope,
+                                              offset = 0.2, Tim = Tim, 
+                                              late_peak, late_mid, d_t_p, d_t_m)
+      res_df$Group <- i
+      res_df$Event_true <- hilbert_phase_custom(res_df$y_true)
+      res_df$Group <- i
+      res_df$Smooth <- my_loess(res_df$y_obs, span_sec = 34)
+      res_df$Event_pred <- hilbert_phase_custom(res_df$Smooth)
+      simu_list[[i]] <- res_df
+    }
+    
+    simu_sigma <- do.call(rbind, simu_list)
+    
+    simu_sigma$Phase <- as.numeric(factor(simu_sigma$Event_pred, levels = c("Rise", "Peak", "Fall", "Trough")))
+    simu_sigma <- simu_sigma %>% group_by(Group) %>% summarise(Phase = paste(Phase, collapse = ""))
+    
+    simu_sigma_ratio <- do.call(rbind, apply(simu_sigma, 1, function(x) {
+      r <- rle(strsplit(x["Phase"], "")[[1]])
+      l <- r$lengths
+      time <- (cumsum(l) + cumsum(c(0, l[-length(l)]))) / 2 / sum(l)
+      
+      data.frame(Duration = l, Ratio = l / sum(l), L = sum(l),
+                 Phase = r$values, Time = time, 
+                 data.ID = ceiling(as.numeric(x["Group"]) / 120), episode = as.numeric(x["Group"]))
+    }))
+    
+    simu_sigma_ratio$Time_bin <- cut(simu_sigma_ratio$Time, breaks = seq(0, 1, length.out = 8), include.lowest = T, labels = F)
+    
+    df_simu <- simu_sigma_ratio %>% group_by(Phase, data.ID, episode, Time_bin) %>% summarise(Ratio = sum(Ratio), .groups = "drop")
+    df_simu_ratio <- df_simu %>% group_by(data.ID, episode, Phase) %>% complete(Time_bin = 1:7, fill = list(Ratio = 0)) %>% ungroup() %>%
+      group_by(Phase, data.ID, Time_bin) %>% summarise(Ratio = mean(Ratio), .groups = "drop")
+    df_simu_ratio <- df_simu_ratio %>% group_by(data.ID, Time_bin) %>% mutate(Ratio = Ratio / sum(Ratio))
+    df_simu_ratio$Type <- "Simulated"
+    df_simu_ratio$data.ID <- as.character(df_simu_ratio$data.ID)
+    df_simu_ratio$Phase <- as.numeric(df_simu_ratio$Phase)
+    
+    sigma_phase_ratio <- df_simu_ratio %>%
+      group_by(Type, data.ID, Phase) %>%
+      mutate(
+        baseline = mean(Ratio, na.rm = TRUE),
+        Ratio = Ratio / baseline
+      ) %>%
+      ungroup() %>% group_by(Phase, Type, Time_bin) %>% summarise(sd = sd(Ratio * baseline), Ratio = mean(Ratio * baseline), .groups = "drop")
+    
+    score <- mean((sigma_phase_ratio$Ratio - sigma_duration_ratio$Ratio) ^ 2)
+    
+    
+    list(Score = -score, Pred = score)
+  }
+  B <- list(
+    late_peak = late_peak,
+    late_mid = late_mid,
+    d_t_p = d_t_p,
+    d_t_m = d_t_m
+  )
+  BO_res_list <- list()
+  for (seed in 1 : n_seed) {
+    print(seed)
+    set.seed(seed)
+    init_grid <- data.frame(
+      late_peak = runif(20, late_peak[1], late_peak[2]),
+      late_mid = runif(20, late_mid[1], late_mid[2]),
+      d_t_p = runif(20, d_t_p[1], d_t_p[2]),
+      d_t_m = runif(20, d_t_m[1], d_t_m[2])
+    )
+    set.seed(seed)
+    BO_res <- BayesianOptimization(
+      FUN = objective_fun, 
+      bounds = B, 
+      init_grid_dt = init_grid, 
+      n_iter = n_iter,
+      acq = "ucb", 
+      kappa = 0.5, 
+      verbose = verbose
+    )
+    BO_res_list[[paste0("seed_", seed)]] <- BO_res
+  }
+  
+  return(BO_res_list)
+}
+
