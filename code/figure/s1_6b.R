@@ -504,63 +504,55 @@ ggsave(paste0("figure/", script_prefix, "_5_phase_proportion.png"), plot = p3, w
 
 
 
-
 sigma_duration_ratio <- read.csv(paste0("data/figure/", script_prefix, "_mean_phase_proportion_within_epoch_not_density.csv"))
 sigma_duration_ratio$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration_ratio$Phase, 1:4)]
 sigma_duration_ratio$Phase <- factor(sigma_duration_ratio$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 sigma_duration_ratio$Type <- gsub("Simulated", "RSS", sigma_duration_ratio$Type)
 sigma_duration_ratio$Type <- gsub("RSS low", "LSS", sigma_duration_ratio$Type)
-sigma_duration_ratio$Type <- factor(sigma_duration_ratio$Type, c("Observed", "LSS", "RSS"))
+sigma_duration_ratio <- sigma_duration_ratio %>% filter(Type != "LSS")
+sigma_duration_ratio$Type <- factor(sigma_duration_ratio$Type, c("Observed", "RSS"))
 sigma_duration_ratio$Ratio <- sigma_duration_ratio$Ratio * sigma_duration_ratio$Baseline_mean
 sigma_duration_ratio$sd <- sigma_duration_ratio$sd * sigma_duration_ratio$Baseline_mean
+
 sigma_duration <- read.csv(paste0("data/figure/", script_prefix, "_mean_phase_proportion_within_epoch_next_state_not_density.csv"))
 sigma_duration$Phase <- c("Rise", "Peak", "Fall", "Trough")[match(sigma_duration$Phase, 1:4)]
 sigma_duration$Phase <- factor(sigma_duration$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 
 col3 <- c("#1B1F3B", "#00C2D1", "#B000B5")
-sigma_duration_ratio$x <- sigma_duration_ratio$Time_bin -0.5 +
-  ifelse(sigma_duration_ratio$Type == "Observed", 0.15, ifelse(sigma_duration_ratio$Type == "RSS", 0, -0.15)) 
+sigma_duration_ratio$x <- sigma_duration_ratio$Time_bin - 0.5 + ifelse(sigma_duration_ratio$Type == "Observed", 0.1, -0.1)
+
 stat_df <- read.table("data/stat/s1_6b_mean_phase_proportion_within_epoch_not_density_time_regression.txt", sep = "\t", header = T)
-stat_df <- data.frame(Phase = rep(c("Rise", "Peak", "Fall", "Trough"), each = 3),
-                      x = rep(1,12), Star = gsub(" ", "", substr(stat_df[,1],101,117)),
-                      Effect = round(as.numeric(gsub(" ", "", substr(stat_df[,1],11,20)))*100, 2),
-                      Type = rep(c("Observed", "RSS", "LSS"), 4))
+stat_df <- data.frame(Phase = rep(c("Rise", "Peak", "Fall", "Trough"), each = 3), x = rep(1,12), Star = gsub(" ", "", substr(stat_df[,1],101,117)), Effect = round(as.numeric(gsub(" ", "", substr(stat_df[,1],11,20)))*100, 2), Type = rep(c("Observed", "RSS", "LSS"), 4))
 stat_df$Star[stat_df$Star == ""] <- "ns"
-stat_df$Type <- factor(stat_df$Type, c("Observed", "LSS", "RSS"))
+stat_df <- stat_df %>% filter(Type != "LSS")
+stat_df$Type <- factor(stat_df$Type, c("Observed", "RSS"))
 stat_df$Phase <- factor(stat_df$Phase, levels = c("Rise", "Peak", "Fall", "Trough"))
 
 lab_df <- stat_df %>%
-  mutate(
-    Type = factor(Type, levels = c("Observed", "LSS", "RSS")),
-    Star2 = gsub("\\*", "&#42;", Star),   # <- ここが重要
-    txt = sprintf("%.2f (%s)", Effect, Star2),
-    txt = case_when(
-      Type == "Observed" ~ paste0("<span style='color:", col3[1], ";'>", txt, "</span>"),
-      Type == "LSS"      ~ paste0("<span style='color:", col3[2], ";'>", txt, "</span>"),
-      Type == "RSS"      ~ paste0("<span style='color:", col3[3], ";'>", txt, "</span>")
-    )
-  ) %>%
+  mutate(Star2 = gsub("\\*", "&#42;", Star), txt = sprintf("%.2f (%s)", Effect, Star2),
+         txt = case_when(Type == "Observed" ~ paste0("<span style='color:", col3[1], ";'>", txt, "</span>"),
+                         Type == "RSS" ~ paste0("<span style='color:", col3[2], ";'>", txt, "</span>"))) %>%
   group_by(Phase) %>%
-  summarise(
-    label = paste(txt, collapse = "; "),
-    .groups = "drop"
-  )
+  summarise(label = paste(txt, collapse = "; "), .groups = "drop")
 
 g5 <- ggplot(sigma_duration_ratio, aes(x, Ratio)) + 
   theme_minimal(base_size = 16) +
-  geom_richtext(aes(x = 0, y = c(0.51,0.51,0.51,0.13), label = label), lab_df, fill = "white", label.color = NA, hjust = 0.01, vjust = 1, size = 4) +
+  geom_richtext(aes(x = 0, y = c(0.51,0.51,0.51,0.13), label = label), lab_df, 
+                fill = "white", label.color = NA, hjust = 0.01, vjust = 1, size = 4) +
   geom_text(aes(0.25, c(0.55,0.55,0.55,0.17), label = label), 
             data.frame(label = "Time effect (unit: %/bin)", 
-                       Phase = factor(c("Rise", "Peak", "Fall", "Trough"), levels = c("Rise", "Peak", "Fall", "Trough"))), size = 4, hjust = 0) +
-  geom_line(aes(color = Type)) + geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd, color = Type), width = 0, linewidth = 1) +
+                       Phase = factor(c("Rise", "Peak", "Fall", "Trough"), 
+                                      levels = c("Rise", "Peak", "Fall", "Trough"))), size = 4, hjust = 0) +
+  geom_line(aes(color = Type)) + 
+  geom_errorbar(aes(ymin = Ratio - sd, ymax = Ratio + sd, color = Type), width = 0, linewidth = 1) +
   scale_x_continuous(breaks = seq(0,7,1), labels = c("Onset", rep("", 6), "Offset"), 
                      name = "NREM sleep episode", limits = c(0, 7)) +
   scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::label_percent(accuracy = 1), limits = c(0.05,0.6)) +
   ylab(expression(atop("Mean proportion", "(mean" %+-% "sd)"))) +
-  scale_color_manual(values = col3, name = "Proportion", labels = c("Empirical", "Low-onset simulation", "Stationary simulation")) +
-  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1),
-        axis.title.x = element_blank(), legend.position = "top") + facet_wrap(~Phase, nrow = 1) +
-  guides(color = guide_legend(override.aes = list(size = c(0,0,0))))
+  scale_color_manual(values = c("Observed" = col3[1], "RSS" = col3[2]), name = "Proportion", labels = c("Empirical", "Stationary simulation")) +
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1), axis.title.x = element_blank(), legend.position = "top") + facet_wrap(~Phase, nrow = 1) +
+  guides(color = guide_legend(override.aes = list(size = c(0,0))))
+
 
 stat_df <- read.table("data/stat/s1_6b_mean_phase_proportion_within_epoch_next_state_not_density.txt", sep = "\t", header = T)
 stat_df <- data.frame(Phase = rep(c("Rise", "Peak", "Fall", "Trough"), each = 7),

@@ -749,6 +749,8 @@ write.csv(
 
 # test generalization
 
+selected_params <- read.csv("revise/mouse_BO_NR_sigma_selected_param.csv")
+
 selected_params_actual <- selected_params %>%
   mutate(
     prob_trough = inv_logit(prob_trough_logit),
@@ -764,6 +766,14 @@ selected_params_actual <- selected_params %>%
     dataset_id = paste0("fold", fold, "_", type)
   )
 
+selected_params_actual
+# fold  type seed prob_peak_delta_logit prob_mid_delta_logit prob_trough_logit     slope prob_trough prob_peak  prob_mid  dataset_id
+# 1    1  test    8             -4.516935            -3.173551          2.581776 0.7174393   0.9296795 0.9188751 0.8895062  fold1_test
+# 2    1 train    6             -1.859246            -4.856469          2.492205 0.7207283   0.9235935 0.7888026 0.9158757 fold1_train
+# 3    2  test    4             -4.451019            -2.830424          2.668003 0.5883774   0.9351120 0.9235798 0.8794099  fold2_test
+# 4    2 train    9             -1.714466            -6.906755          2.608987 0.7253494   0.9314377 0.7788524 0.9304377 fold2_train
+# 5    3  test    9             -2.144603            -6.770504          2.597883 0.6449269   0.9307252 0.8258886 0.9295794  fold3_test
+# 6    3 train    8             -5.553333            -3.077633          2.636630 0.5877184   0.9331821 0.9293226 0.8891428 fold3_train
 
 
 duration_df <- read.csv(

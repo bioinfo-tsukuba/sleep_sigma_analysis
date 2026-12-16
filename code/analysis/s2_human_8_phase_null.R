@@ -252,6 +252,17 @@ sig_mat <- df_plot %>% group_by(Method, Phase, Coefficient) %>%
 write.csv(sign_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_sign_no_age_time_mix.csv"))
 write.csv(sig_mat, paste0("data/figure/", script_prefix, "_true_simu_discrepancy_significance_no_age_time_mix.csv"))
 
+sign_mat <- read.csv(paste0("data/figure/", script_prefix, "_true_simu_discrepancy_sign_no_age_time_mix.csv"), row.names = 1)
+majority_chance <- c()
+for (st in c("Rise", "Peak", "Fall", "Trough")) {
+  vec <- sign_mat$n[sign_mat$Method == "butter" & sign_mat$Phase == st & sign_mat$Coefficient != "Intercept"]
+  vec <- (pmax(sum(vec[c(1,2)]) / 1000, 1 - sum(vec[c(1,2)]) / 1000) +
+            pmax(sum(vec[c(5,6)]) / 1000, 1 - sum(vec[c(5,6)]) / 1000) +
+            pmax(sum(vec[c(9,10)]) / 1000, 1 - sum(vec[c(9,10)]) / 1000)) / 3
+  majority_chance <- c(majority_chance, vec)
+}
+majority_chance
+# 0.5363333 0.5083333 0.5723333 0.5236667
 
 
 
